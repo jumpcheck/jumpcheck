@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="How Jumpcheck works: the asset owner signs an approval, the vendor engineer connects with a ticket bound to their own key, the jump node forwards only to the host and port a signed rule names, every connection goes into a witnessed log, and an auditor verifies the evidence offline.">
+  <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#6FBF9A"/></marker></defs>
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect x="360" y="16" width="240" height="82" rx="12" fill="#0D1117" stroke="#6DBBB5" stroke-width="2"/>
+  <text x="480.0" y="50" text-anchor="middle" font-size="18" font-weight="700" fill="#E6EBE7">Asset owner</text>
+  <text x="480.0" y="74" text-anchor="middle" font-size="14" fill="#A9B5AE">the customer: signs the approval</text>
+  <rect x="24" y="178" width="240" height="102" rx="12" fill="#0D1117" stroke="#6FBF9A" stroke-width="2"/>
+  <text x="144.0" y="212" text-anchor="middle" font-size="18" font-weight="700" fill="#E6EBE7">Vendor engineer</text>
+  <text x="144.0" y="236" text-anchor="middle" font-size="14" fill="#A9B5AE">own key or passkey;</text>
+  <text x="144.0" y="255" text-anchor="middle" font-size="14" fill="#A9B5AE">no shared accounts</text>
+  <rect x="360" y="160" width="240" height="138" rx="12" fill="#16211D" stroke="#6FBF9A" stroke-width="3"/>
+  <g transform="translate(450 168) scale(0.95)"><path fill="#6FBF9A" d="M6.00 34.00 A26 26 0 0 1 10.57 19.27 L20.87 26.35 A13.5 13.5 0 0 0 18.50 34.00 Z M11.37 18.17 A26 26 0 0 1 23.54 9.42 L27.60 21.24 A13.5 13.5 0 0 0 21.29 25.78 Z M6 37.0 H18.5 V60 H6 Z"/><path fill="#6DBBB5" d="M40.46 9.42 A26 26 0 0 1 52.63 18.17 L42.71 25.78 A13.5 13.5 0 0 0 36.40 21.24 Z M53.43 19.27 A26 26 0 0 1 58.00 34.00 L45.50 34.00 A13.5 13.5 0 0 0 43.13 26.35 Z M45.5 37.0 H58 V60 H45.5 Z"/><path fill="#E2B33C" stroke="#6FBF9A" stroke-width="2.5" stroke-linejoin="round" d="M21.91 4.69 L42.09 4.69 L35.91 22.65 L28.09 22.65 Z"/></g>
+  <text x="480" y="254" text-anchor="middle" font-size="18" font-weight="700" fill="#E6EBE7">Jump node</text>
+  <text x="480" y="276" text-anchor="middle" font-size="14" fill="#A9B5AE">checks ticket, approval, rule</text>
+  <rect x="696" y="178" width="240" height="102" rx="12" fill="#0D1117" stroke="#6DBBB5" stroke-width="2"/>
+  <text x="816.0" y="212" text-anchor="middle" font-size="18" font-weight="700" fill="#E6EBE7">Plant asset</text>
+  <text x="816.0" y="236" text-anchor="middle" font-size="14" fill="#A9B5AE">PLC, SSH, RDP, VNC;</text>
+  <text x="816.0" y="255" text-anchor="middle" font-size="14" fill="#A9B5AE">one host:port per rule</text>
+  <rect x="360" y="360" width="240" height="82" rx="12" fill="#0D1117" stroke="#6FBF9A" stroke-width="2"/>
+  <text x="480.0" y="394" text-anchor="middle" font-size="18" font-weight="700" fill="#E6EBE7">Witnessed log</text>
+  <text x="480.0" y="418" text-anchor="middle" font-size="14" fill="#A9B5AE">per node, cosigned by witnesses</text>
+  <rect x="696" y="360" width="240" height="82" rx="12" fill="#0D1117" stroke="#6DBBB5" stroke-width="2"/>
+  <text x="816.0" y="394" text-anchor="middle" font-size="18" font-weight="700" fill="#E6EBE7">Auditor</text>
+  <text x="816.0" y="418" text-anchor="middle" font-size="14" fill="#A9B5AE">verifies offline</text>
+  <line x1="480" y1="100" x2="480" y2="156" stroke="#6FBF9A" stroke-width="2.5" marker-end="url(#head)"/>
+  <line x1="266" y1="229" x2="356" y2="229" stroke="#6FBF9A" stroke-width="2.5" marker-end="url(#head)"/>
+  <line x1="602" y1="229" x2="692" y2="229" stroke="#6FBF9A" stroke-width="2.5" marker-end="url(#head)"/>
+  <line x1="480" y1="300" x2="480" y2="356" stroke="#6FBF9A" stroke-width="2.5" marker-end="url(#head)"/>
+  <line x1="602" y1="401" x2="692" y2="401" stroke="#6FBF9A" stroke-width="2.5" marker-end="url(#head)"/>
+  <circle cx="480" cy="128" r="13" fill="#E2B33C" stroke="#6FBF9A" stroke-width="2"/><text x="480" y="133" text-anchor="middle" font-size="14" font-weight="700" fill="#16211D">1</text><text x="502" y="133" text-anchor="start" font-size="14" fill="#E6EBE7">approval</text>
+  <circle cx="311" cy="205" r="13" fill="#E2B33C" stroke="#6FBF9A" stroke-width="2"/><text x="311" y="210" text-anchor="middle" font-size="14" font-weight="700" fill="#16211D">2</text>
+  <circle cx="647" cy="205" r="13" fill="#E2B33C" stroke="#6FBF9A" stroke-width="2"/><text x="647" y="210" text-anchor="middle" font-size="14" font-weight="700" fill="#16211D">3</text>
+  <circle cx="480" cy="328" r="13" fill="#E2B33C" stroke="#6FBF9A" stroke-width="2"/><text x="480" y="333" text-anchor="middle" font-size="14" font-weight="700" fill="#16211D">4</text><text x="502" y="333" text-anchor="start" font-size="14" fill="#E6EBE7">every connection</text>
+  <circle cx="647" cy="377" r="13" fill="#E2B33C" stroke="#6FBF9A" stroke-width="2"/><text x="647" y="382" text-anchor="middle" font-size="14" font-weight="700" fill="#16211D">5</text>
+  <text x="311" y="258" text-anchor="middle" font-size="14" fill="#E6EBE7">ticket</text>
+  <text x="647" y="258" text-anchor="middle" font-size="14" fill="#E6EBE7">TCP only</text>
+  <text x="647" y="430" text-anchor="middle" font-size="14" fill="#E6EBE7">bundle</text>
+  </g>
+  </svg>

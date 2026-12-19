@@ -1,0 +1,4 @@
+# The key that signs Jumpcheck's release tags (ADR-0020); its private half is held by the maintainers.
+# Fingerprint SHA256:nVIWys/1irm/rPixCW8Yvr4DpQou4dX161cA99m1GBQ, created 2026-12-19. Verify a tag:
+#   git -c gpg.ssh.allowedSignersFile=jumpcheck.allowed_signers tag -v vX.Y.Z
+jumpcheck-releases namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIknuPDv5sBe0ePeQ+QlZxlTXlI4s2CpDwNi6xrjkfuk
