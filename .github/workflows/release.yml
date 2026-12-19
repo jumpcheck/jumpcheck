@@ -41,13 +41,27 @@ jobs:
           python3 tools/release.py build --version "$version" --out dist
           python3 tools/release.py verify "dist/$version"
           mv "dist/$version" release
-      - name: Take the release notes from CHANGELOG.md
+      - name: Take the release notes from CHANGELOG.md, or for a candidate from changelog.d
         run: |
           version="${GITHUB_REF_NAME#v}"
           mkdir notes
-          awk -v v="## [${version}]" 'index($0, v) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes/notes.md
+          case "$version" in
+            *-rc.*)
+              # A candidate comes before its release: the final version has no section yet, and the notes are the
+              # pending fragments (python3 tools/changelog.py show).
+              final="${version%%-rc.*}"
+              if grep -q "^## \[${final}\]" CHANGELOG.md; then
+                echo "CHANGELOG.md already has ${final}: a candidate comes before its release" >&2
+                exit 1
+              fi
+              python3 tools/changelog.py show > notes/notes.md
+              ;;
+            *)
+              awk -v v="## [${version}]" 'index($0, v) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes/notes.md
+              ;;
+          esac
           if ! grep -q '[^[:space:]]' notes/notes.md; then
-            echo "CHANGELOG.md has no section for ${version}: add it before tagging" >&2
+            echo "no release notes for ${version}: a release needs its CHANGELOG.md section, a candidate its fragments" >&2
             exit 1
           fi
           {
