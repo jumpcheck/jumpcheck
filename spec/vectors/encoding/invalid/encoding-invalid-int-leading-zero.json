@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"01","id":"encoding-invalid-int-leading-zero","input":"eyJhIjowMX0=","object":"encoding","op":"verify"}

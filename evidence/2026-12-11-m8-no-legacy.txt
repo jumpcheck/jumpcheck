@@ -1,0 +1,10 @@
+M8 (no legacy) for v0.1.0, 2026-12-11. Criterion: docs/acceptance-criteria.md M8.
+Change: node/node.go offers aes256-gcm and aes128-gcm only (chacha20-poly1305 removed, the node's algorithm list).
+Proof: node TestOnlyModernAlgorithms refuses aes128-ctr, aes256-ctr, aes128-cbc, chacha20-poly1305@openssh.com, legacy key exchanges, password and keyboard-interactive logins; TestOnlyEd25519UserSignatures refuses RSA, ECDSA and ML-DSA user signatures. Host key ed25519 only (node.go).
+Mutation check on the same tree: with chacha20-poly1305 put back in node.go the test failed with 'cipher chacha20-poly1305@openssh.com accepted'; with the fix it passes.
+The browser-origin P-256 exception (OD-6) is not built, so nothing accepts P-256: stricter than the criterion.
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestOnlyModernAlgorithms (0.08s)
+--- PASS: TestOnlyEd25519UserSignatures (0.06s)
+ok  	github.com/jumpcheck/jumpcheck/node	0.278s

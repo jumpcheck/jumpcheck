@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a top-level array","id":"encoding-invalid-top-array","input":"W10=","object":"encoding","op":"verify"}

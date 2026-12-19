@@ -1,0 +1,15 @@
+O5 for v0.1.0, 2026-12-12. Criterion (docs/acceptance-criteria.md): metrics and counters travel only inside the signed heartbeat; the node has no listener besides SSH.
+
+Before: the heartbeat object had no verifier and no transport; the node kept its counters in memory and sent them nowhere.
+Change: the node builds its heartbeat (SPEC-formats 8) under its state lock, maps its counters onto data/counters.toml, signs it with its host key and POSTs it out to the controller's /node/v1/fleets/<fleet>/heartbeat with a consistency proof (flags -heartbeat, -heartbeat-every; needs -log and -state). The controller verifies it and keeps the newest per node. No other path reads the counters out of the node: the binary prints none and serves none.
+Proof:
+- node TestHeartbeatsReachTheController: a node and an in-process controller built from the demo bundle; heartbeats accepted while the log grows; a refused login is counted as refused_ticket_holder in the next heartbeat; a replayed heartbeat is refused (heartbeat_replay); a restarted node (boot 2) learns the controller's checkpoint size and is accepted without a consistency refusal.
+- cmd/jumpcheck-node TestNodeListensOnlyForSSH: every net.Listen in the node's code is one of the reviewed three: the SSH listener, the front listener (raw SSH from a front proxy, H15) and the egress bind check in node/egress.go, which binds port 0 to prove an address is local and closes at once. A new listener fails the test until it is reviewed.
+- 36 heartbeat vectors (SPEC-formats 17.4) judged by cmd/vecharness, 0 differ.
+Scope: the controller keeps heartbeat state in memory only (stated in SPEC-formats 8): after a controller restart the next heartbeat of each node is taken as its first. The spool is reported as zeros until the node has a spool. Run in process on Windows; not yet on a lab box.
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestHeartbeatsReachTheController (0.25s)
+ok  	github.com/jumpcheck/jumpcheck/node	0.400s
+--- PASS: TestNodeListensOnlyForSSH (0.01s)
+ok  	github.com/jumpcheck/jumpcheck/cmd/jumpcheck-node	0.145s

@@ -1,0 +1,82 @@
+<svg viewBox="0 0 1000 590">
+<!-- One vendor access through two jump nodes. Steps: 1 ask, 2 approve, 3 first hop, 4 second hop,
+     5 refused, 6 closed, 7 logged, 8 audited. data-on: full strength on these steps, faint otherwise.
+     data-from: not drawn before this step. data-only: drawn on these steps only. data-lit: class "lit". -->
+<rect class="zone" x="250" y="150" width="230" height="260" rx="8"/>
+<text class="zt" x="264" y="176">IT network</text>
+<rect class="zone2" x="500" y="150" width="480" height="260" rx="8"/>
+<text class="zt" x="514" y="176">Control network</text>
+<!-- the customer approves -->
+<g data-on="2">
+ <rect class="devA" x="330" y="34" width="100" height="62" rx="8"/><text class="lbl" x="380" y="61" text-anchor="middle">carol</text><text class="sub" x="380" y="84" text-anchor="middle">approver</text>
+ <rect class="devA" x="446" y="34" width="100" height="62" rx="8"/><text class="lbl" x="496" y="61" text-anchor="middle">dave</text><text class="sub" x="496" y="84" text-anchor="middle">approver</text>
+ <text class="sub" x="564" y="60">the customer:</text><text class="sub" x="564" y="82">two signatures</text>
+ <path class="wire" d="M380 96 V122 H107 V158"/><path class="wire" d="M496 96 V122 H380"/>
+ <path class="head" d="M100 155 h14 l-7 11 z"/>
+</g>
+<!-- the ticket alice holds -->
+<g data-on="2 3 4 5">
+ <path class="tag" d="M40 166 h134 l18 27 -18 27 h-134 z"/><circle class="taghole" cx="170" cy="193" r="5"/>
+ <text class="tagt" x="100" y="188" text-anchor="middle">ticket</text><text class="tags" x="100" y="209" text-anchor="middle">alice, 20 min</text>
+</g>
+<g data-on="1 2 3 4 5 6">
+ <rect class="devB" x="40" y="236" width="150" height="92" rx="8"/><text class="lbl" x="115" y="267" text-anchor="middle">alice</text><text class="sub" x="115" y="290" text-anchor="middle">vendor</text><text class="sub" x="115" y="312" text-anchor="middle">stock OpenSSH</text>
+</g>
+<!-- hops: an arch with a keystone is a hop a node checked; the last arch is the connection node-3 opens -->
+<g data-on="3 4 5" data-lit="3 4 5 6 7 8">
+ <path class="stoneA" d="M190 264 A55 55 0 0 1 234.5 210.1 L238.5 222 A42 42 0 0 0 203 264 Z"/>
+ <path class="stoneB" d="M300 264 A55 55 0 0 0 255.5 210.1 L251.5 222 A42 42 0 0 1 287 264 Z"/>
+ <path class="ks" d="M232 199 h26 l-8 25 h-10 z"/>
+ <text class="klbl" x="245" y="344" text-anchor="middle">checked</text><text class="klbl" x="245" y="364" text-anchor="middle">by node-1</text>
+</g>
+<g data-on="4 5" data-lit="4 5 6 7 8">
+ <path class="stoneA" d="M430 264 A65 65 0 0 1 484.5 200.1 L488.5 212 A52 52 0 0 0 443 264 Z"/>
+ <path class="stoneB" d="M560 264 A65 65 0 0 0 505.5 200.1 L501.5 212 A52 52 0 0 1 547 264 Z"/>
+ <path class="ks" d="M482 189 h26 l-8 25 h-10 z"/>
+ <text class="klbl" x="495" y="344" text-anchor="middle">checked</text><text class="klbl" x="495" y="364" text-anchor="middle">by node-3</text>
+</g>
+<g data-on="4 5 6">
+ <path class="stoneA" d="M690 264 A65 65 0 0 1 755 199 L755 212 A52 52 0 0 0 703 264 Z"/>
+ <path class="stoneB" d="M820 264 A65 65 0 0 0 755 199 L755 212 A52 52 0 0 1 807 264 Z"/>
+</g>
+<g data-only="4"><text class="olbl" x="755" y="344" text-anchor="middle">opened</text><text class="olbl" x="755" y="364" text-anchor="middle">by node-3</text></g>
+<g data-on="3 4 5 6 7">
+ <rect class="dev" x="300" y="248" width="130" height="64" rx="8"/><text class="lbl" x="365" y="276" text-anchor="middle">node-1</text><text class="sub" x="365" y="299" text-anchor="middle">edge</text>
+</g>
+<g data-on="4 5 6 7">
+ <rect class="dev" x="560" y="248" width="130" height="64" rx="8"/><text class="lbl" x="625" y="276" text-anchor="middle">node-3</text><text class="sub" x="625" y="299" text-anchor="middle">inner</text>
+</g>
+<g data-on="4 5 6">
+ <rect class="dev" x="820" y="248" width="130" height="64" rx="8"/><text class="lbl" x="885" y="276" text-anchor="middle">PLC</text><text class="sub" x="885" y="299" text-anchor="middle">10.0.3.10</text>
+</g>
+<!-- the window closes the session -->
+<g data-from="6" data-on="6">
+ <rect class="brkbg" x="743" y="192" width="24" height="26"/>
+ <path class="brk" d="M742 220 L750 190 M760 220 L768 190"/>
+ <text class="olbl" x="755" y="344" text-anchor="middle">closed</text><text class="olbl" x="755" y="364" text-anchor="middle">at 20 min</text>
+</g>
+<!-- a connection the ticket does not name -->
+<g data-only="5">
+ <rect class="dev" x="820" y="332" width="130" height="52" rx="8"/><text class="lbl" x="885" y="366" text-anchor="middle">PLC 2</text>
+ <path class="cut" d="M690 300 C750 330 770 358 820 358"/>
+ <path class="cutx" d="M744.8 340.2 l8 -8 6 6 6 -6 8 8 -6 6 6 6 -8 8 -6 -6 -6 6 -8 -8 6 -6z"/>
+ <text class="badt" x="578" y="381">not on the ticket:</text><text class="badt" x="578" y="402">refused, recorded</text>
+</g>
+<!-- each node keeps a signed, chained log; a witness cosigns -->
+<g data-on="7 8">
+ <text class="lbl" x="40" y="474">node-1 log</text><text class="lbl" x="40" y="524">node-3 log</text>
+ <rect class="leaf" x="176" y="455" width="64" height="24" rx="3"/><line class="chain" x1="240" y1="467" x2="280" y2="467"/><rect class="leaf" x="280" y="455" width="64" height="24" rx="3"/><line class="chain" x1="344" y1="467" x2="384" y2="467"/><rect class="leaf" x="384" y="455" width="64" height="24" rx="3"/><line class="chain" x1="448" y1="467" x2="488" y2="467"/><rect class="leaf" x="488" y="455" width="64" height="24" rx="3"/><line class="chain" x1="552" y1="467" x2="566" y2="467"/>
+ <rect class="leaf" x="176" y="505" width="64" height="24" rx="3"/><line class="chain" x1="240" y1="517" x2="280" y2="517"/><rect class="leaf" x="280" y="505" width="64" height="24" rx="3"/><line class="chain" x1="344" y1="517" x2="384" y2="517"/><rect class="leaf" x="384" y="505" width="64" height="24" rx="3"/><line class="chain" x1="448" y1="517" x2="488" y2="517"/><rect class="leaf" x="488" y="505" width="64" height="24" rx="3"/><line class="chain" x1="552" y1="517" x2="566" y2="517"/>
+ <text class="small" x="208" y="553" text-anchor="middle">signed in</text><text class="small" x="312" y="553" text-anchor="middle">ticket used</text><text class="small" x="416" y="553" text-anchor="middle">opened</text><text class="small" x="520" y="553" text-anchor="middle">closed</text>
+ <rect class="devA" x="590" y="462" width="140" height="62" rx="8"/><text class="lbl" x="660" y="489" text-anchor="middle">witness</text><text class="sub" x="660" y="512" text-anchor="middle">cosigns</text>
+ <path class="wire" d="M566 467 H578 V493 H590 M566 517 H578 V493"/>
+ <g data-from="7"><circle class="seal" cx="189" cy="467" r="5"/><circle class="seal" cx="293" cy="467" r="5"/><circle class="seal" cx="397" cy="467" r="5"/><circle class="seal" cx="501" cy="467" r="5"/><circle class="seal" cx="189" cy="517" r="5"/><circle class="seal" cx="293" cy="517" r="5"/><circle class="seal" cx="397" cy="517" r="5"/><circle class="seal" cx="501" cy="517" r="5"/></g>
+</g>
+<!-- the auditor verifies offline -->
+<g data-from="8" data-on="8">
+ <rect class="devE" x="790" y="444" width="180" height="98" rx="8"/><text class="lbl" x="880" y="478" text-anchor="middle">erin</text><text class="sub" x="880" y="501" text-anchor="middle">auditor</text><text class="sub" x="880" y="523" text-anchor="middle">offline machine</text>
+ <path class="wire" d="M730 493 H790"/>
+ <path class="tick" d="M203 467 l7 7 l14 -14"/><path class="tick" d="M307 467 l7 7 l14 -14"/><path class="tick" d="M411 467 l7 7 l14 -14"/><path class="tick" d="M515 467 l7 7 l14 -14"/><path class="tick" d="M203 517 l7 7 l14 -14"/><path class="tick" d="M307 517 l7 7 l14 -14"/><path class="tick" d="M411 517 l7 7 l14 -14"/><path class="tick" d="M515 517 l7 7 l14 -14"/>
+ <text class="good" x="880" y="568" text-anchor="middle">verifier prints accept</text>
+</g>
+</svg>

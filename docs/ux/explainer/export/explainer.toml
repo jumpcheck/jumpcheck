@@ -1,0 +1,224 @@
+# The explainer page for Jumpcheck's export record (SPEC-formats 14, 14.1): index.html is built from this file and
+# diagram.svg by the steward's explainer build tool (kept outside this repository). Edit these sources, not the page.
+# Every step, limit, command and the status name the source that proves them (src).
+
+[meta]
+title = "How an exported Jumpcheck record is checked"
+promise = "Every access record Jumpcheck exports can be checked against the signed log it came from."
+mechanism = "One fixed table turns a log record into an OCSF event, the open format SIEMs read, that carries its place in the log; jumpcheck-verify maps it again and compares."
+footer = "Jumpcheck, every jump, checked."
+search = "An explainer of Jumpcheck's export record. The reader follows one record, the opening of an ssh session to a PLC, from a jump node's signed log into a SIEM as an OCSF Tunnel Activity event, then an auditor's check of it against the log, one altered copy that is refused, and the pseudonymous form with what it can and cannot prove."
+root = "../../../.."
+
+[brand]
+font = "B612"
+mark = "mark.svg"
+band = "#1F5C46"
+band_ink = "#EDEFEA"
+[brand.light]
+bg = "#EDEFEA"
+ink = "#16211D"
+soft = "#4B5852"
+a = "#1F5C46"
+b = "#246B6E"
+key = "#E2B33C"
+bad = "#A3332B"
+line = "#C9CFC8"
+zone = "#E2E6E0"
+zone2 = "#D8DED6"
+[brand.dark]
+bg = "#16211D"
+ink = "#E6EBE7"
+soft = "#A9B5AE"
+a = "#5FAE8C"
+b = "#6DBBB5"
+key = "#E2B33C"
+bad = "#F08A80"
+line = "#33443C"
+zone = "#1C2A24"
+zone2 = "#213229"
+
+[trace]
+alt = "One access record traced from a jump node's log to a SIEM and back to an auditor's check"
+provenance = "The record is the demo's: alice's ssh session to the PLC 10.0.3.10, opened by node-3. Exporting it and checking it is done by the tests, from the demo's auditor bundle. No SIEM connection is built yet: the tests write the records to a file, one per line, as a SIEM would receive them."
+[[trace.key]]
+icon = "key-keystone.svg"
+text = "Yellow keystone: the record was compared, value by value, with the log record it claims to come from."
+[[trace.key]]
+icon = "key-keystone-open.svg"
+text = "Hollow keystone: the record is in the log at that place; its values were not checked."
+[[trace.key]]
+icon = "key-cross.svg"
+text = "Red cross: refused."
+
+[[step]]
+label = "Logged"
+evidence = "demo"
+title = "node-3 logs the open"
+state = "node-3's log holds a sealed record: alice's session opened ssh to 10.0.3.10 port 22. A witness has cosigned a checkpoint over the log."
+focus = 170
+text = [
+ "When node-3 opens the PLC for alice, it appends a record to its own log: the session, the rule ssh-plc-inner, the target 10.0.3.10:22.",
+ "The record is sealed under its own key. A witness, a party that does not run the node, cosigns checkpoints: signed snapshots of the whole log.",
+]
+note = "In the demo the witness is a test key."
+src = ["internal/vecgen/demo.go::ssh-plc-inner", "demo/README.md", "cmd/jumpcheck-verify/main_test.go::TestDemoBundle"]
+
+[[step]]
+label = "Mapped"
+evidence = "test"
+title = "One table makes it an OCSF event"
+state = "The record has become an OCSF Tunnel Activity: Open event. It names its log, its leaf hash and a cosigned checkpoint, and carries the record's key."
+focus = 660
+text = [
+ "A fixed table, the same in every Jumpcheck, turns each kind of record into one class of OCSF, the open event format many SIEMs read. This one becomes Tunnel Activity: Open, with the destination 10.0.3.10 port 22.",
+ "Added to it: where it sits in the log, a checkpoint that includes it, and the key that opens that one record.",
+]
+src = ["SPEC-formats.md::Mapping", "formats/objects/exportrec.go::MapLeaf", "formats/objects/exportrec.go::ExportRecord", "cmd/jumpcheck-verify/record_test.go::TestRecordCommand"]
+
+[[step]]
+label = "In the SIEM"
+evidence = "test"
+title = "It lands among the other events"
+state = "The event sits in the SIEM as one JSON line among others. The SIEM may have reordered its members or changed the spacing."
+focus = 660
+text = [
+ "The SIEM stores the event like any other. It may reorder the members or change the spacing: that does not matter.",
+ "The check compares values, never bytes.",
+]
+note = "No SIEM connection is built yet. The tests write one event per line to a file and check that file."
+src = ["internal/vecgen/export.go::reserialised", "formats/objects/exportrec_test.go::TestExportRecordRefusals"]
+
+[[step]]
+label = "Checked"
+evidence = "test"
+title = "The auditor checks it against the log"
+state = "erin, the auditor, has checked the event against the evidence bundle: same record, same checkpoint, same values. Accepted by value."
+focus = 650
+text = [
+ "erin is the auditor the demo's evidence bundle was released to. She runs jumpcheck-verify record on her own machine: it needs only the bundle and the events.",
+ "It finds the record in node-3's log under a cosigned checkpoint, opens it with the event's key, applies the table again and compares every value.",
+]
+src = ["cmd/jumpcheck-verify/record.go::runRecord", "cmd/jumpcheck-verify/record_test.go::TestRecordCommand", "formats/objects/exportrec.go::VerifyExportRecord"]
+
+[[step]]
+label = "Altered"
+evidence = "test"
+title = "An altered copy is refused"
+refusal = true
+state = "Someone changed the port in the SIEM's copy from 22 to 23. The check refuses the event: export_mismatch."
+focus = 650
+text = [
+ "If anyone changes the event after export, for example the port from 22 to 23, the values no longer match the log record.",
+ "The verifier refuses it with export_mismatch and names the line.",
+]
+src = ["cmd/jumpcheck-verify/record_test.go::TestRecordCommand", "internal/vecgen/export.go::mapped-member-altered"]
+
+[[step]]
+label = "Pseudonym"
+evidence = "test"
+title = "A pseudonymous copy proves less"
+state = "In the pseudonymous copy, the session is a pseudonym and there is no key. The verifier accepts it for existence and position only, and says so."
+focus = 650
+text = [
+ "A security team that may not see names gets each person, key, ticket and session as a pseudonym made for that team alone, and no key.",
+ "The verifier still proves the record is in the log, at that place. It cannot check the values, and says so on every such line.",
+]
+src = ["SPEC-formats.md::existence", "internal/vecgen/export.go::open-ok-t1", "cmd/jumpcheck-verify/record.go::runRecord"]
+
+[parties]
+title = "Who gets what"
+lead = "The same record, read by people who may see different things."
+
+[[party]]
+name = "The security team"
+role = "watches the SIEM"
+tone = "b"
+see = [3, 6]
+src = ["SPEC-formats.md::Tiers", "internal/vecgen/export.go::open-ok-t1", "internal/vecgen/export.go::t1-source-address"]
+points = [
+ "Gets every access as a standard OCSF event in the SIEM it already runs.",
+ "In the pseudonymous form, sees pseudonyms instead of names, keys, tickets and sessions; source addresses are left out.",
+ "Can prove each event is in the signed log, at its place.",
+]
+
+[[party]]
+name = "The auditor"
+role = "certifies, investigates"
+tone = "ink"
+see = [4, 5]
+src = ["cmd/jumpcheck-verify/record_test.go::TestRecordCommand", "formats/objects/exportrec.go::VerifyExportRecord"]
+points = [
+ "Checks SIEM events against an evidence bundle she has verified first.",
+ "With the record's key, compares every value with the log: a changed value is refused.",
+ "Sees which lines were proven by value and which by position only.",
+]
+
+[[party]]
+name = "The person in the record"
+role = "the vendor or operator who connected"
+tone = "a"
+see = [6]
+src = ["SPEC-formats.md::pseudonymous", "internal/vecgen/export.go::t1-clear-sub"]
+points = [
+ "Appears by name only to readers allowed to see names.",
+ "Elsewhere is a pseudonym that differs per reader. Pseudonymous, not anonymous: readers who compare copies can link them by the record's place in the log.",
+ "An event that names them in the pseudonymous form is refused.",
+]
+
+[limits]
+title = "What the check refuses"
+lead = "Each refusal has its own reason code. These are from the committed conformance vectors."
+
+[[limit]]
+what = "A value changed after export"
+why = "With the record's key, every value is compared with the log record: export_mismatch."
+src = ["internal/vecgen/export.go::mapped-member-altered", "internal/vecgen/export.go::member-added"]
+
+[[limit]]
+what = "A raw value decoded into readable text"
+why = "Raw bytes stay base64, so a control character cannot reach a SIEM screen."
+src = ["internal/vecgen/export.go::auth-ok-raw-decoded"]
+
+[[limit]]
+what = "A member name written twice"
+why = "A SIEM could show one value and the check see the other."
+src = ["internal/vecgen/export.go::duplicate-member"]
+
+[[limit]]
+what = "A name or source address in a pseudonymous event"
+why = "The pseudonymous form carries pseudonyms only."
+src = ["internal/vecgen/export.go::t1-clear-sub", "internal/vecgen/export.go::t1-source-address"]
+
+[[limit]]
+what = "A ticket id instead of its hash"
+why = "The ticket id never leaves Jumpcheck."
+src = ["internal/vecgen/export.go::ticket-id-for-hash"]
+
+[[limit]]
+what = "A checkpoint the log does not have"
+why = "Its size must lie within the newest cosigned head the auditor holds, and its root must be the log's root at that size."
+src = ["internal/vecgen/export.go::checkpoint-beyond-head", "internal/vecgen/export.go::checkpoint-root-wrong"]
+
+[try]
+title = "Check it yourself"
+lead = "Run these from the repository root."
+
+[[command]]
+what = "Export the demo's records, check them, and see an altered one refused"
+run = '''
+go test ./cmd/jumpcheck-verify -run TestRecordCommand -v'''
+src = ["cmd/jumpcheck-verify/record_test.go::TestRecordCommand"]
+
+[[command]]
+what = "Judge the conformance vectors, the export ones included"
+run = '''
+go run ./cmd/vecharness'''
+src = ["spec/vectors/COVERAGE.md", "internal/vecgen/export.go::exportVectors"]
+
+[status]
+title = "Where it stands"
+lead = "Part of the format freeze for v0.1.0."
+claim = "Built and tested: the mapping table for all 14 kinds of log record, 53 conformance vectors (24 accepted, 29 refused) and jumpcheck-verify record. The table is a pre-release: it uses OCSF's shared development extension number until Jumpcheck registers its own."
+not_built = "Not built yet: sending records to a SIEM, and a run of the official OCSF validator over the events."
+src = ["spec/vectors/COVERAGE.md", "SPEC-formats.md::pre-release", "formats/objects/exportrec.go::MapLeaf"]

@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"b64 with a base64url character","id":"encoding-invalid-b64-url-alphabet","input":"eyJiNjQiOiJRUS1fIn0=","object":"encoding","op":"verify"}

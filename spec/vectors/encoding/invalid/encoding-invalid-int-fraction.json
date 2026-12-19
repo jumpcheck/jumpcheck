@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"1.0","id":"encoding-invalid-int-fraction","input":"eyJhIjoxLjB9","object":"encoding","op":"verify"}

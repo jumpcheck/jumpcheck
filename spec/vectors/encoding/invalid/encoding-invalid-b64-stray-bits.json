@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"b64 QR== has non-zero stray bits","id":"encoding-invalid-b64-stray-bits","input":"eyJiNjQiOiJRUj09In0=","object":"encoding","op":"verify"}

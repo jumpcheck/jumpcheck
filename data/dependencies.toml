@@ -1,0 +1,27 @@
+# Every dependency of the node, the client or the controller, with a reason and an owner. Entries start with the language
+# decision (ADR-0002); the format primitives (formats/) are the first code. A dependency that is not listed here fails tools/check.py once code exists.
+# Single source for the bundle compiler and the documentation (case K4).
+
+[[dependency]]
+name = "golang.org/x/crypto"
+version = "v0.60.0"
+why = "ssh package: OpenSSH public key and signature parsing and the Ed25519 / sk-Ed25519 verification math for SSHSIG (formats/sshsig); the SSHSIG framing, namespace and policy checks are our own code"
+owner = "maintainer"
+
+[[dependency]]
+name = "golang.org/x/sys"
+version = "v0.50.0"
+why = "indirect, required by golang.org/x/crypto; not imported by Jumpcheck code"
+owner = "maintainer"
+
+[[dependency]]
+name = "golang.org/x/mod"
+version = "v0.42.0"
+why = "tests only: sumdb/tlog is the independent RFC 6962 implementation that formats/merkle heads and proofs are compared with (and the generator's second source); never imported by node, client or controller code"
+owner = "maintainer"
+
+[[dependency]]
+name = "github.com/pelletier/go-toml/v2"
+version = "v2.4.3"
+why = "the ceremony toolset's policy source reader (ceremony/policy.go, C-D3) and the embedded refuse list; used by jumpcheck-ceremony only, never imported by the node, the client or the controller"
+owner = "maintainer"

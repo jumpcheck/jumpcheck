@@ -1,0 +1,442 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Jumpcheck controller API",
+    "version": "1.0.0-draft.1",
+    "summary": "The one public API (ADR-0017, ADR-0018). The web console is a client like any other.",
+    "description": "Rules that hold for every operation:\n\n1. Signed objects (manifests, topologies, bundles, heartbeats, stored leaves, checkpoints, receipts) travel as base64 of their exact stored bytes. Every other field is a hint: a client shows only what it derived from bytes it verified against the fleet's pinned genesis.\n2. A read above T0 follows SPEC-formats 10.6: POST /reads with the query, get a request id, sign a read receipt (with a per-read answer key), POST it, get the answer. No receipt, no answer.\n3. T1 answers are pseudonymised rows; each row names the record it was derived from and comes with an inclusion proof, so a client can verify that the records exist and how many there are. Row content is an operator statement and is labelled so (ADR-0018 R1). T2 answers carry the stored leaves with their leaf keys and are verified in full.\n4. Pages are bounded by log index or serial. A page states where it ends; the next request starts there.\n5. Errors are RFC 9457 problem details. `code` is present only when the cause is a code of the reason-code registry (SPEC-formats 16).\n6. Versioning: major version in the path; additive changes within a major; a removed or changed field is announced and kept for at least 12 months after its replacement ships (ADR-0018 R4).\n7. Tokens are sender-constrained (ADR-0018 R6): send `Authorization: DPoP <token>` with a `DPoP` proof (RFC 9449; EdDSA or ES256; `htu` is the controller origin plus the path), or use an mTLS-bound token (RFC 8705) over its client certificate. An unbound token is refused with 401."
+  },
+  "servers": [{ "url": "https://{controller}/api/v1", "variables": { "controller": { "default": "controller.example" } } }],
+  "security": [{ "oauth": [] }],
+  "tags": [
+    { "name": "t0", "description": "Public proofs and chains. Token with read:t0; no receipt; not logged as a read." },
+    { "name": "reads", "description": "The read handshake for everything above T0 (SPEC-formats 10.6)." },
+    { "name": "writes", "description": "State changes. Logged in ctl." }
+  ],
+  "paths": {
+    "/fleets/{fleet}/logs": {
+      "get": {
+        "tags": ["t0"], "operationId": "listLogs", "summary": "The fleet's logs and their latest cosigned checkpoints",
+        "x-jumpcheck-tier": "t0", "security": [{ "oauth": ["read:t0"] }],
+        "parameters": [{ "$ref": "#/components/parameters/fleet" }],
+        "responses": {
+          "200": { "description": "One entry per log", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["logs"], "additionalProperties": false,
+            "properties": { "logs": { "type": "array", "items": { "$ref": "#/components/schemas/LogHead" } } } } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/fleets/{fleet}/logs/{log}/checkpoints": {
+      "get": {
+        "tags": ["t0"], "operationId": "listCheckpoints", "summary": "Cosigned checkpoints of one log, oldest first",
+        "x-jumpcheck-tier": "t0", "security": [{ "oauth": ["read:t0"] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/fleet" }, { "$ref": "#/components/parameters/log" },
+          { "name": "from_size", "in": "query", "description": "First tree size to include", "schema": { "$ref": "#/components/schemas/Uint" } },
+          { "$ref": "#/components/parameters/limit" }
+        ],
+        "responses": {
+          "200": { "description": "A page of checkpoints", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["checkpoints", "next_from_size"], "additionalProperties": false,
+            "properties": {
+              "checkpoints": { "type": "array", "items": { "$ref": "#/components/schemas/Checkpoint" } },
+              "next_from_size": { "description": "Start of the next page; null when this page reaches the newest", "type": ["integer", "null"], "minimum": 0 } } } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/fleets/{fleet}/logs/{log}/consistency": {
+      "get": {
+        "tags": ["t0"], "operationId": "getConsistency", "summary": "RFC 9162 consistency proof between two tree sizes",
+        "x-jumpcheck-tier": "t0", "security": [{ "oauth": ["read:t0"] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/fleet" }, { "$ref": "#/components/parameters/log" },
+          { "name": "from", "in": "query", "required": true, "schema": { "$ref": "#/components/schemas/Uint" } },
+          { "name": "to", "in": "query", "required": true, "schema": { "$ref": "#/components/schemas/Uint" } }
+        ],
+        "responses": {
+          "200": { "description": "The proof", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["from", "to", "path"], "additionalProperties": false,
+            "properties": { "from": { "$ref": "#/components/schemas/Uint" }, "to": { "$ref": "#/components/schemas/Uint" },
+              "path": { "type": "array", "maxItems": 64, "items": { "$ref": "#/components/schemas/Hash" } } } } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/fleets/{fleet}/logs/{log}/inclusion": {
+      "get": {
+        "tags": ["t0"], "operationId": "getInclusion", "summary": "RFC 9162 inclusion proof of one leaf under a tree size",
+        "x-jumpcheck-tier": "t0", "security": [{ "oauth": ["read:t0"] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/fleet" }, { "$ref": "#/components/parameters/log" },
+          { "name": "index", "in": "query", "required": true, "schema": { "$ref": "#/components/schemas/Uint" } },
+          { "name": "size", "in": "query", "required": true, "schema": { "$ref": "#/components/schemas/Uint" } }
+        ],
+        "responses": {
+          "200": { "description": "The proof", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Inclusion" } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/fleets/{fleet}/logs/{log}/leaves": {
+      "get": {
+        "tags": ["t0"], "operationId": "listLeaves", "summary": "Stored leaves by index range, never leaf keys",
+        "description": "Stored leaves are ciphertext plus the cleartext members of SPEC-formats 10.1. At T0 they prove count, order and time; content needs the leaf key, which only a T2 read returns.",
+        "x-jumpcheck-tier": "t0", "security": [{ "oauth": ["read:t0"] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/fleet" }, { "$ref": "#/components/parameters/log" },
+          { "name": "from", "in": "query", "required": true, "schema": { "$ref": "#/components/schemas/Uint" } },
+          { "name": "to", "in": "query", "description": "Inclusive; the server may stop earlier and says where", "schema": { "$ref": "#/components/schemas/Uint" } },
+          { "$ref": "#/components/parameters/limit" }
+        ],
+        "responses": {
+          "200": { "description": "A page of stored leaves", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["leaves", "next_from"], "additionalProperties": false,
+            "properties": {
+              "leaves": { "type": "array", "items": { "$ref": "#/components/schemas/StoredLeaf" } },
+              "next_from": { "type": ["integer", "null"], "minimum": 0 } } } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/fleets/{fleet}/manifests": {
+      "get": {
+        "tags": ["t0"], "operationId": "listManifests", "summary": "The fleet manifest chain from genesis, in serial order",
+        "x-jumpcheck-tier": "t0", "security": [{ "oauth": ["read:t0"] }],
+        "parameters": [{ "$ref": "#/components/parameters/fleet" }, { "$ref": "#/components/parameters/from_serial" }, { "$ref": "#/components/parameters/limit" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/EnvelopeChain" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/fleets/{fleet}/topologies": {
+      "get": {
+        "tags": ["t0"], "operationId": "listTopologies", "summary": "The topology chain, in serial order",
+        "x-jumpcheck-tier": "t0", "security": [{ "oauth": ["read:t0"] }],
+        "parameters": [{ "$ref": "#/components/parameters/fleet" }, { "$ref": "#/components/parameters/from_serial" }, { "$ref": "#/components/parameters/limit" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/EnvelopeChain" },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/fleets/{fleet}/witnesses": {
+      "get": {
+        "tags": ["t0"], "operationId": "listWitnesses", "summary": "Witnesses as the current manifest names them, with their latest cosignature time per log",
+        "description": "The authoritative witness list is in the manifest; this list is a hint for display and is checked against it.",
+        "x-jumpcheck-tier": "t0", "security": [{ "oauth": ["read:t0"] }],
+        "parameters": [{ "$ref": "#/components/parameters/fleet" }],
+        "responses": {
+          "200": { "description": "Witnesses", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["witnesses"], "additionalProperties": false,
+            "properties": { "witnesses": { "type": "array", "items": {
+              "type": "object", "required": ["vkey", "last_cosigned"], "additionalProperties": false,
+              "properties": {
+                "vkey": { "type": "string", "maxLength": 512 },
+                "last_cosigned": { "type": "object", "description": "log id to tree size and time, a hint", "additionalProperties": {
+                  "type": "object", "required": ["size", "time"], "properties": { "size": { "$ref": "#/components/schemas/Uint" }, "time": { "$ref": "#/components/schemas/Time" } } } } } } } } } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/fleets/{fleet}/heartbeats": {
+      "get": {
+        "tags": ["t0"], "operationId": "listHeartbeats", "summary": "The latest signed heartbeat per node (ADR-0018 R3: T0)",
+        "x-jumpcheck-tier": "t0", "security": [{ "oauth": ["read:t0"] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/fleet" },
+          { "name": "node", "in": "query", "description": "One node; absent for all", "schema": { "$ref": "#/components/schemas/Id" } }
+        ],
+        "responses": {
+          "200": { "description": "Heartbeats", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["heartbeats"], "additionalProperties": false,
+            "properties": { "heartbeats": { "type": "array", "items": {
+              "type": "object", "required": ["node", "envelope", "received"], "additionalProperties": false,
+              "properties": {
+                "node": { "$ref": "#/components/schemas/Id" },
+                "envelope": { "$ref": "#/components/schemas/B64" },
+                "received": { "description": "Controller clock at receipt, a hint", "$ref": "#/components/schemas/Time" } } } } } } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/fleets/{fleet}/reads": {
+      "post": {
+        "tags": ["reads"], "operationId": "openRead", "summary": "Step 1 of a read: send the query, get a request id",
+        "description": "Receipt first (SPEC-formats 10.6): this step opens no records; it checks the query against the tier rules and issues a request id. The request body is the query. The receipt's `query` member is the digest of these exact body bytes, so a client keeps the bytes it sent; JCS-S is recommended but not required. Scope: read:t1 for tier t1, read:t2 for tier t2.",
+        "x-jumpcheck-tier": "t1",
+        "security": [{ "oauth": ["read:t1"] }, { "oauth": ["read:t2"] }],
+        "parameters": [{ "$ref": "#/components/parameters/fleet" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReadQuery" } } } },
+        "responses": {
+          "201": { "description": "The request (nothing opened yet)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReadOffer" } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        },
+        "x-jumpcheck-codes": ["read_reason_missing"]
+      }
+    },
+    "/fleets/{fleet}/reads/{request_id}/receipt": {
+      "post": {
+        "tags": ["reads"], "operationId": "submitReceipt", "summary": "Step 2 of a read: send the signed receipt, get the answer",
+        "description": "The controller runs the checks of SPEC-formats 10.6, writes the `evidence_read` leaf carrying the envelope bytes and only then returns the answer. The answer bytes hash to the offer's `result`; a client checks that before parsing them.",
+        "x-jumpcheck-tier": "t1",
+        "security": [{ "oauth": ["read:t1"] }, { "oauth": ["read:t2"] }],
+        "parameters": [{ "$ref": "#/components/parameters/fleet" }, { "$ref": "#/components/parameters/request_id" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["envelope"], "additionalProperties": false,
+          "properties": { "envelope": { "description": "The read receipt envelope (namespace jumpcheck-read-receipt-v1), at most 8192 bytes", "$ref": "#/components/schemas/B64" },
+            "second": { "description": "The read approver id whose approval comes with the receipt (SPEC-formats 10.6.1); required for a T2 read", "$ref": "#/components/schemas/Id" },
+            "second_approval": { "description": "The read approval envelope (namespace jumpcheck-read-approval-v1), at most 4096 bytes", "$ref": "#/components/schemas/B64" } },
+          "dependentRequired": { "second": ["second_approval"], "second_approval": ["second"] } } } } },
+        "responses": {
+          "200": { "description": "The answer", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReadRelease" } } } },
+          "202": { "description": "The read is logged and queued for the fleet's opener (SPEC-opener.md), which has not answered yet: keep the leaf key and fetch the answer with getReadAnswer", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["ctl_index", "leaf_key", "answer"], "additionalProperties": false,
+            "properties": { "ctl_index": { "$ref": "#/components/schemas/Uint" }, "leaf_key": { "$ref": "#/components/schemas/B64" }, "answer": { "type": "null" } } } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        },
+        "x-jumpcheck-codes": ["receipt_missing", "receipt_mismatch", "receipt_replay", "read_reason_missing", "read_second_approver", "sig_no_presence", "not_yet_valid", "expired", "sig_key_binding", "sig_key_unknown", "size_exceeded"]
+      }
+    },
+    "/fleets/{fleet}/reads/{request_id}/answer": {
+      "get": {
+        "tags": ["reads"], "operationId": "getReadAnswer", "summary": "The sealed answer of a queued read, once the fleet's opener has answered; 202 while it has not",
+        "description": "Only the reader of the read gets it, sealed to the receipt's answer_key as in submitReceipt. The controller holds an answer for 300 seconds after the opener's result; after that, or for an unknown id, 404, and a new read is needed (a new opening). A read the opener refused answers 422 with the opener's code.",
+        "x-jumpcheck-tier": "own",
+        "security": [{ "oauth": ["read:t1"] }, { "oauth": ["read:t2"] }],
+        "parameters": [{ "$ref": "#/components/parameters/fleet" }, { "$ref": "#/components/parameters/request_id" }],
+        "responses": {
+          "200": { "description": "The sealed answer", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["answer"], "additionalProperties": false, "properties": { "answer": { "$ref": "#/components/schemas/B64" } } } } } },
+          "202": { "description": "Not answered yet", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["answer"], "additionalProperties": false, "properties": { "answer": { "type": "null" } } } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        },
+        "x-jumpcheck-codes": ["receipt_replay", "receipt_mismatch", "opening_unlogged", "field_invalid", "size_exceeded"]
+      }
+    },
+    "/fleets/{fleet}/reads/exports": {
+      "post": {
+        "tags": ["reads"], "operationId": "openExport", "summary": "Step 1 of an export (auditor bundle): offer the export request for a receipt",
+        "description": "The body carries the export request of SPEC-formats 10.7 step 1 in its canonical JCS-S bytes and a reason. Every size must be that of a cosigned checkpoint, the ctl log is always included, and the sizes add up to at most 32768 leaves. The receipt that follows has surface export, tier t2 and a read approval, and is sent with submitReceipt, which answers 202; the bundle is fetched with getExport.",
+        "x-jumpcheck-tier": "t1",
+        "security": [{ "oauth": ["read:t2"] }],
+        "parameters": [{ "$ref": "#/components/parameters/fleet" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["request", "reason"], "additionalProperties": false,
+          "properties": { "request": { "description": "The export request bytes", "$ref": "#/components/schemas/B64" }, "reason": { "description": "At most 256 bytes", "$ref": "#/components/schemas/B64" } } } } } },
+        "responses": {
+          "201": { "description": "The offer", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReadOffer" } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        },
+        "x-jumpcheck-codes": ["read_reason_missing", "size_exceeded"]
+      }
+    },
+    "/fleets/{fleet}/reads/{request_id}/export": {
+      "get": {
+        "tags": ["reads"], "operationId": "getExport", "summary": "The parts of an auditor bundle, once the opener answered and a cosigned ctl checkpoint covers the export leaf; 202 until then",
+        "description": "answer is the opener's sealed answer (the export files and the answer statement, SPEC-formats 10.7.2); files are the controller's part (manifests/, topologies/, bundles/, readers/ and release/ less release/answer.json and release/SHA256SUMS). The reader's tool merges both, refusing a duplicate path, and verifies the result. The first fetch after the opener's answer writes the export leaf.",
+        "x-jumpcheck-tier": "own",
+        "security": [{ "oauth": ["read:t2"] }],
+        "parameters": [{ "$ref": "#/components/parameters/fleet" }, { "$ref": "#/components/parameters/request_id" }],
+        "responses": {
+          "200": { "description": "Both parts", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["answer", "files"], "additionalProperties": false,
+            "properties": { "answer": { "$ref": "#/components/schemas/B64" }, "files": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/B64" } } } } } } },
+          "202": { "description": "Not ready", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["state"], "properties": { "state": { "type": "string" }, "ctl_index": { "$ref": "#/components/schemas/Uint" } } } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        },
+        "x-jumpcheck-codes": ["receipt_mismatch", "leaf_missing", "opening_unlogged", "auditor_bundle_invalid", "size_exceeded"]
+      }
+    },
+    "/fleets/{fleet}/reads/{request_id}/evidence": {
+      "get": {
+        "tags": ["reads"], "operationId": "getReadEvidence", "summary": "The caller's own evidence_read leaf, its leaf key and, once covered, the inclusion proof; 410 when the epoch key is no longer held",
+        "description": "Only the reader named in the receipt gets it. It is not itself a read: it returns the caller's own statement. `inclusion` and `checkpoint` are null until a cosigned checkpoint covers the leaf.",
+        "x-jumpcheck-tier": "own", "security": [{ "oauth": ["read:t1"] }, { "oauth": ["read:t2"] }],
+        "parameters": [{ "$ref": "#/components/parameters/fleet" }, { "$ref": "#/components/parameters/request_id" }],
+        "responses": {
+          "200": { "description": "The reader's own leaf", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["leaf", "leaf_key", "inclusion", "checkpoint"], "additionalProperties": false,
+            "properties": {
+              "leaf": { "$ref": "#/components/schemas/StoredLeaf" },
+              "leaf_key": { "$ref": "#/components/schemas/B64" },
+              "inclusion": { "oneOf": [{ "$ref": "#/components/schemas/Inclusion" }, { "type": "null" }] },
+              "checkpoint": { "oneOf": [{ "$ref": "#/components/schemas/Checkpoint" }, { "type": "null" }] } } } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/fleets/{fleet}/bundle-requests": {
+      "post": {
+        "tags": ["writes"], "operationId": "requestAuditorBundle", "summary": "Ask for an auditor bundle (SPEC-formats 10.7)",
+        "description": "Creates the request; its stages and the download are reads (resources `bundle-requests` and `bundle-download`). Release follows the reader policy (decision SQ3).",
+        "x-jumpcheck-tier": "write", "security": [{ "oauth": ["write:bundle-request"] }],
+        "parameters": [{ "$ref": "#/components/parameters/fleet" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["logs", "from_time", "to_time", "release_to"], "additionalProperties": false,
+          "properties": {
+            "logs": { "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": { "$ref": "#/components/schemas/Id" } },
+            "from_time": { "$ref": "#/components/schemas/Time" },
+            "to_time": { "$ref": "#/components/schemas/Time" },
+            "release_to": { "description": "The reader the leaf keys are released to", "$ref": "#/components/schemas/Principal" } } } } } },
+        "responses": {
+          "202": { "description": "Accepted; follow it with a read of resource bundle-requests", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["id"], "additionalProperties": false, "properties": { "id": { "$ref": "#/components/schemas/RequestId" } } } } } },
+          "default": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "oauth": {
+        "type": "oauth2",
+        "description": "Tokens are issued per fleet (ADR-0010, ADR-0012); a token for one fleet is refused on every other. Every request needs a token, T0 included (ADR-0018 R5). Every token is sender-constrained: DPoP-bound (cnf.jkt, RFC 9449) or mTLS-bound (cnf.x5t#S256, RFC 8705); lifetime 5 minutes or less; audience one controller and one fleet (ADR-0018 R6).",
+        "x-jumpcheck-token-binding": ["dpop", "mtls"],
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://idp.example/authorize", "tokenUrl": "https://idp.example/token",
+            "scopes": { "read:t0": "Public proofs and chains", "read:t1": "Pseudonymous reads, each with a receipt", "read:t2": "Identified reads, each with a receipt and a stated reason", "write:bundle-request": "Ask for an auditor bundle" }
+          },
+          "clientCredentials": {
+            "tokenUrl": "https://idp.example/token",
+            "scopes": { "read:t0": "Public proofs and chains (witnesses, monitors)" }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "fleet": { "name": "fleet", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[0-9a-f]{32}$" } },
+      "log": { "name": "log", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+      "request_id": { "name": "request_id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/RequestId" } },
+      "from_serial": { "name": "from_serial", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 } },
+      "limit": { "name": "limit", "in": "query", "description": "Most items in one page; the server may return fewer", "schema": { "type": "integer", "minimum": 1, "maximum": 1024, "default": 256 } }
+    },
+    "responses": {
+      "Problem": { "description": "RFC 9457 problem details", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "EnvelopeChain": { "description": "Signed envelopes in serial order", "content": { "application/json": { "schema": {
+        "type": "object", "required": ["envelopes", "next_from_serial"], "additionalProperties": false,
+        "properties": {
+          "envelopes": { "type": "array", "items": { "$ref": "#/components/schemas/B64" } },
+          "next_from_serial": { "type": ["integer", "null"], "minimum": 1 } } } } } }
+    },
+    "schemas": {
+      "Uint": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+      "B64": { "type": "string", "contentEncoding": "base64", "description": "Standard base64 with padding, canonical (SPEC-formats 1.1)" },
+      "Hash": { "type": "string", "contentEncoding": "base64", "minLength": 44, "maxLength": 44 },
+      "Digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+      "Id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,30}[a-z0-9]$" },
+      "RequestId": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+      "Principal": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$" },
+      "Pseudonym": { "type": "string", "pattern": "^pn1:[0-9a-f]{32}$" },
+      "Time": { "type": "integer", "description": "Seconds since the Unix epoch, as SPEC-formats 1.5", "minimum": 0, "maximum": 9007199254740991 },
+      "Checkpoint": {
+        "type": "object", "required": ["note"], "additionalProperties": false,
+        "properties": { "note": { "description": "The signed note with its cosignature lines, exact bytes (SPEC-formats 11)", "$ref": "#/components/schemas/B64" } }
+      },
+      "LogHead": {
+        "type": "object", "required": ["log", "checkpoint"], "additionalProperties": false,
+        "properties": { "log": { "$ref": "#/components/schemas/Id" }, "checkpoint": { "$ref": "#/components/schemas/Checkpoint" } }
+      },
+      "Inclusion": {
+        "type": "object", "required": ["index", "size", "path"], "additionalProperties": false,
+        "properties": { "index": { "$ref": "#/components/schemas/Uint" }, "size": { "$ref": "#/components/schemas/Uint" },
+          "path": { "type": "array", "maxItems": 64, "items": { "$ref": "#/components/schemas/Hash" } } }
+      },
+      "StoredLeaf": {
+        "type": "object", "required": ["log", "index", "bytes"], "additionalProperties": false,
+        "properties": { "log": { "$ref": "#/components/schemas/Id" }, "index": { "$ref": "#/components/schemas/Uint" },
+          "bytes": { "description": "The stored leaf as hashed into the tree (SPEC-formats 10.1)", "$ref": "#/components/schemas/B64" } }
+      },
+      "ReadQuery": {
+        "type": "object", "required": ["v", "resource", "tier", "logs", "from_idx", "to_idx"], "additionalProperties": false,
+        "properties": {
+          "v": { "const": 1 },
+          "resource": { "type": "string", "enum": ["accesses", "sessions", "requests", "bundles", "readers", "bundle-requests", "bundle-download", "effective-access"] },
+          "tier": { "type": "string", "enum": ["t1", "t2"] },
+          "logs": { "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": { "$ref": "#/components/schemas/Id" } },
+          "from_idx": { "$ref": "#/components/schemas/Uint" },
+          "to_idx": { "description": "At least from_idx; to_idx - from_idx + 1 is at most 65536 (SPEC-opener 4, step 4)", "$ref": "#/components/schemas/Uint" },
+          "filter": {
+            "type": "object", "additionalProperties": false,
+            "properties": {
+              "node": { "$ref": "#/components/schemas/Id" },
+              "target": { "type": "string", "maxLength": 64 },
+              "ticket": { "$ref": "#/components/schemas/RequestId" },
+              "serial": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+              "state": { "type": "string", "enum": ["pending", "decided", "open", "closed"] },
+              "bundle_request": { "$ref": "#/components/schemas/RequestId" }
+            }
+          },
+          "reason": { "description": "Required for t2: at most 256 bytes; repeated in the signed receipt, so the stated reason is the reader's", "$ref": "#/components/schemas/B64" }
+        }
+      },
+      "ReadOffer": {
+        "type": "object", "required": ["request_id", "query", "expires"], "additionalProperties": false,
+        "properties": {
+          "request_id": { "$ref": "#/components/schemas/RequestId" },
+          "query": { "description": "Digest of the request body bytes as the controller received them; the client compares it with its own", "$ref": "#/components/schemas/Digest" },
+          "expires": { "description": "Controller time after which the request is gone; a receipt is good for 300 seconds from its own time", "$ref": "#/components/schemas/Time" }
+        }
+      },
+      "ReadRelease": {
+        "type": "object", "required": ["ctl_index", "leaf_key", "answer"], "additionalProperties": false,
+        "properties": {
+          "ctl_index": { "description": "Index of the reader's evidence_read leaf in the ctl log", "$ref": "#/components/schemas/Uint" },
+          "leaf_key": { "description": "The leaf key of that leaf, 32 bytes. The reader keeps it: the controller stores no leaf keys and can serve it again only while it holds the epoch key (GET reads/{id}/evidence answers 410 after that).", "$ref": "#/components/schemas/B64" },
+          "answer": { "description": "The sealed answer (SPEC-formats 10.6): HPKE enc || ct to the receipt's answer_key, info jumpcheck-answer-v1:<fleet>:<request_id>; opened, it is the opener's signed answer statement and a ReadAnswer, each after a 4-byte length, zero-padded to a power of two of at least 1024 (the statement is empty for a ctl-only read). Records are opened only after the receipt is logged.", "$ref": "#/components/schemas/B64" }
+        }
+      },
+      "ReadAnswer": {
+        "type": "object", "required": ["v", "resource", "tier", "content", "rows", "proofs"], "additionalProperties": false,
+        "description": "The decoded answer. At t1, rows are projections and `content` is `operator-statement` (built by the controller) or `opener-statement` (built by the fleet's opener and covered by its signed answer statement): a client verifies the proofs (the records exist, in this number) and labels the row content \"Operator statement, records verified present\" or \"Opener statement, records verified present\". At t2 every row carries its leaves with keys and `content` is `verified`: a client opens and checks each leaf and shows only what it derived.",
+        "properties": {
+          "v": { "const": 1 },
+          "resource": { "type": "string" },
+          "tier": { "type": "string", "enum": ["t1", "t2"] },
+          "content": { "type": "string", "enum": ["operator-statement", "opener-statement", "verified"] },
+          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/ReadRow" } },
+          "proofs": {
+            "type": "object", "required": ["checkpoints", "inclusions"], "additionalProperties": false,
+            "properties": {
+              "checkpoints": { "type": "array", "items": { "$ref": "#/components/schemas/LogHead" } },
+              "inclusions": { "type": "array", "items": {
+                "type": "object", "required": ["log", "proof"], "additionalProperties": false,
+                "properties": { "log": { "$ref": "#/components/schemas/Id" }, "proof": { "$ref": "#/components/schemas/Inclusion" } } } }
+            }
+          },
+          "next_from_idx": { "description": "Start of the next page, for a new read; null when complete", "type": ["integer", "null"], "minimum": 0 }
+        }
+      },
+      "ReadRow": {
+        "type": "object", "required": ["refs", "fields"], "additionalProperties": false,
+        "properties": {
+          "refs": { "description": "The records this row was derived from", "type": "array", "minItems": 1, "items": {
+            "type": "object", "required": ["log", "index"], "additionalProperties": false,
+            "properties": { "log": { "$ref": "#/components/schemas/Id" }, "index": { "$ref": "#/components/schemas/Uint" } } } },
+          "fields": { "description": "Resource-specific projection. At t1 principals and holder keys are pseudonyms (pn1:), never names or fingerprints.", "type": "object" },
+          "leaves": { "description": "t2 only: the stored leaves of refs with their leaf keys, in the order of refs", "type": "array", "items": {
+            "type": "object", "required": ["leaf", "leaf_key"], "additionalProperties": false,
+            "properties": { "leaf": { "$ref": "#/components/schemas/StoredLeaf" }, "leaf_key": { "$ref": "#/components/schemas/B64" } } } },
+          "envelopes": { "description": "Signed objects the row is about (a bundle, a holder, a ticket segment), exact bytes", "type": "array", "items": { "$ref": "#/components/schemas/B64" } }
+        }
+      },
+      "Problem": {
+        "type": "object", "required": ["type", "title", "status"],
+        "properties": {
+          "type": { "type": "string", "format": "uri-reference" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "description": "The plain sentence: what happened", "type": "string" },
+          "code": { "description": "Present only when the cause is a registry code (SPEC-formats 16)", "type": "string", "pattern": "^[a-z][a-z0-9_]{2,31}$" },
+          "next_step": { "description": "What completes the intent", "type": "string" },
+          "actor": { "description": "Who can take the next step", "type": "string", "enum": ["caller", "fleet-operator", "approver", "reader-admin", "vendor"] }
+        }
+      }
+    }
+  }
+}

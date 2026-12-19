@@ -1,0 +1,38 @@
+W1 and W3 (2026-12-13): the format freeze cases of phase 1b.
+
+W1: every variant passes the committed positive and negative vectors for every signed object.
+  Variants: one. ADR-0002 (operator, 2026-12-07) chose Go on x/crypto/ssh for the node; the OpenSSH ForceCommand
+  candidate was ruled out before the lab runs. The Go format library is judged by cmd/vecharness over every committed
+  vector in spec/vectors (section 17.3 verdict form, compared with expected.jsonl); `go run ./cmd/vecgen -check`
+  confirms the committed vectors are exactly what the generator writes.
+W3: an object with an unknown critical field is refused.
+  Section 1.3: an unknown member listed in `crit` is refused with unknown_critical; `crit` naming an absent or a
+  v1-known member is crit_invalid. Every signed object whose table carries `crit` now has all three vectors:
+  manifest, topology, bundle, policy approval, ticket, acceptance, holder, heartbeat, time reset, read receipt,
+  answer statement, opener request, read approval, delegation. The read receipt, answer, opener request, read
+  approval, delegation and policy approval had none before this change (18 vectors added), heartbeat and time
+  reset had only unknown_critical (4 added). The SSH certificate's own critical options have their vector
+  (certificate-invalid-unknown-critical-option).
+
+Result (workstation, Go 1.27.4):
+  vecharness: 1455 judged, 0 differ; skipped (no verifier yet): map[]; skipped (op not judged yet): map[]
+  vecgen: vectors match the generator
+  critical-field refusals per vector object (unknown_critical / crit_invalid); bundle counts the bundle and the
+  policy approval, leaf the read approval inside an evidence_read, opener the opener request:
+    acceptance: 1 / 2
+    answer: 1 / 2
+    bundle: 2 / 4
+    delegation: 1 / 2
+    heartbeat: 1 / 2
+    holder: 1 / 2
+    leaf: 1 / 2
+    manifest: 1 / 2
+    opener: 1 / 2
+    receipt: 1 / 2
+    ticket: 1 / 2
+    timereset: 1 / 2
+    topology: 1 / 2
+
+Limits, stated: the "Not generated yet" column of spec/vectors/COVERAGE.md lists the rows the generator cannot make
+yet (for example a valid sk certificate, a key signing twice under threshold 1); W1 covers the committed vectors, as
+its text says. The independent Python verifier covers logs and checkpoints (V1), not these objects.

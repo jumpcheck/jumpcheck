@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a trailing newline after the final brace","id":"encoding-invalid-ws-newline-after-end","input":"eyJhIjoxfQo=","object":"encoding","op":"verify"}

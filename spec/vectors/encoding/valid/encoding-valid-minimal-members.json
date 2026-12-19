@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"string, number, true, false, array, object","id":"encoding-valid-minimal-members","input":"eyJhIjoieCIsImIiOjEsImMiOnRydWUsImQiOmZhbHNlLCJlIjpbXSwiZiI6e319","object":"encoding","op":"verify"}

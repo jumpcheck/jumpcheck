@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"empty string and empty array are valid JCS-S","id":"encoding-valid-empty-string-and-array","input":"eyJhIjoiIiwiYiI6W119","object":"encoding","op":"verify"}

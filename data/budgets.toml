@@ -1,0 +1,19 @@
+# Counted budgets (case P1). Numbers are ceilings; the pre-push gate (tools/lint.py) fails above them. Set from
+# spikes, tightened later.
+[node]
+# 9 MB since 2026-12-12 (operator): the authenticated bundle pull links net/http and crypto/tls; it was 8.44 MB.
+binary_bytes_max = 9_000_000
+image_bytes_max = 10_000_000
+# 16 MB since 2026-12-13 (operator): the first Linux measurement (CI, sealed log on) was 13,451,264 bytes; 4 MB
+# was set from a spike and never measured.
+idle_rss_bytes_max = 16_000_000
+rss_per_session_bytes_max = 300_000
+direct_modules_max = 3
+total_modules_max = 8
+
+[client]
+binary_bytes_max = 25_000_000      # includes the optional embedded mesh peer (N1)
+
+[telemetry]
+outage_window_hours = 72          # spool sized for this at the measured peak rate (L1)
+flash_endurance_years = 5         # daily write volume bounded for this (L8)

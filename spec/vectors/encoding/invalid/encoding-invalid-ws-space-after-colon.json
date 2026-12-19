@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a space after a colon","id":"encoding-invalid-ws-space-after-colon","input":"eyJhIjogMX0=","object":"encoding","op":"verify"}

@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a member without a colon","id":"encoding-invalid-missing-colon","input":"eyJhIjF9","object":"encoding","op":"verify"}

@@ -1,0 +1,33 @@
+Witness quorum with a witness down for v0.1.0, 2026-12-12: H5. Criteria: docs/acceptance-criteria.md.
+
+What was built: package witness is a C2SP tlog-witness (POST /add-checkpoint) that cosigns a log's checkpoint only when it is consistent with the last one it cosigned for that log, persists that state before it answers, and journals every validly signed checkpoint that contradicts it. Witness keys are ML-DSA-44 (type 0x06, the default) or Ed25519 (0x04), SPEC-formats 11 and J8. witness.Collector sends a checkpoint to every witness of the fleet at once, answers a 409 by retrying from the size the witness gives, and keeps only cosignature lines that verify. The controller's ledger runs a witness round (ctllog Ledger.Witness): the ctl head and every opener's pending checkpoint go to the witnesses, and each is published only when objects.VerifyCheckpoint accepts it with the manifest's quorum. jumpcheck-witness (keygen, vkey, serve, incidents) runs a witness; jumpcheck-controller -witnesses runs the round on a timer.
+
+H5 (with one witness of a k-of-n set down, checkpoints still reach k cosignatures). witness TestCollectorQuorumWithOneWitnessDown: the manifest of vector context checkpoint-a-mixed-k2-of-3 (quorum 2 of 3: two Ed25519 witnesses and one ML-DSA-44 witness), three witness processes over HTTP. Round 1, all up: 3 cosignatures, accepted without warning. Round 2, witness-a2 stopped and the log grown from 9 to 12: the collector reports it not reached, the two others cosign from 9 with a consistency proof, and the note verifies against the last head with the proof (quorum 2 reached). Round 3, the ML-DSA-44 witness stopped too: one cosignature, refused with sig_threshold. ctllog TestWitnessPublishesCtlHead: the demo fleet's ctl head is published through a real witness and not published while it is down. opener TestWitnessRoundPublishesOpenerCheckpoint: an opener's pending checkpoint is witnessed, published, and the opener reads its own log back under it.
+
+Scope and limits, stated:
+- In-process: the witnesses are httptest servers on loopback in the test binary, not separate hosts; a witness down is a closed listener (connection refused), not a slow or partitioned one. The per-request timeout exists (Collector.Timeout) and no test here waits it out.
+- Node logs are not witnessed yet: node checkpoints do not reach the controller until the spool upload (L1, L2). The ctl log and opener logs are.
+- The independent Python verifier reads ML-DSA-44 witness keys but checks only Ed25519 cosignatures.
+- Windows dev machine.
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestCollectorQuorumWithOneWitnessDown (0.15s)
+--- PASS: TestCollectorRecoversFromConflict (0.05s)
+--- PASS: TestCollectorDropsBadAnswers (0.03s)
+--- PASS: TestCosignBothKeyTypes (0.09s)
+--- PASS: TestTruncatedLogIsRefusedAndRecorded (0.04s)
+--- PASS: TestForkAtSameSize (0.04s)
+--- PASS: TestRefusals (0.01s)
+--- PASS: TestStatePersists (0.03s)
+--- PASS: TestHTTP (0.02s)
+--- PASS: TestConfig (0.01s)
+ok  	github.com/jumpcheck/jumpcheck/witness	0.759s
+--- PASS: TestWitnessPublishesCtlHead (0.10s)
+ok  	github.com/jumpcheck/jumpcheck/controller/ctllog	0.433s
+--- PASS: TestCtlForkStopsTheOpener (0.29s)
+--- PASS: TestWitnessRoundPublishesOpenerCheckpoint (0.30s)
+ok  	github.com/jumpcheck/jumpcheck/opener	0.877s
+--- PASS: TestServeRefusals (0.02s)
+ok  	github.com/jumpcheck/jumpcheck/cmd/jumpcheck-witness	0.309s
+--- PASS: TestWitnessesFile (0.12s)
+ok  	github.com/jumpcheck/jumpcheck/cmd/jumpcheck-controller	0.397s

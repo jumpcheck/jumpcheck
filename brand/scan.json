@@ -1,0 +1,284 @@
+[
+ {
+  "url": "https://goteleport.com",
+  "title": "Unified Identity Securing Classic &amp; AI Infrastructure",
+  "theme_color": null,
+  "icons": [
+   "https://goteleport.com/static/favicon-light.png",
+   "https://goteleport.com/static/favicon-dark.png",
+   "https://goteleport.com/static/favicon.svg",
+   "https://goteleport.com/static/apple.png"
+  ],
+  "logo_imgs": [
+   "https://goteleport.com/_next/image/?url=https%3A%2F%2Fgoteleport.com%2F_uploads%2Fcolor_nasdaq_58d7957eab.svg&amp;w=750&amp;q=75",
+   "https://goteleport.com/_next/image/?url=https%3A%2F%2Fgoteleport.com%2F_uploads%2Fcolor_discord_8bd9ef68b9.svg&amp;w=640&amp;q=75",
+   "https://goteleport.com/_next/image/?url=https%3A%2F%2Fgoteleport.com%2F_uploads%2Fdoordash_801a886669.svg&amp;w=828&amp;q=75",
+   "https://goteleport.com/_next/image/?url=https%3A%2F%2Fgoteleport.com%2F_uploads%2Fdbt_labs_logo_a1b4629f1b.png&amp;w=3840&amp;q=75"
+  ],
+  "top_colors": [
+   "#512fc9",
+   "#b5bec7",
+   "#c4a9ff",
+   "#f0f2f4",
+   "#0c143d",
+   "#344556",
+   "#1e1960",
+   "#a379ff"
+  ]
+ },
+ {
+  "url": "https://www.strongdm.com",
+  "title": "Delinea + StrongDM: Redefining identity security for the agentic AI era",
+  "theme_color": null,
+  "icons": [
+   "https://delinea.com/hubfs/Delinea/logos/favicon/delinea-logo-favicon-android-chrome-512x512.png"
+  ],
+  "logo_imgs": [
+   "https://delinea.com/hubfs/Delinea/logos/delinea-logo-pi_logo_light.png"
+  ],
+  "top_colors": [
+   "#231556",
+   "#f2f1f1",
+   "#00ffd1",
+   "#00ff5a",
+   "#ef6b51",
+   "#7f1a86",
+   "#54565a",
+   "#d1d6dc"
+  ]
+ },
+ {
+  "url": "https://www.secomea.com",
+  "title": "Secomea - Secure Remote Access designed for OT",
+  "theme_color": null,
+  "icons": [
+   "https://secomea.com/wp-content/uploads/2024/04/elementor/thumbs/favicon.svg",
+   "https://secomea.com/wp-content/uploads/2024/04/favicon.svg",
+   "https://secomea.com/wp-content/uploads/2024/04/favicon.svg"
+  ],
+  "logo_imgs": [
+   "https://secomea.com/wp-content/uploads/2024/04/logo.svg",
+   "https://secomea.com/wp-content/uploads/2024/07/secomea-logo-white.svg",
+   "https://secomea.com/wp-content/uploads/2024/04/pg-logo-white.svg",
+   "https://secomea.com/wp-content/uploads/2024/04/weil-technology-logo-white.svg"
+  ],
+  "top_colors": [
+   "#333031",
+   "#212529",
+   "#0d6efd",
+   "#6c757d",
+   "#dc3545",
+   "#198754",
+   "#dee2e6",
+   "#f8f9fa"
+  ]
+ },
+ {
+  "url": "https://www.tosibox.com",
+  "title": "Tosi- Connect, Visualize, Control",
+  "theme_color": null,
+  "icons": [
+   "https://www.tosi.net/hubfs/Tosibox_2025/Images/android%20icon.png"
+  ],
+  "logo_imgs": [
+   "https://www.tosi.net/hubfs/Tosibox_2025/Images/howard_logo.svg",
+   "https://www.tosi.net/hubfs/Tosibox_2025/Images/logo_civitas%201.svg",
+   "https://www.tosi.net/hubfs/Tosibox_2025/Images/logo-slide1.svg",
+   "https://www.tosi.net/hubfs/Tosibox_2025/Images/logo-slide2.svg"
+  ],
+  "top_colors": [
+   "#272b2e",
+   "#5226ef",
+   "#e1f730",
+   "#75787a",
+   "#f7eee5",
+   "#ef6b51",
+   "#ffff80",
+   "#142644"
+  ]
+ },
+ {
+  "url": "https://xage.com",
+  "title": "Xage Security | The Zero Trust Identity Platform",
+  "theme_color": null,
+  "icons": [
+   "https://xage.com/wp-content/uploads/2023/07/cropped-Xage-Favicon.png",
+   "https://xage.com/wp-content/uploads/2023/07/cropped-Xage-Favicon-32x32.png",
+   "https://xage.com/wp-content/uploads/2023/07/cropped-Xage-Favicon-192x192.png",
+   "https://xage.com/wp-content/uploads/2023/07/cropped-Xage-Favicon-180x180.png"
+  ],
+  "logo_imgs": [
+   "https://xage.com/wp-content/uploads/2023/08/Logo-Xage-Security.png",
+   "https://xage.com/wp-content/uploads/2023/06/logo-Xage-Secondary-Dark-Background.png",
+   "https://xage.com/wp-content/uploads/2023/08/Logo-Xage-Security.png",
+   "https://xage.com/wp-content/uploads/2023/06/logo-Xage-Security-Color-Dark-Background.png"
+  ],
+  "top_colors": [
+   "#24c3f9",
+   "#081f2f",
+   "#b6e9f9",
+   "#def3f9",
+   "#32d6ff",
+   "#f6f9fc",
+   "#2ac4ea",
+   "#50efa3"
+  ]
+ },
+ {
+  "url": "https://www.cyberark.com",
+  "title": "Idira | The Identity Security Platform - Palo Alto Networks",
+  "theme_color": "#8ad3de",
+  "icons": [
+   "https://www.cyberark.com/etc/clientlibs/pan/img/favicons2020/apple-touch-icon-57x57.png",
+   "https://www.cyberark.com/etc/clientlibs/pan/img/favicons2020/apple-touch-icon-60x60.png",
+   "https://www.cyberark.com/etc/clientlibs/pan/img/favicons2020/apple-touch-icon-72x72.png",
+   "https://www.cyberark.com/etc/clientlibs/pan/img/favicons2020/apple-touch-icon-76x76.png",
+   "https://www.cyberark.com/etc/clientlibs/pan/img/favicons2020/apple-touch-icon-114x114.png",
+   "https://www.cyberark.com/etc/clientlibs/pan/img/favicons2020/apple-touch-icon-120x120.png"
+  ],
+  "logo_imgs": [
+   "https://www.cyberark.com/etc/clientlibs/clean/imgs/idira-logo-dark.svg",
+   "https://www.cyberark.com/content/dam/pan/en_US/images/idira/customers/Coca-Cola_Europacific_Partners.svg",
+   "https://www.cyberark.com/content/dam/pan/en_US/images/idira/customers/pds_health_Logo-white.svg",
+   "https://www.cyberark.com/content/dam/pan/en_US/images/idira/customers/Maximus.svg"
+  ],
+  "top_colors": [
+   "#fa582d",
+   "#00c0e8",
+   "#ffcb06",
+   "#c84727",
+   "#265bff",
+   "#f4f4f2",
+   "#d9551d",
+   "#131b2b"
+  ]
+ },
+ {
+  "url": "https://www.beyondtrust.com",
+  "error": "HTTP Error 403: Forbidden"
+ },
+ {
+  "url": "https://claroty.com",
+  "title": "Secure Your Cyber-Physical Systems | Claroty",
+  "theme_color": "#000000",
+  "icons": [
+   "https://claroty.com/apple-touch-icon.png?v=2",
+   "https://claroty.com/favicon-32x32.png?v=2",
+   "https://claroty.com/favicon-16x16.png?v=2",
+   "https://claroty.com/safari-pinned-tab.svg?v=2",
+   "https://claroty.com/favicon.ico?v=2"
+  ],
+  "logo_imgs": [
+   "https://claroty.com/build/assets/logo-white-VeF9EwMy.svg",
+   "https://web-assets.claroty.com/nexus/nexus-x-sm.svg",
+   "https://claroty.com/img/asset/YXNzZXRzL2Nhc2Utc3R1ZGllcy9jdXN0b21lci1sb2dvcy1yZXNpemVkLzAxLWN1c3RvbWVyLWxvZ28tcGZpemVyLnBuZw/01-customer-logo-pfizer.png?fm=webp&fit=crop&s=1b305e333d1d951214993f92974a247d",
+   "https://claroty.com/img/asset/YXNzZXRzL2Nhc2Utc3R1ZGllcy9jdXN0b21lci1sb2dvcy1yZXNpemVkLzAyLWN1c3RvbWVyLWxvZ28tYmhwLnBuZw/02-customer-logo-bhp.png?fm=webp&fit=crop&s=4c1fed9275c953e3641be9057665f92c"
+  ],
+  "top_colors": [
+   "#e20ab7",
+   "#0a66c2",
+   "#1da1f2",
+   "#1778f2",
+   "#cc0030",
+   "#76055f",
+   "#cfd9de",
+   "#f2f4f7"
+  ]
+ },
+ {
+  "url": "https://www.wallix.com",
+  "title": "WALLIX - CYBERSECURITY SIMPLIFIED",
+  "theme_color": null,
+  "icons": [
+   "https://www.wallix.com/wp-content/uploads/2023/06/wallIx_LOGO_2023_FAVICON-300x300.png",
+   "https://www.wallix.com/wp-content/uploads/2024/02/cropped-LOGO_X_WALLIX-32x32.png",
+   "https://www.wallix.com/wp-content/uploads/2024/02/cropped-LOGO_X_WALLIX-192x192.png",
+   "https://www.wallix.com/wp-content/uploads/2024/02/cropped-LOGO_X_WALLIX-180x180.png"
+  ],
+  "logo_imgs": [
+   "https://www.wallix.com/wp-content/uploads/2024/04/OT-Logo-Orange_30px.png",
+   "https://www.wallix.com/wp-content/uploads/2023/11/we_edu_logo_120px.png",
+   "https://www.wallix.com/wp-content/uploads/2026/11/bsi-300x300.png",
+   "https://www.wallix.com/wp-content/uploads/2026/11/anssi-visa-300x145.png"
+  ],
+  "top_colors": [
+   "#f37324",
+   "#172542",
+   "#c8102e",
+   "#eb6608",
+   "#012169",
+   "#58bba0",
+   "#ec6707",
+   "#ffce00"
+  ]
+ },
+ {
+  "url": "https://www.dispel.com",
+  "title": "OT Secure Remote Access for Industrial Operations | Dispel",
+  "theme_color": null,
+  "icons": [
+   "https://framerusercontent.com/images/6XPlLt99MT6c5yq7plsuxwkUiTA.svg",
+   "https://framerusercontent.com/images/dAKvuS4be8GirlT8qityGThw4.svg",
+   "https://framerusercontent.com/images/hC5wQOGrlJoZbgNJBWvpDmzrI.png"
+  ],
+  "logo_imgs": [],
+  "top_colors": [
+   "#44403c",
+   "#7554da",
+   "#d6d3d1",
+   "#8c70e4",
+   "#3a247e",
+   "#5134aa",
+   "#a58dee",
+   "#070606"
+  ]
+ },
+ {
+  "url": "https://www.cyolo.io",
+  "title": "Cyolo | Secure Connectivity for OT &amp; Critical Infrastructure | Cyolo",
+  "theme_color": null,
+  "icons": [
+   "https://www.cyolo.io/img/favicon.svg"
+  ],
+  "logo_imgs": [
+   "https://cyolo.io/build/assets/logo-light-B4XFouAI.svg",
+   "https://cyolo.io/build/assets/logo-light-B4XFouAI.svg",
+   "https://statamic.assets.cyolo.io/2604-logos/16.png",
+   "https://statamic.assets.cyolo.io/2604-logos/15.png"
+  ],
+  "top_colors": [
+   "#febe43",
+   "#a5ce39",
+   "#007e7f",
+   "#8fa9b3",
+   "#02171f",
+   "#053d52",
+   "#6c04a8",
+   "#27d5ff"
+  ]
+ },
+ {
+  "url": "https://www.ssh.com",
+  "title": "Privileged Access, Quantum Readiness &amp; Secure Connectivity Solutions | SSH",
+  "theme_color": null,
+  "icons": [
+   "https://www.ssh.com/hubfs/SSH_Web_Favicon_48x48.png"
+  ],
+  "logo_imgs": [
+   "https://www.ssh.com/hs-fs/hubfs/ssh_logo_black_tight.png?width=1261&amp;height=336&amp;name=ssh_logo_black_tight.png",
+   "https://www.ssh.com/hs-fs/hubfs/S2%20assets/Logos/Leonardo-logo.png?width=242&amp;height=45&amp;name=Leonardo-logo.png",
+   "https://www.ssh.com/hubfs/S2%20assets/Logos/Western-Union-logo.svg",
+   "https://www.ssh.com/hubfs/S2%20assets/Logos/Walmart-logo.svg"
+  ],
+  "top_colors": [
+   "#312a11",
+   "#001aff",
+   "#c24119",
+   "#fdfbf7",
+   "#0b0f58",
+   "#060934",
+   "#000d2f",
+   "#ccbdb2"
+  ]
+ }
+]

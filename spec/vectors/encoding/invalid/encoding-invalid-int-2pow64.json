@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"18446744073709551616 is out of range","id":"encoding-invalid-int-2pow64","input":"eyJhIjoxODQ0Njc0NDA3MzcwOTU1MTYxNn0=","object":"encoding","op":"verify"}

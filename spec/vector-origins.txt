@@ -1,0 +1,1151 @@
+# Step audit: where each refusing vector is refused (vecharness -origins). Regenerate and review the diff
+# whenever it changes: a moved origin means a vector now fails at another step than before.
+acceptance-invalid-array-over-cap	size_exceeded	objects.arrayV.func1 < objects.setV.func1 < objects.schema.members
+acceptance-invalid-cert-ttl-86401	field_invalid	objects.uintIn.func1 < objects.schema.members < objects.steps
+acceptance-invalid-control-char	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+acceptance-invalid-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+acceptance-invalid-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+acceptance-invalid-crit-unknown	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+acceptance-invalid-depth-7	enc_too_deep	jcss.(*parser).fail < jcss.(*parser).object < jcss.(*parser).value
+acceptance-invalid-dup-other-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+acceptance-invalid-dup-same-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+acceptance-invalid-ecdsa-only	sig_algorithm	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-entry-node-reserved	field_invalid	objects.strV.func1 < objects.arrayV.func1 < objects.setV.func1
+acceptance-invalid-entry-node-reserved-front	field_invalid	objects.strV.func1 < objects.arrayV.func1 < objects.setV.func1
+acceptance-invalid-entry-node-reserved-link	field_invalid	objects.strV.func1 < objects.arrayV.func1 < objects.setV.func1
+acceptance-invalid-expired-skew-plus-1	expired	objects.window < objects.VerifyAcceptance
+acceptance-invalid-f1-local-looking-principal	peer_principal_unmapped	objects.ticketSteps < objects.auth < objects.Auth
+acceptance-invalid-f1-unlisted-principal	peer_principal_unmapped	objects.ticketSteps < objects.auth < objects.Auth
+acceptance-invalid-f2-8h-cert-under-4h-cap	lifetime_exceeded	objects.ticketSteps < objects.auth < objects.Auth
+acceptance-invalid-f4-node-not-entry-node	entry_node_not_allowed	objects.ticketSteps < objects.auth < objects.Auth
+acceptance-invalid-f5-ca-of-another-peer	cert_ca_unknown	objects.ticketSteps < objects.auth < objects.Auth
+acceptance-invalid-flip-payload	sig_invalid	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-flip-sig	sig_invalid	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-label-too-long	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+acceptance-invalid-label-upper-case	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+acceptance-invalid-missing-peer-genesis	field_missing	objects.schema.members < objects.steps < objects.payloadSteps
+acceptance-invalid-nc-escape	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+acceptance-invalid-nc-exponent	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+acceptance-invalid-nc-fraction	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+acceptance-invalid-nc-leading-zero	enc_not_canonical	jcss.(*parser).number < jcss.(*parser).value < jcss.(*parser).object
+acceptance-invalid-nc-set-unsorted	enc_not_canonical	jcss.CheckSet < objects.setV.func1 < objects.schema.members
+acceptance-invalid-nc-space-after-colon	enc_not_canonical	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+acceptance-invalid-nc-trailing-newline	enc_not_canonical	jcss.(*parser).badByte < jcss.Parse < objects.steps
+acceptance-invalid-nc-unsorted	enc_not_canonical	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+acceptance-invalid-non-ascii	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+acceptance-invalid-not-yet-valid	not_yet_valid	objects.window < objects.VerifyAcceptance
+acceptance-invalid-ns-bundle	sig_namespace	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-ns-delegation	sig_namespace	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-ns-heartbeat	sig_namespace	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-ns-holder	sig_namespace	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-ns-manifest	sig_namespace	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-ns-read-receipt	sig_namespace	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-ns-ticket	sig_namespace	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-ns-timereset	sig_namespace	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-ns-topology	sig_namespace	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-null	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+acceptance-invalid-only-bad-known-sig	sig_invalid	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-other-fleet-key	sig_key_unknown	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-other-role-key	sig_key_unknown	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-payload-over-cap	size_exceeded	jcss.DecodeB64 < envelope.Parse < objects.VerifyAcceptance
+acceptance-invalid-peer-egress-v4-loopback	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+acceptance-invalid-peer-egress-v6-loopback	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+acceptance-invalid-peer-egress-v6-upper-case	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+acceptance-invalid-peer-egress-v6-v4-mapped	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+acceptance-invalid-peer-egress-v6-zone-id	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+acceptance-invalid-peer-egress-with-port	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+acceptance-invalid-peer-is-own-fleet	field_invalid	objects.VerifyAcceptance
+acceptance-invalid-principal-federated	field_invalid	objects.strV.func1 < objects.arrayV.func1 < objects.setV.func1
+acceptance-invalid-principal-pattern	field_invalid	objects.strV.func1 < objects.arrayV.func1 < objects.setV.func1
+acceptance-invalid-rsa-only	sig_algorithm	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-sha256-only	sig_algorithm	envelope.Classify < objects.VerifyAcceptance
+acceptance-invalid-stale-peer-ca	peer_ca_stale	objects.ticketSteps < objects.auth < objects.Auth
+acceptance-invalid-typ-other-object	type_mismatch	objects.steps < objects.payloadSteps < objects.VerifyAcceptance
+acceptance-invalid-v-2	version_unsupported	objects.steps < objects.payloadSteps < objects.VerifyAcceptance
+acceptance-invalid-window-91-days	lifetime_exceeded	objects.window < objects.VerifyAcceptance
+acceptance-invalid-wrong-fleet	wrong_fleet	objects.VerifyAcceptance
+acceptance-invalid-wrong-type	field_invalid	objects.boolV < objects.schema.members < objects.steps
+acceptance-sequence-certificate-after-tombstone.3	acceptance_missing	objects.caOf < objects.auth < objects.Auth
+acceptance-sequence-left-out-of-next-bundle.3	acceptance_missing	objects.caOf < objects.auth < objects.Auth
+acceptance-sequence-reembedded-after-tombstone.3	serial_rollback	objects.VerifyAcceptance
+acceptance-sequence-same-serial-other-digest.2	serial_conflict	objects.VerifyAcceptance
+access-invalid-fingerprint-without-ticket	field_missing	objects.VerifyAccess
+access-invalid-grant-label-contradicts-window	field_invalid	objects.VerifyAccess
+access-invalid-jit-labelled-standing	field_invalid	objects.VerifyAccess
+access-invalid-missing-generated	field_missing	objects.schema.members < objects.steps < objects.payloadSteps
+access-invalid-missing-use-count	field_missing	objects.schema.members < objects.steps < objects.payloadSteps
+access-invalid-nine-evidence-refs	size_exceeded	objects.arrayV.func1 < objects.schema.members < objects.steps
+access-invalid-t1-clear-holder-fp	field_invalid	objects.VerifyAccess
+access-invalid-t1-clear-principal	field_invalid	objects.VerifyAccess
+access-invalid-t1-clear-sub	field_invalid	objects.VerifyAccess
+access-invalid-t1-clear-ticket	field_invalid	objects.VerifyAccess
+access-invalid-t1-key-pseudonym-as-ticket	field_invalid	objects.VerifyAccess
+access-invalid-t1-pseudonym-short	field_invalid	objects.VerifyAccess
+access-invalid-t1-pseudonym-uppercase	field_invalid	objects.VerifyAccess
+access-invalid-t1-ticket-pseudonym-as-holder	field_invalid	objects.VerifyAccess
+access-invalid-t2-pseudonym-holder-fp	field_invalid	objects.VerifyAccess
+access-invalid-t2-pseudonym-principal	field_invalid	objects.VerifyAccess
+access-invalid-t2-pseudonym-ticket	field_invalid	objects.VerifyAccess
+access-invalid-ticket-without-fingerprint	field_missing	objects.VerifyAccess
+access-invalid-window-reversed	field_invalid	objects.VerifyAccess
+access-invalid-wrong-typ	type_mismatch	objects.steps < objects.payloadSteps < objects.VerifyAccess
+answer-invalid-answer-digest	answer_mismatch	objects.VerifyAnswer
+answer-invalid-answer-size	answer_mismatch	objects.VerifyAnswer
+answer-invalid-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+answer-invalid-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+answer-invalid-crit-unknown	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+answer-invalid-frame-not-bucket	answer_invalid	objects.OpenAnswer
+answer-invalid-log-not-signer	sig_key_binding	objects.VerifyAnswer
+answer-invalid-no-statement	answer_invalid	objects.VerifyAnswer
+answer-invalid-other-receipt	receipt_mismatch	objects.VerifyAnswer
+answer-invalid-other-request-id	receipt_mismatch	objects.VerifyAnswer
+answer-invalid-padding-not-zero	answer_invalid	objects.OpenAnswer
+answer-invalid-sealed-for-other-request	answer_invalid	objects.OpenAnswer
+answer-invalid-signed-by-bundle-key	sig_key_unknown	envelope.Classify < objects.VerifyAnswer
+answer-invalid-time-ahead	not_yet_valid	objects.VerifyAnswer
+answer-invalid-two-signatures	size_exceeded	objects.VerifyAnswer
+bundle-invalid-acceptance-no-peers	acceptance_unbound	objects.VerifyBundle
+bundle-invalid-acceptance-rebound-genesis	acceptance_unbound	objects.VerifyBundle
+bundle-invalid-acceptance-rebound-peer	acceptance_unbound	objects.VerifyBundle
+bundle-invalid-acceptance-rebound-terms	acceptance_unbound	objects.VerifyBundle
+bundle-invalid-acceptance-signed-by-bundle-key	sig_key_unknown	envelope.Classify < objects.VerifyAcceptance < objects.VerifyBundle
+bundle-invalid-acceptance-templates-added	acceptance_unbound	objects.VerifyBundle
+bundle-invalid-acceptance-window-91-days	lifetime_exceeded	objects.window < objects.VerifyAcceptance < objects.VerifyBundle
+bundle-invalid-approval-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+bundle-invalid-approval-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+bundle-invalid-approval-crit-unknown	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+bundle-invalid-approval-deny-removed-until	field_invalid	objects.denyV < objects.denySetV.func1.1 < objects.arrayV.func1
+bundle-invalid-approval-entry-edited	approval_mismatch	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-expired-fresh-node	approval_expired	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-fleet-other	wrong_fleet	objects.VerifyApproval < objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-k2-one-sig	sig_threshold	objects.VerifyApproval < objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-manifest-unknown	manifest_mismatch	objects.VerifyApproval < objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-max-age-passed	approval_expired	objects.(*Bundle).maxAge < objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-members-partial	field_missing	objects.VerifyBundle
+bundle-invalid-approval-missing-first	approval_missing	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-not-after-before-issued	field_invalid	objects.VerifyApproval < objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-other-grant	approval_mismatch	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-other-group	approval_mismatch	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-other-node	approval_mismatch	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-proof-other-index	approval_mismatch	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-seq-1-with-prev	field_invalid	objects.VerifyApproval < objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-seq-2-without-prev	field_missing	objects.VerifyApproval < objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approval-signed-by-bundle-key	sig_key_unknown	envelope.Classify < objects.VerifyApproval < objects.(*Bundle).approvalStep
+bundle-invalid-approval-signed-by-other-fleet	sig_key_unknown	envelope.Classify < objects.VerifyApproval < objects.(*Bundle).approvalStep
+bundle-invalid-approval-window-91-days	lifetime_exceeded	objects.VerifyApproval < objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-invalid-approver-set-unknown-id	field_invalid	objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-array-over-cap	size_exceeded	objects.arrayV.func1 < objects.sortedArrayV.func1 < objects.schema.members
+bundle-invalid-b64-over-cap	size_exceeded	jcss.DecodeB64 < objects.b64V.func1 < objects.schema.members
+bundle-invalid-binary-below-min-version	version_below_minimum	objects.VerifyBundle
+bundle-invalid-break-glass-hop-rule	field_invalid	objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-break-glass-sources-any	field_invalid	objects.prefixV < objects.arrayV.func1 < objects.setV.func1
+bundle-invalid-break-glass-sources-empty	field_invalid	objects.arrayV.func1 < objects.setV.func1 < objects.schema.members
+bundle-invalid-break-glass-sources-host-bits	field_invalid	objects.prefixV < objects.arrayV.func1 < objects.setV.func1
+bundle-invalid-break-glass-sources-leading-zero	field_invalid	objects.prefixV < objects.arrayV.func1 < objects.setV.func1
+bundle-invalid-break-glass-sources-short	field_invalid	objects.prefixV < objects.arrayV.func1 < objects.setV.func1
+bundle-invalid-break-glass-sources-v6-short	field_invalid	objects.prefixV < objects.arrayV.func1 < objects.setV.func1
+bundle-invalid-break-glass-unknown-rule	field_invalid	objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-browser-origin-federated	field_invalid	objects.ruleRules < objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-control-char	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+bundle-invalid-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+bundle-invalid-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+bundle-invalid-crit-unknown	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+bundle-invalid-deny-identity-twice	field_invalid	objects.denySetV.func1 < objects.schema.members < objects.steps
+bundle-invalid-deny-key-with-ca	field_invalid	objects.denyV < objects.denySetV.func1.1 < objects.arrayV.func1
+bundle-invalid-deny-unsorted	field_invalid	objects.denySetV.func1 < objects.schema.members < objects.steps
+bundle-invalid-depth-7	enc_too_deep	jcss.(*parser).fail < jcss.(*parser).object < jcss.(*parser).value
+bundle-invalid-dup-other-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+bundle-invalid-dup-same-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+bundle-invalid-ecdsa-only	sig_algorithm	envelope.Classify < objects.VerifyBundle
+bundle-invalid-exit-without-peer-entry	field_missing	objects.ruleRules < objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-expired-skew-plus-1	expired	objects.window < objects.VerifyBundle
+bundle-invalid-flip-payload	sig_invalid	envelope.Classify < objects.VerifyBundle
+bundle-invalid-flip-sig	sig_invalid	envelope.Classify < objects.VerifyBundle
+bundle-invalid-isolation-min-abi-zero	field_invalid	objects.uintIn.func1 < objects.schema.members < objects.isolationMinV
+bundle-invalid-isolation-min-empty	field_invalid	objects.isolationMinV < objects.schema.members < objects.steps
+bundle-invalid-isolation-min-seccomp-false	field_invalid	objects.isolationMinV.func1 < objects.schema.members < objects.isolationMinV
+bundle-invalid-kind-unknown	field_invalid	objects.strV.func1 < objects.schema.members < objects.arrayV.func1
+bundle-invalid-limits-skew-301	field_invalid	objects.uintIn.func1 < objects.schema.members < objects.schema.members
+bundle-invalid-listen-five	size_exceeded	objects.arrayV.func1 < objects.setV.func1 < objects.schema.members
+bundle-invalid-listen-not-member	field_invalid	objects.VerifyBundle
+bundle-invalid-listen-wildcard-v4	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+bundle-invalid-listen-wildcard-v6	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+bundle-invalid-manifest-older	manifest_mismatch	objects.VerifyBundle
+bundle-invalid-manifest-unknown	manifest_mismatch	objects.VerifyBundle
+bundle-invalid-min-sum-exceeds-k	field_invalid	objects.ruleRules < objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-min-type-not-in-types	field_invalid	objects.ruleRules < objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-min-version-part-65536	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+bundle-invalid-min-version-two-parts	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+bundle-invalid-missing-policy-hash	field_missing	objects.schema.members < objects.steps < objects.payloadSteps
+bundle-invalid-modbus-control	field_invalid	objects.ruleRules < objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-modbus-view-by-target	field_invalid	objects.ruleRules < objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-nc-escape	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+bundle-invalid-nc-exponent	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+bundle-invalid-nc-fraction	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+bundle-invalid-nc-leading-zero	enc_not_canonical	jcss.(*parser).number < jcss.(*parser).value < jcss.(*parser).object
+bundle-invalid-nc-set-unsorted	enc_not_canonical	jcss.CheckSet < objects.setV.func1 < objects.schema.members
+bundle-invalid-nc-space-after-colon	enc_not_canonical	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+bundle-invalid-nc-trailing-newline	enc_not_canonical	jcss.(*parser).badByte < jcss.Parse < objects.steps
+bundle-invalid-nc-unpadded-b64	enc_not_canonical	jcss.DecodeB64 < objects.b64V.func1 < objects.schema.members
+bundle-invalid-nc-unsorted	enc_not_canonical	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+bundle-invalid-node-a-signed-by-agent-of-node-b	sig_key_binding	objects.VerifyBundle
+bundle-invalid-non-ascii	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+bundle-invalid-not-yet-valid	not_yet_valid	objects.window < objects.VerifyBundle
+bundle-invalid-ns-acceptance	sig_namespace	envelope.Classify < objects.VerifyBundle
+bundle-invalid-ns-delegation	sig_namespace	envelope.Classify < objects.VerifyBundle
+bundle-invalid-ns-heartbeat	sig_namespace	envelope.Classify < objects.VerifyBundle
+bundle-invalid-ns-holder	sig_namespace	envelope.Classify < objects.VerifyBundle
+bundle-invalid-ns-manifest	sig_namespace	envelope.Classify < objects.VerifyBundle
+bundle-invalid-ns-read-receipt	sig_namespace	envelope.Classify < objects.VerifyBundle
+bundle-invalid-ns-ticket	sig_namespace	envelope.Classify < objects.VerifyBundle
+bundle-invalid-ns-timereset	sig_namespace	envelope.Classify < objects.VerifyBundle
+bundle-invalid-ns-topology	sig_namespace	envelope.Classify < objects.VerifyBundle
+bundle-invalid-null	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+bundle-invalid-only-bad-known-sig	sig_invalid	envelope.Classify < objects.VerifyBundle
+bundle-invalid-other-fleet-key	sig_key_unknown	envelope.Classify < objects.VerifyBundle
+bundle-invalid-other-group	wrong_node	objects.VerifyBundle
+bundle-invalid-other-node	wrong_node	objects.VerifyBundle
+bundle-invalid-other-role-key	sig_key_unknown	envelope.Classify < objects.VerifyBundle
+bundle-invalid-payload-over-cap	size_exceeded	jcss.DecodeB64 < envelope.Parse < objects.VerifyBundle
+bundle-invalid-peer-entry-v4-loopback	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+bundle-invalid-peer-entry-v6-uncompressed	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+bundle-invalid-policy-has-fleet	field_invalid	objects.policySchema.func1 < objects.schema.members < objects.steps
+bundle-invalid-policy-hash-wrong	field_invalid	objects.VerifyBundle
+bundle-invalid-policy-not-canonical	enc_not_canonical	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+bundle-invalid-policy-not-jcs	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+bundle-invalid-policy-typ-wrong	type_mismatch	objects.steps < objects.VerifyBundle
+bundle-invalid-pred-auth-missing	field_missing	objects.schema.members < objects.steps < objects.VerifyBundle
+bundle-invalid-principal-wildcard	field_invalid	objects.strV.func1 < objects.schema.members < objects.arrayV.func1
+bundle-invalid-resign-policy-changed	resign_policy_changed	objects.VerifyBundle
+bundle-invalid-resign-prior-other-node	wrong_node	objects.signedBundle < objects.VerifyBundle
+bundle-invalid-resign-prior-same-serial	serial_rollback	objects.VerifyBundle
+bundle-invalid-resign-prior-signed-by-release-key	sig_key_unknown	envelope.Classify < objects.signedBundle < objects.VerifyBundle
+bundle-invalid-rsa-only	sig_algorithm	envelope.Classify < objects.VerifyBundle
+bundle-invalid-rule-ttl-above-bundle	field_invalid	objects.ruleRules < objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-rules-unsorted	field_invalid	objects.sortedBy < objects.sortedArrayV.func1 < objects.schema.members
+bundle-invalid-serial-below-high-water	serial_rollback	objects.VerifyBundle
+bundle-invalid-serial-equal-high-water	serial_rollback	objects.VerifyBundle
+bundle-invalid-sha256-only	sig_algorithm	envelope.Classify < objects.VerifyBundle
+bundle-invalid-string-over-cap	size_exceeded	objects.strV.func1 < objects.schema.members < objects.arrayV.func1
+bundle-invalid-target-v4-broadcast	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-doc-1	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-doc-2	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-doc-3	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-leading-zero-first	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-leading-zero-last	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-link-local	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-loopback	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-loopback-other	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-multicast	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-octet-256	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-this-network	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-three-octets	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v4-unspecified	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-doc	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-doc-3fff	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-leading-zero	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-link-local	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-longest-run-not-compressed	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-loopback	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-mixed-notation-ula	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-multicast	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-no-brackets	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-shorter-run-compressed	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-single-zero-compressed	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-uncompressed	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-unspecified	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-upper-case	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-v4-compatible	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-v4-mapped	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-zero-group-kept	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-zone-id	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-target-v6-zone-id-ula	target_invalid	objects.targetInvalid < objects.ruleTarget < objects.(*Bundle).policyRules
+bundle-invalid-topology-unknown	manifest_mismatch	objects.VerifyBundle
+bundle-invalid-typ-other-object	type_mismatch	objects.steps < objects.payloadSteps < objects.VerifyBundle
+bundle-invalid-v-2	version_unsupported	objects.steps < objects.payloadSteps < objects.VerifyBundle
+bundle-invalid-view-by-node-not-modbus	field_invalid	objects.ruleRules < objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-view-client-k-1	field_invalid	objects.ruleRules < objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-view-without-enforced	field_missing	objects.ruleRules < objects.(*Bundle).policyRules < objects.VerifyBundle
+bundle-invalid-window-30-days-plus-1	lifetime_exceeded	objects.window < objects.VerifyBundle
+bundle-invalid-window-31-days	lifetime_exceeded	objects.window < objects.VerifyBundle
+bundle-invalid-wrong-fleet	wrong_fleet	objects.VerifyBundle
+bundle-invalid-wrong-type	field_invalid	objects.uintIn.func1 < objects.schema.members < objects.steps
+bundle-sequence-approval-deny-removed-other.2	approval_mismatch	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-sequence-approval-deny-shrunk-without.2	approval_missing	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-sequence-approval-deny-until-shortened.2	approval_missing	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-sequence-approval-grant-changed-without.2	approval_missing	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-sequence-approval-pa1-unrevoke.3	approval_missing	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-sequence-approval-pa2-equal-seq-after-revocation.3	approval_stale	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-sequence-approval-pa3-superseded.3	approval_stale	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-sequence-approval-seq-equal-other.2	approval_stale	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-sequence-approval-seq-lower.2	approval_stale	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-sequence-approval-unneeded-mismatch.2	approval_mismatch	objects.(*Bundle).approvalStep < objects.VerifyBundle
+bundle-sequence-deny-past-until-still-enforced.1	deny_listed	objects.auth < objects.Auth
+bundle-sequence-deny-past-until-still-enforced.2	deny_listed	objects.auth < objects.Auth
+bundle-sequence-floor-clock-regress.2	clock_regress	objects.auth < objects.Auth
+bundle-sequence-past-not-after-expired.2	bundle_expired	objects.Open
+bundle-sequence-past-warn-after-stale-refuse.2	bundle_stale	objects.Open
+bundle-sequence-unsynced-refuse.2	time_unsynced	objects.Open
+certificate-invalid-after-above-before	field_invalid	objects.(*Cert).validity < objects.auth < objects.Auth
+certificate-invalid-bad-ca-sig	sig_invalid	objects.(*Cert).caSignature < objects.auth < objects.Auth
+certificate-invalid-bad-ca-sig-with-malformed-ticket	sig_invalid	objects.(*Cert).caSignature < objects.auth < objects.Auth
+certificate-invalid-break-glass-before-not-after	break_glass_window	objects.breakGlass < objects.auth < objects.Auth
+certificate-invalid-break-glass-ca-unknown	cert_ca_unknown	objects.caOf < objects.auth < objects.Auth
+certificate-invalid-break-glass-other-node	break_glass_scope	objects.breakGlass < objects.auth < objects.Auth
+certificate-invalid-break-glass-other-principal	break_glass_scope	objects.breakGlass < objects.auth < objects.Auth
+certificate-invalid-break-glass-other-rule	break_glass_scope	objects.breakGlass < objects.auth < objects.Auth
+certificate-invalid-break-glass-past-max-after	break_glass_window	objects.breakGlass < objects.auth < objects.Auth
+certificate-invalid-break-glass-source-outside-set	path_predecessor	objects.auth < objects.Auth
+certificate-invalid-break-glass-sources-via-front	path_predecessor	objects.auth < objects.Auth
+certificate-invalid-break-glass-via-front	front_scope	objects.auth < objects.Auth
+certificate-invalid-break-glass-via-front-false	front_scope	objects.auth < objects.Auth
+certificate-invalid-ca-is-certificate	cert_key_type	objects.(*Cert).caKeyType < objects.auth < objects.Auth
+certificate-invalid-ca-unknown	cert_ca_unknown	objects.caOf < objects.auth < objects.Auth
+certificate-invalid-denied-ca-serial	deny_listed	objects.auth < objects.Auth
+certificate-invalid-denied-key	deny_listed	objects.auth < objects.Auth
+certificate-invalid-duplicate-ticket-extension	cert_extension_invalid	objects.(*Cert).optionRules < objects.auth < objects.Auth
+certificate-invalid-ecdsa-byte-after-blob	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-byte-after-s	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-format-ed25519	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-format-nistp384	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-high-s	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-mpint-34-bytes	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-mpint-missing-zero	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-mpint-superfluous-zero	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-mpint-zero-length	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-r-n	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-r-n-plus-1	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-r-zero	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-s-half-plus-1	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-s-n	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-s-zero	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-sha1	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ecdsa-sha512	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-ed25519-key-identity	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-ed25519-key-noncanonical	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-expired-plus-skew	cert_expired	objects.auth < objects.Auth
+certificate-invalid-extensions-out-of-order	cert_extension_invalid	objects.(*Cert).optionRules < objects.auth < objects.Auth
+certificate-invalid-force-command	cert_critical_option	objects.(*Cert).optionRules < objects.auth < objects.Auth
+certificate-invalid-host-certificate	cert_type	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-lifetime-over-cap	lifetime_exceeded	objects.(*Cert).validity < objects.auth < objects.Auth
+certificate-invalid-no-principal	cert_principals	objects.(*Cert).principalRule < objects.auth < objects.Auth
+certificate-invalid-no-touch-required-no-up	sig_no_presence	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-nonce-16-bytes	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-p256-ca	cert_key_type	objects.(*Cert).caKeyType < objects.auth < objects.Auth
+certificate-invalid-p256-key-64-bytes	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-p256-key-66-bytes	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-p256-key-compressed-02	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-p256-key-compressed-03	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-p256-key-curve-nistp384	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-p256-key-hybrid-06	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-p256-key-infinity	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-p256-key-not-on-curve	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-p256-key-x-equals-p	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-p256-native-ticket	delegation_unexpected	objects.ticketSteps < objects.auth < objects.Auth
+certificate-invalid-p256-no-delegation	cert_alg_origin	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-p256-no-delegation-bad-ca-sig	cert_alg_origin	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-p256-node-without-browser-rule	cert_alg_origin	objects.CertTypeString < objects.ParseCert < objects.auth
+certificate-invalid-p256-node-without-browser-rule-malformed	cert_alg_origin	objects.CertTypeString < objects.ParseCert < objects.auth
+certificate-invalid-p384-certificate	cert_key_type	objects.CertTypeString < objects.ParseCert < objects.auth
+certificate-invalid-plain-ed25519-key	cert_type	objects.CertTypeString < objects.ParseCert < objects.auth
+certificate-invalid-plain-p256-key	cert_key_type	objects.CertTypeString < objects.ParseCert < objects.auth
+certificate-invalid-plain-sk-key	cert_type	objects.CertTypeString < objects.ParseCert < objects.auth
+certificate-invalid-principal-with-slash	cert_principals	objects.(*Cert).principalRule < objects.auth < objects.Auth
+certificate-invalid-reserved-not-empty	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-rsa-key	cert_key_type	objects.CertTypeString < objects.ParseCert < objects.auth
+certificate-invalid-serial-0	field_invalid	objects.auth < objects.Auth
+certificate-invalid-serial-2pow53	field_invalid	objects.auth < objects.Auth
+certificate-invalid-serial-2pow53-minus-1	deny_listed	objects.auth < objects.Auth
+certificate-invalid-sk-ecdsa-certificate	cert_key_type	objects.CertTypeString < objects.ParseCert < objects.auth
+certificate-invalid-source-address-at-first-hop	cert_critical_option	objects.(*Cert).optionRules < objects.auth < objects.Auth
+certificate-invalid-source-address-at-hop2	cert_critical_option	objects.(*Cert).optionRules < objects.auth < objects.Auth
+certificate-invalid-ticket-missing	ticket_missing	objects.auth < objects.Auth
+certificate-invalid-trailing-bytes	cert_malformed	objects.ParseCert < objects.auth < objects.Auth
+certificate-invalid-two-principals	cert_principals	objects.(*Cert).principalRule < objects.auth < objects.Auth
+certificate-invalid-unknown-critical-option	cert_critical_option	objects.(*Cert).optionRules < objects.auth < objects.Auth
+certificate-invalid-user-sig-other-key	sig_invalid	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-invalid-valid-forever	field_invalid	objects.(*Cert).validity < objects.auth < objects.Auth
+certificate-invalid-verify-required-no-uv	sig_no_presence	objects.(*Cert).verifyUser < objects.auth < objects.Auth
+certificate-sequence-break-glass-open.3	path_successor	objects.Open
+certificate-sequence-break-glass-open.5	break_glass_window	objects.Open
+certificate-sequence-break-glass-reused.2	break_glass_spent	objects.breakGlass < objects.auth < objects.Auth
+checkpoint-invalid-bastion-log-not-in-topology	checkpoint_origin	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-bastion-log-signed-by-node-key	sig_invalid	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-cosignature-in-future	not_yet_valid	objects.VerifyCheckpoint
+checkpoint-invalid-crlf	checkpoint_format	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-duplicate-witness-counted-once	sig_threshold	objects.VerifyCheckpoint
+checkpoint-invalid-extension-line	checkpoint_format	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-k-minus-1	sig_threshold	objects.VerifyCheckpoint
+checkpoint-invalid-key-id-collision	sig_invalid	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-mldsa-key-as-ed25519-id	sig_threshold	objects.VerifyCheckpoint
+checkpoint-invalid-mldsa-other-cosigner-name	sig_threshold	objects.VerifyCheckpoint
+checkpoint-invalid-mldsa-other-tree-size	sig_threshold	objects.VerifyCheckpoint
+checkpoint-invalid-mldsa-over-ed25519-message	sig_threshold	objects.VerifyCheckpoint
+checkpoint-invalid-mldsa-signature-truncated	sig_threshold	objects.VerifyCheckpoint
+checkpoint-invalid-no-cosignature	sig_threshold	objects.VerifyCheckpoint
+checkpoint-invalid-no-final-newline	checkpoint_format	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-no-log-signature	sig_invalid	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-opener-log-signed-by-ctl-key	sig_invalid	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-origin-other-domain	checkpoint_origin	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-origin-other-fleet	checkpoint_origin	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-origin-other-log	checkpoint_origin	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-origin-placeholder	checkpoint_origin	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-root-not-32-bytes	checkpoint_format	objects.logNote < objects.VerifyCheckpoint
+checkpoint-invalid-size-leading-zero	checkpoint_format	objects.logNote < objects.VerifyCheckpoint
+checkpoint-sequence-fork-equal-size.2	checkpoint_inconsistent	objects.VerifyCheckpoint
+checkpoint-sequence-grow-without-proof.2	checkpoint_inconsistent	objects.VerifyCheckpoint
+checkpoint-sequence-smaller-after-larger.2	checkpoint_inconsistent	objects.VerifyCheckpoint
+checkpoint-sequence-split-view-k1-of-2.2	checkpoint_inconsistent	objects.VerifyCheckpoint
+delegation-invalid-authdata-36-bytes	webauthn_auth_data	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-authdata-38-bytes-no-ed	webauthn_auth_data	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-authdata-attested-credential	webauthn_auth_data	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-bound-fleet	wrong_fleet	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-bound-issuer	delegation_binding	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-bound-mode	delegation_binding	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-bound-principal	delegation_binding	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-bound-request-id	delegation_binding	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-bound-session-key	delegation_binding	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-bound-target	delegation_binding	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-bound-window	delegation_binding	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-cert-lifetime-over-3600	lifetime_exceeded	objects.(*Cert).validity < objects.auth < objects.Auth
+delegation-invalid-challenge-other-payload	webauthn_client_data	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-chrome-extra-comma	webauthn_client_data	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-client-data-641-bytes	size_exceeded	jcss.DecodeB64 < envelope.parseEntry < envelope.Parse
+delegation-invalid-client-data-whitespace	webauthn_client_data	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-clientdata-origin-ne-manifest	webauthn_client_data	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+delegation-invalid-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+delegation-invalid-crit-unknown	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+delegation-invalid-crossorigin-true	webauthn_client_data	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-high-s	sig_invalid	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-key-other-rp	delegation_holder	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-missing	delegation_missing	objects.ticketSteps < objects.auth < objects.Auth
+delegation-invalid-native-ticket	delegation_unexpected	objects.ticketSteps < objects.auth < objects.Auth
+delegation-invalid-node-without-browser-rule	delegation_unexpected	objects.ticketSteps < objects.auth < objects.Auth
+delegation-invalid-other-rp-hash	webauthn_rp	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-p256-cert-fp-of-other-key	delegation_binding	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-passkey-not-ticket-holder	delegation_holder	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-passkey-unregistered	holder_unregistered	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-point-not-on-curve	field_invalid	objects.passkeyKey < objects.delegationSteps < objects.ticketSteps
+delegation-invalid-r-n	sig_invalid	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-r-n-plus-1	sig_invalid	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-r-zero	sig_invalid	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-relay-origin	webauthn_client_data	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-s-half-plus-1	sig_invalid	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-s-n	sig_invalid	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-s-zero	sig_invalid	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-sig-63-bytes	field_invalid	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-sig-65-bytes	field_invalid	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-sshsig-entry	sig_algorithm	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-up-clear	sig_no_presence	objects.delegationSteps < objects.ticketSteps < objects.auth
+delegation-invalid-uv-clear	sig_no_presence	objects.delegationSteps < objects.ticketSteps < objects.auth
+encoding-invalid-array-1025	size_exceeded	jcss.CheckArray (as size_exceeded)
+encoding-invalid-b64-empty	field_invalid	vecharness encoding context: an empty b64 field
+encoding-invalid-b64-extra-pad	enc_invalid	jcss.DecodeB64 (as enc_invalid)
+encoding-invalid-b64-over-cap	size_exceeded	jcss.DecodeB64 (as size_exceeded)
+encoding-invalid-b64-pad-middle	enc_invalid	jcss.DecodeB64 (as enc_invalid)
+encoding-invalid-b64-space-inside	enc_invalid	jcss.DecodeB64 (as enc_invalid)
+encoding-invalid-b64-stray-bits	enc_not_canonical	jcss.DecodeB64 (as enc_not_canonical)
+encoding-invalid-b64-unpadded	enc_not_canonical	jcss.DecodeB64 (as enc_not_canonical)
+encoding-invalid-b64-url-alphabet	enc_invalid	jcss.DecodeB64 (as enc_invalid)
+encoding-invalid-bad-value-start	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+encoding-invalid-bom	enc_invalid	jcss.(*parser).badByte < jcss.Parse
+encoding-invalid-byte-after-end	enc_invalid	jcss.(*parser).badByte < jcss.Parse
+encoding-invalid-ctl-0x01-in-string	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+encoding-invalid-ctl-del	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+encoding-invalid-ctl-tab-in-string	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+encoding-invalid-depth-7	enc_too_deep	jcss.(*parser).fail < jcss.(*parser).object < jcss.(*parser).value
+encoding-invalid-depth-7-array	enc_too_deep	jcss.(*parser).fail < jcss.(*parser).array < jcss.(*parser).value
+encoding-invalid-dup-and-unsorted	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+encoding-invalid-dup-other-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+encoding-invalid-dup-same-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+encoding-invalid-empty-input	enc_invalid	jcss.(*parser).badByte < jcss.Parse
+encoding-invalid-eof-after-member	enc_invalid	jcss.(*parser).fail < jcss.(*parser).object < jcss.(*parser).value
+encoding-invalid-eof-in-string	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+encoding-invalid-escape-in-name	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).name < jcss.(*parser).object
+encoding-invalid-escape-quote	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+encoding-invalid-escape-u0041	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+encoding-invalid-int-2pow53	field_invalid	jcss.(*parser).number < jcss.(*parser).value < jcss.(*parser).object
+encoding-invalid-int-2pow64	field_invalid	jcss.(*parser).number < jcss.(*parser).value < jcss.(*parser).object
+encoding-invalid-int-double-zero	enc_not_canonical	jcss.(*parser).number < jcss.(*parser).value < jcss.(*parser).object
+encoding-invalid-int-exponent	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+encoding-invalid-int-exponent-upper	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+encoding-invalid-int-fraction	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+encoding-invalid-int-leading-zero	enc_not_canonical	jcss.(*parser).number < jcss.(*parser).value < jcss.(*parser).object
+encoding-invalid-int-minus-one	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).value < jcss.(*parser).object
+encoding-invalid-int-minus-zero	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).value < jcss.(*parser).object
+encoding-invalid-int-plus-one	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+encoding-invalid-leading-newline	enc_not_canonical	jcss.(*parser).badByte < jcss.Parse
+encoding-invalid-leading-space	enc_not_canonical	jcss.(*parser).badByte < jcss.Parse
+encoding-invalid-leading-tab	enc_not_canonical	jcss.(*parser).badByte < jcss.Parse
+encoding-invalid-leading-x	enc_invalid	jcss.(*parser).badByte < jcss.Parse
+encoding-invalid-literal-capital	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+encoding-invalid-literal-tru	enc_invalid	jcss.(*parser).fail < jcss.(*parser).literal < jcss.(*parser).value
+encoding-invalid-members-65	size_exceeded	jcss.(*parser).object < jcss.(*parser).value < jcss.Parse
+encoding-invalid-missing-colon	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).object < jcss.(*parser).value
+encoding-invalid-missing-comma	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).object < jcss.(*parser).value
+encoding-invalid-name-33	enc_invalid	jcss.(*parser).fail < jcss.(*parser).name < jcss.(*parser).object
+encoding-invalid-name-digit-first	enc_invalid	jcss.(*parser).fail < jcss.(*parser).name < jcss.(*parser).object
+encoding-invalid-name-empty	enc_invalid	jcss.(*parser).fail < jcss.(*parser).name < jcss.(*parser).object
+encoding-invalid-name-hyphen	enc_invalid	jcss.(*parser).fail < jcss.(*parser).name < jcss.(*parser).object
+encoding-invalid-name-upper	enc_invalid	jcss.(*parser).fail < jcss.(*parser).name < jcss.(*parser).object
+encoding-invalid-non-ascii	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+encoding-invalid-null	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+encoding-invalid-object-after-end	enc_invalid	jcss.(*parser).badByte < jcss.Parse
+encoding-invalid-set-duplicate	enc_not_canonical	jcss.CheckSet (as enc_not_canonical)
+encoding-invalid-set-unsorted	enc_not_canonical	jcss.CheckSet (as enc_not_canonical)
+encoding-invalid-string-129	size_exceeded	jcss.CheckString (as size_exceeded)
+encoding-invalid-top-array	enc_invalid	jcss.(*parser).badByte < jcss.Parse
+encoding-invalid-top-string	enc_invalid	jcss.(*parser).badByte < jcss.Parse
+encoding-invalid-trailing-comma	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).object < jcss.(*parser).value
+encoding-invalid-trailing-comma-array	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).array
+encoding-invalid-unsorted	enc_not_canonical	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+encoding-invalid-unsorted-prefix	enc_not_canonical	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+encoding-invalid-ws-cr-before-end	enc_not_canonical	jcss.(*parser).badByte < jcss.(*parser).object < jcss.(*parser).value
+encoding-invalid-ws-newline-after-end	enc_not_canonical	jcss.(*parser).badByte < jcss.Parse
+encoding-invalid-ws-space-after-colon	enc_not_canonical	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+encoding-invalid-ws-tab-between-tokens	enc_not_canonical	jcss.(*parser).badByte < jcss.(*parser).object < jcss.(*parser).value
+export-invalid-auth-ok-raw-decoded	export_mismatch	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-bundle-digest-missing	export_mismatch	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-bundle-digest-not-newest	export_mismatch	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-checkpoint-at-index	field_invalid	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-checkpoint-beyond-head	inclusion_invalid	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-checkpoint-root-wrong	inclusion_invalid	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-controller-detection-evidence-wrong	leaf_hash_mismatch	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-duplicate-member	enc_duplicate_key	objects.readJSON < objects.parseJSONNoDup < objects.VerifyExportRecord
+export-invalid-leaf-key-other-leaf	leaf_invalid	objects.openStateless < objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-map-2	field_invalid	objects.uintIn.func1 < objects.schema.members < objects.verifyExtension
+export-invalid-mapped-member-altered	export_mismatch	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-member-added	export_mismatch	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-no-extension	field_missing	objects.VerifyExportRecord
+export-invalid-node-event-activity	export_mismatch	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-opener-leaf-with-key	field_invalid	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-opening-t1-altered	export_mismatch	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-severity-raised	export_mismatch	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-t1-clear-approver	field_invalid	objects.t1Shapes < objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-t1-clear-sub	field_invalid	objects.t1Shapes < objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-t1-clear-tid	field_invalid	objects.t1Shapes < objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-t1-query-hash	field_invalid	objects.t1Shapes < objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-t1-raw-member	field_invalid	objects.t1Shapes < objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-t1-source-address	field_invalid	objects.t1Shapes < objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-t1-with-leaf-key	field_invalid	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-t2-pseudonym	field_invalid	objects.t2Shapes < objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-ticket-id-for-hash	field_invalid	objects.strV.func1 < objects.schema.members < objects.verifyExtension
+export-invalid-typ-other	type_mismatch	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-wrong-fleet	wrong_fleet	objects.verifyExtension < objects.VerifyExportRecord
+export-invalid-wrong-leaf-index	leaf_hash_mismatch	objects.verifyExtension < objects.VerifyExportRecord
+heartbeat-invalid-counters-over-cap	size_exceeded	objects.countersV < objects.schema.members < objects.steps
+heartbeat-invalid-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+heartbeat-invalid-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+heartbeat-invalid-isolation-abi-over	field_invalid	objects.uintIn.func1 < objects.schema.members < objects.schema.members
+heartbeat-invalid-isolation-no-mode	field_missing	objects.schema.members < objects.schema.members < objects.steps
+heartbeat-invalid-isolation-ns-unknown	field_invalid	objects.strV.func1 < objects.arrayV.func1 < objects.setV.func1
+heartbeat-invalid-no-checkpoint	field_missing	objects.schema.members < objects.steps < objects.payloadSteps
+heartbeat-invalid-nonce-short	field_invalid	objects.b64V.func1 < objects.schema.members < objects.steps
+heartbeat-invalid-other-nodes-key	sig_key_binding	objects.VerifyHeartbeat
+heartbeat-invalid-root-short	field_invalid	objects.b64V.func1 < objects.schema.members < objects.schema.members
+heartbeat-invalid-seq-zero	field_invalid	objects.uintIn.func1 < objects.schema.members < objects.steps
+heartbeat-invalid-unknown-counter	field_invalid	objects.countersV < objects.schema.members < objects.steps
+heartbeat-invalid-unknown-critical	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+heartbeat-invalid-unknown-flag	field_invalid	objects.strV.func1 < objects.arrayV.func1 < objects.setV.func1
+heartbeat-invalid-unknown-key	sig_key_unknown	envelope.Classify < objects.VerifyHeartbeat
+heartbeat-invalid-unknown-node	wrong_node	objects.VerifyHeartbeat
+heartbeat-invalid-wrong-fleet	wrong_fleet	objects.VerifyHeartbeat
+heartbeat-invalid-wrong-namespace	sig_namespace	envelope.Classify < objects.VerifyHeartbeat
+heartbeat-invalid-wrong-typ	type_mismatch	objects.steps < objects.payloadSteps < objects.VerifyHeartbeat
+heartbeat-sequence-binding-before-consistency.2	sig_key_binding	objects.VerifyHeartbeat
+heartbeat-sequence-boot-count-down.2	state_rollback	objects.VerifyHeartbeat
+heartbeat-sequence-bundle-serial-down.2	state_rollback	objects.VerifyHeartbeat
+heartbeat-sequence-forked-growth.2	checkpoint_inconsistent	objects.VerifyHeartbeat
+heartbeat-sequence-log-shrinks.2	state_rollback	objects.VerifyHeartbeat
+heartbeat-sequence-replay.2	heartbeat_replay	objects.VerifyHeartbeat
+heartbeat-sequence-same-size-other-root.2	checkpoint_inconsistent	objects.VerifyHeartbeat
+heartbeat-sequence-tpm-dropped.2	state_rollback	objects.VerifyHeartbeat
+holder-invalid-control-char	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+holder-invalid-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+holder-invalid-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+holder-invalid-crit-unknown	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+holder-invalid-depth-7	enc_too_deep	jcss.(*parser).fail < jcss.(*parser).object < jcss.(*parser).value
+holder-invalid-dup-other-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+holder-invalid-dup-same-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+holder-invalid-ecdsa-only	sig_algorithm	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-enrolment-sig-without-uv	sig_no_presence	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-expired-skew-plus-1	expired	objects.window < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-flip-payload	sig_invalid	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-flip-sig	sig_invalid	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-kind-unknown	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+holder-invalid-missing-key-fp	field_missing	objects.schema.members < objects.steps < objects.payloadSteps
+holder-invalid-nc-escape	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+holder-invalid-nc-exponent	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+holder-invalid-nc-fraction	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+holder-invalid-nc-leading-zero	enc_not_canonical	jcss.(*parser).number < jcss.(*parser).value < jcss.(*parser).object
+holder-invalid-nc-space-after-colon	enc_not_canonical	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+holder-invalid-nc-trailing-newline	enc_not_canonical	jcss.(*parser).badByte < jcss.Parse < objects.steps
+holder-invalid-nc-unsorted	enc_not_canonical	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+holder-invalid-non-ascii	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+holder-invalid-not-yet-valid	not_yet_valid	objects.window < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-ns-acceptance	sig_namespace	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-ns-bundle	sig_namespace	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-ns-delegation	sig_namespace	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-ns-heartbeat	sig_namespace	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-ns-manifest	sig_namespace	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-ns-read-receipt	sig_namespace	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-ns-ticket	sig_namespace	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-ns-timereset	sig_namespace	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-ns-topology	sig_namespace	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-null	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+holder-invalid-one-key-twice	sig_threshold	objects.verifyHolder < objects.VerifyHolder
+holder-invalid-only-bad-known-sig	sig_invalid	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-other-fleet-key	sig_key_unknown	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-other-role-key	sig_key_unknown	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-passkey-without-rp	field_missing	objects.verifyHolder < objects.VerifyHolder
+holder-invalid-payload-over-cap	size_exceeded	jcss.DecodeB64 < envelope.Parse < objects.verifyHolder
+holder-invalid-peer-holder-principal-unmapped	peer_principal_unmapped	objects.verifyHolder < objects.VerifyHolder
+holder-invalid-peer-holder-signed-by-local-enrolment	sig_threshold	objects.verifyHolder < objects.VerifyHolder
+holder-invalid-principal-federated	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+holder-invalid-rsa-only	sig_algorithm	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-sha256-only	sig_algorithm	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-signed-by-approver-key	sig_key_unknown	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-signed-by-issuer-ca	sig_key_unknown	envelope.Classify < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-signed-k-minus-1	sig_threshold	objects.verifyHolder < objects.VerifyHolder
+holder-invalid-typ-other-object	type_mismatch	objects.steps < objects.payloadSteps < objects.verifyHolder
+holder-invalid-v-2	version_unsupported	objects.steps < objects.payloadSteps < objects.verifyHolder
+holder-invalid-window-401-days	lifetime_exceeded	objects.window < objects.verifyHolder < objects.VerifyHolder
+holder-invalid-wrong-fleet	wrong_fleet	objects.verifyHolder < objects.VerifyHolder
+holder-invalid-wrong-type	field_invalid	objects.uintIn.func1 < objects.schema.members < objects.steps
+leaf-invalid-answer-twice	leaf_invalid	objects.(*LeafState).recordValue < objects.(*LeafState).Append
+leaf-invalid-answer-without-opening	leaf_invalid	objects.(*LeafState).recordValue < objects.(*LeafState).Append
+leaf-invalid-approval-deny-with-sig	leaf_invalid	objects.(*LeafState).approvalEvidence < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-approval-digest-mismatch	leaf_evidence_invalid	objects.(*LeafState).approvalEvidence < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-approval-sig-not-over-payload	leaf_evidence_invalid	objects.(*LeafState).approvalEvidence < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-auth-ok-cert-16385-bytes	size_exceeded	jcss.DecodeB64 < objects.b64V.func1 < objects.schema.members
+leaf-invalid-auth-ok-cert-expired-at-t	leaf_evidence_invalid	objects.(*LeafState).authEvidence < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-auth-ok-host-key-not-pinned	leaf_evidence_invalid	objects.(*LeafState).authEvidence < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-auth-ok-host-sig-namespace	leaf_evidence_invalid	objects.(*LeafState).authEvidence < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-auth-ok-host-sig-other-record	leaf_evidence_invalid	objects.(*LeafState).authEvidence < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-auth-ok-host-sig-over-sid	leaf_evidence_invalid	objects.(*LeafState).authEvidence < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-auth-ok-kex-unknown	leaf_invalid	objects.strV.func1 < objects.schema.members < objects.(*LeafState).recordValue (as leaf_invalid)
+leaf-invalid-auth-ok-key-fp-differs	leaf_evidence_invalid	objects.(*LeafState).authEvidence < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-auth-ok-principal-differs	leaf_evidence_invalid	objects.(*LeafState).authEvidence < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-auth-ok-sid-duplicate	leaf_evidence_invalid	objects.(*LeafState).sidOnce < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-auth-ok-user-sig-fabricated	leaf_evidence_invalid	objects.(*LeafState).authEvidence < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-auth-ok-via-front-with-src	leaf_evidence_invalid	objects.(*LeafState).authEvidence < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-auth-ok-worker-reported-empty	leaf_invalid	objects.arrayV.func1 < objects.setV.func1 < objects.schema.members (as leaf_invalid)
+leaf-invalid-auth-ok-worker-reported-other	leaf_invalid	objects.strV.func1 < objects.arrayV.func1 < objects.setV.func1 (as leaf_invalid)
+leaf-invalid-bastion-config-digest	leaf_invalid	objects.(*LeafState).recordValue < objects.(*LeafState).record < objects.(*LeafState).open
+leaf-invalid-bastion-crafted-cert-id-misread	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-cut-line-as-login	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-epoch-leaf-with-state	leaf_invalid	objects.(*LeafState).Append
+leaf-invalid-bastion-event-above-level	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-facts-extra	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-facts-other-port	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-line-before-config	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-line-in-node-log	leaf_invalid	objects.(*LeafState).recordValue < objects.(*LeafState).record < objects.(*LeafState).open
+leaf-invalid-bastion-node-kind	leaf_invalid	objects.(*LeafState).recordValue < objects.(*LeafState).record < objects.(*LeafState).open
+leaf-invalid-bastion-parsed-as-unparsed	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-seq-repeated	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-start-not-after-config	leaf_invalid	objects.(*LeafState).recordValue < objects.(*LeafState).record < objects.(*LeafState).open
+leaf-invalid-bastion-tp-code-unmeasured	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-tp-command-joined	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-tp-config-no-host	leaf_invalid	objects.(*LeafState).recordValue < objects.(*LeafState).record < objects.(*LeafState).open
+leaf-invalid-bastion-tp-exec-other-command	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-tp-forward-bare-ipv6	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-tp-level-verbose	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-tp-line-over-cap	size_exceeded	jcss.DecodeB64 < objects.b64V.func1 < objects.schema.members
+leaf-invalid-bastion-tp-warpgate-line	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-wg-dup-target	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-wg-forward-misread	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-wg-forward-other-port	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-wg-level-verbose	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bastion-wg-line-over-cap	size_exceeded	jcss.DecodeB64 < objects.b64V.func1 < objects.schema.members
+leaf-invalid-bastion-wg-openssh-line	leaf_invalid	objects.(*LeafState).bastionLine < objects.(*LeafState).recordValue < objects.(*LeafState).record
+leaf-invalid-bundle-apply-contradicts-state	leaf_invalid	objects.(*LeafState).open < objects.(*LeafState).Append
+leaf-invalid-ct-of-other-index	leaf_invalid	objects.(*LeafState).open < objects.(*LeafState).Append
+leaf-invalid-ct-tampered	leaf_invalid	objects.(*LeafState).open < objects.(*LeafState).Append
+leaf-invalid-ekc-mismatch	leaf_invalid	objects.(*LeafState).Append
+leaf-invalid-ekf-mismatch	leaf_invalid	objects.(*LeafState).Append
+leaf-invalid-ekf-mismatch-no-audit-key	leaf_invalid	objects.(*LeafState).Append
+leaf-invalid-epoch-reused	leaf_invalid	objects.(*LeafState).Append
+leaf-invalid-epoch-without-ekf	leaf_invalid	objects.(*LeafState).Append
+leaf-invalid-evidence-read-approval-after-receipt	not_yet_valid	objects.VerifyReadApproval < objects.(*LeafState).readApproval < objects.(*LeafState).readEvidence
+leaf-invalid-evidence-read-approval-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+leaf-invalid-evidence-read-approval-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+leaf-invalid-evidence-read-approval-crit-unknown	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+leaf-invalid-evidence-read-approval-no-uv	sig_no_presence	envelope.Classify < objects.VerifyReadApproval < objects.(*LeafState).readApproval
+leaf-invalid-evidence-read-approval-other-query	receipt_mismatch	objects.VerifyReadApproval < objects.(*LeafState).readApproval < objects.(*LeafState).readEvidence
+leaf-invalid-evidence-read-approval-too-old	expired	objects.VerifyReadApproval < objects.(*LeafState).readApproval < objects.(*LeafState).readEvidence
+leaf-invalid-evidence-read-approval-wrong-name	sig_key_binding	objects.VerifyReadApproval < objects.(*LeafState).readApproval < objects.(*LeafState).readEvidence
+leaf-invalid-evidence-read-in-opener-log	leaf_invalid	objects.(*LeafState).recordValue < objects.(*LeafState).Append
+leaf-invalid-evidence-read-other-principal	receipt_mismatch	objects.VerifyReceipt < objects.(*LeafState).readEvidence < objects.(*LeafState).recordValue
+leaf-invalid-evidence-read-receipt-mismatch	receipt_mismatch	objects.VerifyReceipt < objects.(*LeafState).readEvidence < objects.(*LeafState).recordValue
+leaf-invalid-evidence-read-receipt-stale	expired	objects.VerifyReceipt < objects.(*LeafState).readEvidence < objects.(*LeafState).recordValue
+leaf-invalid-evidence-read-second-without-approval	leaf_invalid	objects.(*LeafState).readApproval < objects.(*LeafState).readEvidence < objects.(*LeafState).recordValue
+leaf-invalid-evidence-read-self-approved	read_second_approver	objects.VerifyReadApproval < objects.(*LeafState).readApproval < objects.(*LeafState).readEvidence
+leaf-invalid-evidence-read-t2-no-approval	read_second_approver	objects.(*LeafState).readApproval < objects.(*LeafState).readEvidence < objects.(*LeafState).recordValue
+leaf-invalid-evidence-read-unknown-key	sig_key_unknown	envelope.Classify < objects.VerifyReceipt < objects.(*LeafState).readEvidence
+leaf-invalid-export-format-unknown	leaf_invalid	objects.strV.func1 < objects.schema.members < objects.(*LeafState).recordValue (as leaf_invalid)
+leaf-invalid-export-in-node-log	leaf_invalid	objects.(*LeafState).recordValue < objects.(*LeafState).record < objects.(*LeafState).open
+leaf-invalid-extra-proof-node	inclusion_invalid	objects.VerifyLeafProof
+leaf-invalid-hybrid-key-file-x25519-key	leaf_invalid	objects.openKeyFile < objects.(*LeafState).openKeyFile < objects.(*LeafState).Append
+leaf-invalid-idx-ne-position	leaf_invalid	objects.(*LeafState).Append
+leaf-invalid-index-at-size	inclusion_invalid	objects.VerifyLeafProof
+leaf-invalid-index-missing	leaf_missing	objects.(*LeafState).Append
+leaf-invalid-no-epoch-leaf	leaf_invalid	objects.(*LeafState).Append
+leaf-invalid-node-leaf-with-rec	leaf_invalid	objects.(*LeafState).Append
+leaf-invalid-one-byte-flipped	leaf_hash_mismatch	objects.VerifyLeafProof
+leaf-invalid-opener-leaf-with-epoch	leaf_invalid	objects.(*LeafState).Append
+leaf-invalid-opening-detect-with-request	leaf_invalid	objects.(*LeafState).opening < objects.(*LeafState).recordValue < objects.(*LeafState).Append
+leaf-invalid-opening-in-node-log	leaf_invalid	objects.(*LeafState).recordValue < objects.(*LeafState).record < objects.(*LeafState).open
+leaf-invalid-opening-read-without-receipt	leaf_invalid	objects.(*LeafState).opening < objects.(*LeafState).recordValue < objects.(*LeafState).Append
+leaf-invalid-opening-unlogged-not-a-read	opening_unlogged	objects.(*LeafState).opening < objects.(*LeafState).recordValue < objects.(*LeafState).Append
+leaf-invalid-opening-unlogged-receipt	opening_unlogged	objects.(*LeafState).opening < objects.(*LeafState).recordValue < objects.(*LeafState).Append
+leaf-invalid-opening-unlogged-request	opening_unlogged	objects.(*LeafState).opening < objects.(*LeafState).recordValue < objects.(*LeafState).Append
+leaf-invalid-proof-node-changed	inclusion_invalid	objects.VerifyLeafProof
+leaf-invalid-record-24577-bytes	size_exceeded	jcss.DecodeB64 < objects.b64V.func1 < objects.schema.members
+leaf-invalid-record-in-wrong-log	leaf_invalid	objects.(*LeafState).recordValue < objects.(*LeafState).record < objects.(*LeafState).open
+leaf-invalid-salt-missing	leaf_invalid	objects.(*LeafState).Append
+leaf-invalid-size-0	inclusion_invalid	objects.VerifyLeafProof
+leaf-invalid-state-on-other-kind	leaf_invalid	objects.(*LeafState).Append
+leaf-invalid-wrap-other-log	leaf_invalid	objects.openKeyFile < objects.(*LeafState).openKeyFile < objects.(*LeafState).Append
+leaf-invalid-wrong-fleet	wrong_fleet	objects.(*LeafState).Append
+leaf-invalid-wrong-index	inclusion_invalid	objects.VerifyLeafProof
+leaf-invalid-wrong-kc	leaf_invalid	objects.(*LeafState).open < objects.(*LeafState).Append
+manifest-invalid-approver-sk-app-not-ssh	field_invalid	objects.ParseKey < objects.keyV < objects.schema.members
+manifest-invalid-array-over-cap	size_exceeded	objects.arrayV.func1 < objects.schema.members < objects.steps
+manifest-invalid-audit-kem-absent-hybrid-key	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-audit-kem-hybrid-short-key	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-audit-kem-unknown	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+manifest-invalid-audit-key-33	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-b64-over-cap	size_exceeded	jcss.DecodeB64 < objects.b64V.func1 < objects.schema.members
+manifest-invalid-ca-equals-approver-key	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-control-char	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+manifest-invalid-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+manifest-invalid-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+manifest-invalid-crit-unknown	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+manifest-invalid-ctl-vkey-513	size_exceeded	objects.ParseVkey < objects.vkeyV.func1 < objects.schema.members
+manifest-invalid-ctl-vkey-name-ne-origin	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-custody-keyless-with-opener	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-custody-opener-without-openers	field_missing	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-custody-unknown	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+manifest-invalid-depth-7	enc_too_deep	jcss.(*parser).fail < jcss.(*parser).object < jcss.(*parser).value
+manifest-invalid-dup-other-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+manifest-invalid-dup-same-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+manifest-invalid-ecdsa-only	sig_algorithm	envelope.Classify < objects.VerifyManifest
+manifest-invalid-eddsa-r-mixed-order	sig_invalid	envelope.Classify < objects.VerifyManifest
+manifest-invalid-eddsa-r-noncanonical-identity	sig_invalid	envelope.Classify < objects.VerifyManifest
+manifest-invalid-eddsa-r-noncanonical-small-y	sig_invalid	envelope.Classify < objects.VerifyManifest
+manifest-invalid-eddsa-r-small-order	sig_invalid	envelope.Classify < objects.VerifyManifest
+manifest-invalid-eddsa-s-equals-l	sig_invalid	envelope.Classify < objects.VerifyManifest
+manifest-invalid-eddsa-s-plus-l	sig_invalid	envelope.Classify < objects.VerifyManifest
+manifest-invalid-expired-skew-plus-1	expired	objects.window < objects.VerifyManifest
+manifest-invalid-flip-payload	sig_invalid	envelope.Classify < objects.VerifyManifest
+manifest-invalid-flip-sig	sig_invalid	envelope.Classify < objects.VerifyManifest
+manifest-invalid-genesis-extra-root	genesis_mismatch	objects.VerifyManifest
+manifest-invalid-genesis-extra-root-forged-pin	fleet_id_mismatch	objects.VerifyManifest
+manifest-invalid-genesis-k-changed	genesis_mismatch	objects.VerifyManifest
+manifest-invalid-genesis-k-changed-forged-pin	fleet_id_mismatch	objects.VerifyManifest
+manifest-invalid-genesis-not-pinned	genesis_mismatch	objects.VerifyManifest
+manifest-invalid-key-in-two-roles	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-log-origin-changed-at-serial-2	manifest_chain	objects.(*Manifest).chain < objects.VerifyManifest
+manifest-invalid-log-origin-no-jumpcheck	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-log-origin-one-label-host	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-log-origin-other-fleet-id	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-log-origin-upper-case-host	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-maintainer-k-3	field_invalid	objects.roleV.func1 < objects.schema.members < objects.steps
+manifest-invalid-maintainer-missing	field_missing	objects.schema.members < objects.steps < objects.payloadSteps
+manifest-invalid-missing-audit-key	field_missing	objects.schema.members < objects.steps < objects.payloadSteps
+manifest-invalid-nc-escape	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+manifest-invalid-nc-exponent	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+manifest-invalid-nc-fraction	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+manifest-invalid-nc-leading-zero	enc_not_canonical	jcss.(*parser).number < jcss.(*parser).value < jcss.(*parser).object
+manifest-invalid-nc-set-unsorted	enc_not_canonical	jcss.CheckSet < objects.setV.func1 < objects.schema.members
+manifest-invalid-nc-space-after-colon	enc_not_canonical	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+manifest-invalid-nc-trailing-newline	enc_not_canonical	jcss.(*parser).badByte < jcss.Parse < objects.steps
+manifest-invalid-nc-unpadded-b64	enc_not_canonical	jcss.DecodeB64 < objects.b64V.func1 < objects.schema.members
+manifest-invalid-nc-unsorted	enc_not_canonical	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+manifest-invalid-non-ascii	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+manifest-invalid-not-yet-valid	not_yet_valid	objects.window < objects.VerifyManifest
+manifest-invalid-ns-acceptance	sig_namespace	envelope.Classify < objects.VerifyManifest
+manifest-invalid-ns-bundle	sig_namespace	envelope.Classify < objects.VerifyManifest
+manifest-invalid-ns-delegation	sig_namespace	envelope.Classify < objects.VerifyManifest
+manifest-invalid-ns-heartbeat	sig_namespace	envelope.Classify < objects.VerifyManifest
+manifest-invalid-ns-holder	sig_namespace	envelope.Classify < objects.VerifyManifest
+manifest-invalid-ns-read-receipt	sig_namespace	envelope.Classify < objects.VerifyManifest
+manifest-invalid-ns-ticket	sig_namespace	envelope.Classify < objects.VerifyManifest
+manifest-invalid-ns-timereset	sig_namespace	envelope.Classify < objects.VerifyManifest
+manifest-invalid-ns-topology	sig_namespace	envelope.Classify < objects.VerifyManifest
+manifest-invalid-null	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+manifest-invalid-one-key-twice	sig_threshold	objects.VerifyManifest
+manifest-invalid-only-bad-known-sig	sig_invalid	envelope.Classify < objects.VerifyManifest
+manifest-invalid-opener-id-not-opn	field_invalid	objects.strV.func1 < objects.schema.members < objects.openerV
+manifest-invalid-opener-id-twice	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-opener-key-is-bundle-key	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-opener-key-sk	field_invalid	objects.openerV < objects.arrayV.func1 < objects.schema.members
+manifest-invalid-opener-log-key-is-ctl-log-key	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-opener-log-vkey-name	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-openers-five	size_exceeded	objects.arrayV.func1 < objects.schema.members < objects.steps
+manifest-invalid-other-fleet-key	sig_key_unknown	envelope.Classify < objects.VerifyManifest
+manifest-invalid-other-role-key	sig_key_unknown	envelope.Classify < objects.VerifyManifest
+manifest-invalid-payload-over-cap	size_exceeded	jcss.DecodeB64 < envelope.Parse < objects.VerifyManifest
+manifest-invalid-prev-wrong	manifest_chain	objects.chain < objects.(*Manifest).chain < objects.VerifyManifest
+manifest-invalid-role-uv-not-bool	field_invalid	objects.boolV < objects.schema.members < objects.roleV.func1
+manifest-invalid-root-key-two-encodings	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-rotation-new-k-short	sig_threshold	objects.VerifyManifest
+manifest-invalid-rotation-new-only	sig_key_unknown	envelope.Classify < objects.VerifyManifest
+manifest-invalid-rotation-new-plus-one-old	sig_threshold	objects.VerifyManifest
+manifest-invalid-rsa-only	sig_algorithm	envelope.Classify < objects.VerifyManifest
+manifest-invalid-serial-conflict	serial_conflict	objects.chain < objects.(*Manifest).chain < objects.VerifyManifest
+manifest-invalid-serial-rollback	serial_rollback	objects.chain < objects.(*Manifest).chain < objects.VerifyManifest
+manifest-invalid-serial-skipped	manifest_chain	objects.chain < objects.(*Manifest).chain < objects.VerifyManifest
+manifest-invalid-sha256-only	sig_algorithm	envelope.Classify < objects.VerifyManifest
+manifest-invalid-string-over-cap	size_exceeded	objects.strV.func1 < objects.schema.members < objects.steps
+manifest-invalid-timereset-k-3	field_invalid	objects.roleV.func1 < objects.schema.members < objects.steps
+manifest-invalid-timereset-key-in-keystore	timereset_key_online	objects.VerifyManifest
+manifest-invalid-timereset-key-is-bundle-key	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-timereset-key-is-ctl-log-key	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-typ-other-object	type_mismatch	objects.steps < objects.payloadSteps < objects.VerifyManifest
+manifest-invalid-v-2	version_unsupported	objects.steps < objects.payloadSteps < objects.VerifyManifest
+manifest-invalid-witness-k-0	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-witness-k-n-plus-1	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-witness-parties-missing-one	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-witness-parties-other-key	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-witness-parties-party-65	size_exceeded	objects.strV.func1 < objects.schema.members < objects.arrayV.func1
+manifest-invalid-witness-parties-party-space	field_invalid	objects.strV.func1 < objects.schema.members < objects.arrayV.func1
+manifest-invalid-witness-parties-trust-unknown	field_invalid	objects.strV.func1 < objects.schema.members < objects.arrayV.func1
+manifest-invalid-witness-parties-twice	field_invalid	objects.(*Manifest).crossRules < objects.VerifyManifest
+manifest-invalid-wrong-fleet	wrong_fleet	objects.VerifyManifest
+manifest-invalid-wrong-type	field_invalid	objects.uintIn.func1 < objects.schema.members < objects.steps
+manifest-sequence-chain-middle-withheld.2	manifest_chain	objects.chain < objects.(*Manifest).chain < objects.VerifyManifest
+opener-invalid-ahead	not_yet_valid	objects.VerifyOpenerRequest
+opener-invalid-aud-other	request_mismatch	objects.VerifyOpenerRequest
+opener-invalid-body-other	request_mismatch	objects.VerifyOpenerRequest
+opener-invalid-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+opener-invalid-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+opener-invalid-crit-unknown	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+opener-invalid-expired	expired	objects.VerifyOpenerRequest
+opener-invalid-nonce-seen	request_replay	objects.VerifyOpenerRequest
+opener-invalid-op-unknown	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+opener-invalid-other-fleet	wrong_fleet	objects.VerifyOpenerRequest
+opener-invalid-other-opener	sig_key_binding	objects.VerifyOpenerRequest
+opener-invalid-signed-by-bundle-key	sig_key_unknown	envelope.Classify < objects.VerifyOpenerRequest
+opener-invalid-two-signatures	size_exceeded	objects.VerifyOpenerRequest
+receipt-invalid-already-receipted	receipt_replay	objects.VerifyReceipt
+receipt-invalid-answer-key-short	field_invalid	objects.b64V.func1 < objects.schema.members < objects.steps
+receipt-invalid-api-without-answer-key	field_missing	objects.VerifyReceipt
+receipt-invalid-config-without-export-id	field_missing	objects.VerifyReceipt
+receipt-invalid-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+receipt-invalid-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+receipt-invalid-crit-unknown	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+receipt-invalid-held-leaf-other-bytes	receipt_unlogged	objects.CheckHeldState < objects.CheckHeld < objects.CheckReceipt
+receipt-invalid-held-not-in-log	receipt_unlogged	objects.CheckHeldState < objects.CheckHeld < objects.CheckReceipt
+receipt-invalid-held-proof-broken	inclusion_invalid	objects.VerifyLeafProof < objects.CheckReceipt
+receipt-invalid-native-holder-key	sig_key_unknown	envelope.Classify < objects.VerifyReceipt
+receipt-invalid-never-offered	receipt_replay	objects.VerifyReceipt
+receipt-invalid-other-readers-key	sig_key_binding	objects.VerifyReceipt
+receipt-invalid-query-other	receipt_mismatch	objects.VerifyReceipt
+receipt-invalid-reader-expired	sig_key_unknown	envelope.Classify < objects.VerifyReceipt
+receipt-invalid-scope-wider	receipt_mismatch	objects.VerifyReceipt
+receipt-invalid-sk-application-not-ssh	sig_algorithm	objects.VerifyReceipt
+receipt-invalid-t2-without-reason	read_reason_missing	objects.VerifyReceipt
+receipt-invalid-tier-other	receipt_mismatch	objects.VerifyReceipt
+receipt-invalid-time-300-plus-skew-old	expired	objects.VerifyReceipt
+receipt-invalid-time-ahead	not_yet_valid	objects.VerifyReceipt
+receipt-invalid-two-signature-entries	size_exceeded	objects.VerifyReceipt
+receipt-invalid-unenrolled-key	sig_key_unknown	envelope.Classify < objects.VerifyReceipt
+receipt-sequence-request-id-twice.2	receipt_replay	objects.VerifyReceipt
+sshsig-invalid-armor-77-line	enc_invalid	sshsig.DecodeArmor
+sshsig-invalid-armor-crlf	enc_invalid	sshsig.DecodeArmor
+sshsig-invalid-armor-empty-line	enc_invalid	sshsig.DecodeArmor
+sshsig-invalid-armor-text-after-footer	enc_invalid	sshsig.DecodeArmor
+sshsig-invalid-bad-magic	enc_invalid	sshsig.Verify
+sshsig-invalid-eddsa-a-identity-s0	sig_invalid	sshsig.Verify
+sshsig-invalid-eddsa-a-mixed-order	sig_invalid	sshsig.Verify
+sshsig-invalid-eddsa-a-noncanonical	sig_invalid	sshsig.Verify
+sshsig-invalid-eddsa-a-noncanonical-identity	sig_invalid	sshsig.Verify
+sshsig-invalid-eddsa-a-order-2-s0	sig_invalid	sshsig.Verify
+sshsig-invalid-eddsa-a-order-8-s0	sig_invalid	sshsig.Verify
+sshsig-invalid-eddsa-r-mixed-order	sig_invalid	sshsig.Verify
+sshsig-invalid-eddsa-r-noncanonical-identity	sig_invalid	sshsig.Verify
+sshsig-invalid-eddsa-r-noncanonical-small-y	sig_invalid	sshsig.Verify
+sshsig-invalid-eddsa-r-small-order	sig_invalid	sshsig.Verify
+sshsig-invalid-eddsa-s-equals-l	sig_invalid	sshsig.Verify
+sshsig-invalid-eddsa-s-plus-l	sig_invalid	sshsig.Verify
+sshsig-invalid-format-not-key-type	sig_algorithm	sshsig.Verify
+sshsig-invalid-hash-sha256	sig_algorithm	sshsig.Verify
+sshsig-invalid-hash-upper-sha512	sig_algorithm	sshsig.Verify
+sshsig-invalid-other-message	sig_invalid	sshsig.Verify
+sshsig-invalid-other-namespace	sig_namespace	sshsig.Verify
+sshsig-invalid-p256-key	sig_algorithm	sshsig.Verify
+sshsig-invalid-pubkey-trailing-bytes	enc_invalid	sshsig.Verify
+sshsig-invalid-reserved-nonempty	enc_invalid	sshsig.Verify
+sshsig-invalid-rsa-key	sig_algorithm	sshsig.Verify
+sshsig-invalid-sk-no-presence	sig_no_presence	sshsig.Verify
+sshsig-invalid-sk-no-uv	sig_no_presence	sshsig.Verify
+sshsig-invalid-trailing-bytes	enc_invalid	sshsig.Verify
+sshsig-invalid-unknown-key	sig_key_unknown	sshsig.Verify
+sshsig-invalid-version-2	enc_invalid	sshsig.Verify
+ticket-invalid-array-over-cap	size_exceeded	objects.arrayV.func1 < objects.schema.members < objects.steps
+ticket-invalid-control-char	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+ticket-invalid-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+ticket-invalid-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+ticket-invalid-crit-unknown	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+ticket-invalid-depth-7	enc_too_deep	jcss.(*parser).fail < jcss.(*parser).object < jcss.(*parser).value
+ticket-invalid-dup-other-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+ticket-invalid-dup-same-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+ticket-invalid-ecdsa-only	sig_algorithm	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-expired-skew-plus-1	expired	objects.window < objects.verifySegment < objects.ticketSteps
+ticket-invalid-fido-where-keyclerk	approver_type	objects.countApprovals < objects.ticketSteps < objects.auth
+ticket-invalid-fleets-hint-other-segment	wrong_fleet	objects.verifySegment < objects.ticketSteps < objects.auth
+ticket-invalid-flip-payload	sig_invalid	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-flip-sig	sig_invalid	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-foreign-segment-not-json	ticket_chain	objects.verifySegment < objects.ticketSteps < objects.auth
+ticket-invalid-holder-expired	holder_unregistered	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-holder-other-principal	holder_unregistered	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-holder-unregistered	holder_unregistered	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-home-ne-cert-peer	cert_ca_unknown	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-hop-fleet-other	hop_proof	objects.verifyHop < objects.ticketSteps < objects.auth
+ticket-invalid-hop-member-address-other	path_predecessor	objects.verifyHop < objects.ticketSteps < objects.auth
+ticket-invalid-hop-missing	hop_proof	objects.verifyHop < objects.ticketSteps < objects.auth
+ticket-invalid-hop-namespace	hop_proof	objects.verifyHop < objects.ticketSteps < objects.auth
+ticket-invalid-hop-node-not-signer	hop_proof	objects.verifyHop < objects.ticketSteps < objects.auth
+ticket-invalid-hop-nonce-other	hop_proof	objects.verifyHop < objects.ticketSteps < objects.auth
+ticket-invalid-hop-other-holder	hop_proof	objects.verifyHop < objects.ticketSteps < objects.auth
+ticket-invalid-hop-other-ticket	hop_proof	objects.verifyHop < objects.ticketSteps < objects.auth
+ticket-invalid-hop-pos-off	hop_proof	objects.verifyHop < objects.ticketSteps < objects.auth
+ticket-invalid-hop-seg-off	hop_proof	objects.verifyHop < objects.ticketSteps < objects.auth
+ticket-invalid-hop-signed-by-own-group	hop_proof	objects.verifyHop < objects.ticketSteps < objects.auth
+ticket-invalid-hop-to-other-node	hop_proof	objects.verifyHop < objects.ticketSteps < objects.auth
+ticket-invalid-intermediate-no-hop-rule	rule_no_match	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-missing-scope	field_missing	objects.schema.members < objects.steps < objects.payloadSteps
+ticket-invalid-nc-escape	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+ticket-invalid-nc-exponent	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+ticket-invalid-nc-fraction	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+ticket-invalid-nc-leading-zero	enc_not_canonical	jcss.(*parser).number < jcss.(*parser).value < jcss.(*parser).object
+ticket-invalid-nc-space-after-colon	enc_not_canonical	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+ticket-invalid-nc-trailing-newline	enc_not_canonical	jcss.(*parser).badByte < jcss.Parse < objects.steps
+ticket-invalid-nc-unsorted	enc_not_canonical	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+ticket-invalid-ninth-signature	size_exceeded	objects.verifySegment < objects.ticketSteps < objects.auth
+ticket-invalid-no-exit-rule	rule_no_match	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-non-ascii	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+ticket-invalid-not-yet-valid	not_yet_valid	objects.window < objects.verifySegment < objects.ticketSteps
+ticket-invalid-ns-acceptance	sig_namespace	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-ns-bundle	sig_namespace	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-ns-delegation	sig_namespace	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-ns-heartbeat	sig_namespace	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-ns-holder	sig_namespace	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-ns-manifest	sig_namespace	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-ns-read-receipt	sig_namespace	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-ns-timereset	sig_namespace	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-ns-topology	sig_namespace	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-null	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+ticket-invalid-one-approval-of-two	approvals_insufficient	objects.countApprovals < objects.ticketSteps < objects.auth
+ticket-invalid-one-key-twice-of-two	approvals_insufficient	objects.countApprovals < objects.ticketSteps < objects.auth
+ticket-invalid-one-person-two-tokens-of-two	approvals_insufficient	objects.countApprovals < objects.ticketSteps < objects.auth
+ticket-invalid-only-bad-known-sig	sig_invalid	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-origin-browser-two-segments	field_invalid	objects.verifySegment < objects.ticketSteps < objects.auth
+ticket-invalid-other-fleet-key	sig_key_unknown	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-other-holder	ticket_holder_mismatch	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-other-role-key	sig_key_unknown	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-outside-node	path_not_member	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-path-max-plus-1	path_too_long	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-payload-over-cap	size_exceeded	jcss.DecodeB64 < envelope.Parse < objects.verifySegment
+ticket-invalid-peer-approver-without-template	approvals_insufficient	objects.countApprovals < objects.ticketSteps < objects.auth
+ticket-invalid-peer-principal-mismatch	ticket_principal_mismatch	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-peer-source-not-in-egress	path_predecessor	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-peer-source-v6-other-form	path_predecessor	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-pred-source-own-group	path_predecessor	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-pred-source-unknown-v6	path_predecessor	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-pred-source-v6-other-form	path_predecessor	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-pred-via-front	front_scope	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-reason-ref-65	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+ticket-invalid-reason-ref-mail	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+ticket-invalid-reason-ref-space	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+ticket-invalid-route-digest	ticket_chain	objects.verifySegment < objects.ticketSteps < objects.auth
+ticket-invalid-route-hop-differs	ticket_chain	objects.verifySegment < objects.ticketSteps < objects.auth
+ticket-invalid-rsa-only	sig_algorithm	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-scope-control-through-view-hop	scope_mismatch	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-scope-view-on-control-rule	scope_mismatch	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-segment-for-a-signed-by-b	sig_key_unknown	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-segments-reordered	ticket_chain	objects.verifySegment < objects.ticketSteps < objects.auth
+ticket-invalid-segs-two-container-one	ticket_chain	objects.verifySegment < objects.ticketSteps < objects.auth
+ticket-invalid-self-approval	approval_self	objects.countApprovals < objects.ticketSteps < objects.auth
+ticket-invalid-sha256-only	sig_algorithm	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-signed-by-issuer-ca	sig_key_unknown	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-sk-approval-no-presence	sig_no_presence	envelope.Classify < objects.verifySegment < objects.ticketSteps
+ticket-invalid-target-ipv6-other-form	target_invalid	objects.targetInvalid < objects.targetV < objects.schema.members
+ticket-invalid-template-differing	template_mismatch	objects.countApprovals < objects.ticketSteps < objects.auth
+ticket-invalid-three-segments	size_exceeded	objects.parseContainer < objects.verifySegment < objects.ticketSteps
+ticket-invalid-ticket-denied	deny_listed	objects.ticketSteps < objects.auth < objects.Auth
+ticket-invalid-typ-other-object	type_mismatch	objects.steps < objects.payloadSteps < objects.verifySegment
+ticket-invalid-v-2	version_unsupported	objects.steps < objects.payloadSteps < objects.verifySegment
+ticket-invalid-window-over-rule	lifetime_exceeded	objects.window < objects.verifySegment < objects.ticketSteps
+ticket-invalid-wrong-fleet	wrong_fleet	objects.verifySegment < objects.ticketSteps < objects.auth
+ticket-invalid-wrong-type	field_invalid	objects.uintIn.func1 < objects.schema.members < objects.steps
+ticket-sequence-auth-sid-replay.2	sid_replay	objects.auth < objects.Auth
+ticket-sequence-exit-target-not-in-exit-rule.2	path_successor	objects.Open
+ticket-sequence-open-final-target-v6-other-form.2	path_successor	objects.Open
+ticket-sequence-open-hop-own-group.2	path_successor	objects.Open
+ticket-sequence-open-non-successor.2	path_successor	objects.Open
+timereset-invalid-below-build-time	reset_floor	objects.VerifyTimeReset
+timereset-invalid-bundle-key	sig_key_unknown	envelope.Classify < objects.VerifyTimeReset
+timereset-invalid-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+timereset-invalid-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+timereset-invalid-max-below-floor	reset_floor	objects.VerifyTimeReset
+timereset-invalid-no-max-issued	field_missing	objects.schema.members < objects.steps < objects.payloadSteps
+timereset-invalid-nonce-long	size_exceeded	jcss.DecodeB64 < objects.b64V.func1 < objects.schema.members
+timereset-invalid-one-of-two	sig_threshold	objects.VerifyTimeReset
+timereset-invalid-other-bundle	manifest_mismatch	objects.VerifyTimeReset
+timereset-invalid-other-digest	manifest_mismatch	objects.VerifyTimeReset
+timereset-invalid-other-node	wrong_node	objects.VerifyTimeReset
+timereset-invalid-raises-floor	reset_floor	objects.VerifyTimeReset
+timereset-invalid-reason-unknown	field_invalid	objects.strV.func1 < objects.schema.members < objects.steps
+timereset-invalid-root-signed	sig_key_unknown	envelope.Classify < objects.VerifyTimeReset
+timereset-invalid-stale-nonce	reset_nonce	objects.VerifyTimeReset
+timereset-invalid-unknown-critical	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+timereset-invalid-wrong-fleet	wrong_fleet	objects.VerifyTimeReset
+timereset-invalid-wrong-namespace	sig_namespace	envelope.Classify < objects.VerifyTimeReset
+timereset-sequence-bundle-below-new-floor.2	reset_floor	objects.VerifyBundle
+timereset-sequence-glitched-bundle-refused.2	reset_floor	objects.VerifyBundle
+timereset-sequence-replayed.2	reset_nonce	objects.VerifyTimeReset
+topology-invalid-array-over-cap	size_exceeded	objects.arrayV.func1 < objects.sortedArrayV.func1 < objects.schema.members
+topology-invalid-bastion-id-not-bastion-form	field_invalid	objects.strV.func1 < objects.schema.members < objects.arrayV.func1
+topology-invalid-bastion-log-key-is-member-log-key	field_invalid	objects.(*Topology).crossRules < objects.VerifyTopology
+topology-invalid-bastion-log-vkey-other-name	field_invalid	objects.(*Topology).crossRules < objects.VerifyTopology
+topology-invalid-bastion-source-reserved	field_invalid	objects.strV.func1 < objects.schema.members < objects.arrayV.func1
+topology-invalid-control-char	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+topology-invalid-crit-absent	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+topology-invalid-crit-known	crit_invalid	objects.critStep < objects.steps < objects.payloadSteps
+topology-invalid-crit-unknown	unknown_critical	objects.critStep < objects.steps < objects.payloadSteps
+topology-invalid-depth-7	enc_too_deep	jcss.(*parser).fail < jcss.(*parser).object < jcss.(*parser).value
+topology-invalid-dup-other-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+topology-invalid-dup-same-value	enc_duplicate_key	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+topology-invalid-ecdsa-only	sig_algorithm	envelope.Classify < objects.VerifyTopology
+topology-invalid-egress-in-two-groups	field_invalid	objects.(*Topology).crossRules < objects.VerifyTopology
+topology-invalid-egress-v4-broadcast	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-doc-1	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-doc-2	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-doc-3	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-leading-zero-first	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-leading-zero-last	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-link-local	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-loopback	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-loopback-other	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-multicast	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-octet-256	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-this-network	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-three-octets	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v4-unspecified	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-doc	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-doc-3fff	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-leading-zero	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-link-local	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-longest-run-not-compressed	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-loopback	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-mixed-notation-ula	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-multicast	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-no-brackets	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-shorter-run-compressed	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-single-zero-compressed	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-uncompressed	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-unspecified	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-upper-case	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-v4-compatible	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-v4-mapped	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-zero-group-kept	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-zone-id	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-egress-v6-zone-id-ula	target_invalid	objects.targetInvalid < objects.addressV < objects.arrayV.func1
+topology-invalid-expired-skew-plus-1	expired	objects.window < objects.VerifyTopology
+topology-invalid-flip-payload	sig_invalid	envelope.Classify < objects.VerifyTopology
+topology-invalid-flip-sig	sig_invalid	envelope.Classify < objects.VerifyTopology
+topology-invalid-groups-unsorted	field_invalid	objects.sortedBy < objects.sortedArrayV.func1 < objects.schema.members
+topology-invalid-host-key-is-manifest-key	field_invalid	objects.(*Topology).crossRules < objects.VerifyTopology
+topology-invalid-host-key-twice	field_invalid	objects.(*Topology).crossRules < objects.VerifyTopology
+topology-invalid-listen-port-0	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-port-65536	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-port-leading-zero	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-port-missing	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-broadcast	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-doc-1	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-doc-2	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-doc-3	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-leading-zero-first	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-leading-zero-last	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-link-local	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-loopback	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-loopback-other	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-multicast	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-octet-256	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-this-network	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-three-octets	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v4-unspecified	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-doc	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-doc-3fff	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-leading-zero	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-link-local	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-longest-run-not-compressed	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-loopback	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-mixed-notation-ula	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-multicast	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-no-brackets	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-port-0	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-port-missing	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-port-no-brackets	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-shorter-run-compressed	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-single-zero-compressed	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-uncompressed	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-unspecified	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-upper-case	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-v4-compatible	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-v4-mapped	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-zero-group-kept	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-zone-id	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-listen-v6-zone-id-ula	target_invalid	objects.targetInvalid < objects.targetV < objects.arrayV.func1
+topology-invalid-log-key-changed	field_invalid	objects.(*Topology).sameLogKeys < objects.VerifyTopology
+topology-invalid-log-key-changed-after-removal	field_invalid	objects.(*Topology).sameLogKeys < objects.VerifyTopology
+topology-invalid-log-key-is-ctl-log-key	field_invalid	objects.(*Topology).crossRules < objects.VerifyTopology
+topology-invalid-log-key-twice	field_invalid	objects.(*Topology).crossRules < objects.VerifyTopology
+topology-invalid-log-vkey-other-node	field_invalid	objects.(*Topology).crossRules < objects.VerifyTopology
+topology-invalid-log-vkey-other-origin	field_invalid	objects.(*Topology).crossRules < objects.VerifyTopology
+topology-invalid-member-id-bastion-form	field_invalid	objects.strV.func1 < objects.schema.members < objects.arrayV.func1
+topology-invalid-members-unsorted	field_invalid	objects.sortedBy < objects.sortedArrayV.func1 < objects.schema.members
+topology-invalid-missing-groups	field_missing	objects.schema.members < objects.steps < objects.payloadSteps
+topology-invalid-nc-escape	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+topology-invalid-nc-exponent	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+topology-invalid-nc-fraction	enc_not_canonical	jcss.(*parser).fail < jcss.(*parser).number < jcss.(*parser).value
+topology-invalid-nc-leading-zero	enc_not_canonical	jcss.(*parser).number < jcss.(*parser).value < jcss.(*parser).object
+topology-invalid-nc-set-unsorted	enc_not_canonical	jcss.CheckSet < objects.setV.func1 < objects.schema.members
+topology-invalid-nc-space-after-colon	enc_not_canonical	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+topology-invalid-nc-trailing-newline	enc_not_canonical	jcss.(*parser).badByte < jcss.Parse < objects.steps
+topology-invalid-nc-unsorted	enc_not_canonical	jcss.(*parser).order < jcss.(*parser).object < jcss.(*parser).value
+topology-invalid-node-in-two-groups	field_invalid	objects.(*Topology).crossRules < objects.VerifyTopology
+topology-invalid-non-ascii	enc_invalid	jcss.(*parser).fail < jcss.(*parser).str < jcss.(*parser).value
+topology-invalid-not-yet-valid	not_yet_valid	objects.window < objects.VerifyTopology
+topology-invalid-ns-acceptance	sig_namespace	envelope.Classify < objects.VerifyTopology
+topology-invalid-ns-bundle	sig_namespace	envelope.Classify < objects.VerifyTopology
+topology-invalid-ns-delegation	sig_namespace	envelope.Classify < objects.VerifyTopology
+topology-invalid-ns-heartbeat	sig_namespace	envelope.Classify < objects.VerifyTopology
+topology-invalid-ns-holder	sig_namespace	envelope.Classify < objects.VerifyTopology
+topology-invalid-ns-manifest	sig_namespace	envelope.Classify < objects.VerifyTopology
+topology-invalid-ns-read-receipt	sig_namespace	envelope.Classify < objects.VerifyTopology
+topology-invalid-ns-ticket	sig_namespace	envelope.Classify < objects.VerifyTopology
+topology-invalid-ns-timereset	sig_namespace	envelope.Classify < objects.VerifyTopology
+topology-invalid-null	enc_invalid	jcss.(*parser).badByte < jcss.(*parser).value < jcss.(*parser).object
+topology-invalid-one-key-twice	sig_threshold	objects.VerifyTopology
+topology-invalid-only-bad-known-sig	sig_invalid	envelope.Classify < objects.VerifyTopology
+topology-invalid-other-fleet-key	sig_key_unknown	envelope.Classify < objects.VerifyTopology
+topology-invalid-other-role-key	sig_key_unknown	envelope.Classify < objects.VerifyTopology
+topology-invalid-payload-over-cap	size_exceeded	jcss.DecodeB64 < envelope.Parse < objects.VerifyTopology
+topology-invalid-prev-wrong	manifest_chain	objects.chain < objects.VerifyTopology
+topology-invalid-rsa-only	sig_algorithm	envelope.Classify < objects.VerifyTopology
+topology-invalid-serial-conflict	serial_conflict	objects.chain < objects.VerifyTopology
+topology-invalid-serial-rollback	serial_rollback	objects.chain < objects.VerifyTopology
+topology-invalid-serial-skipped	manifest_chain	objects.chain < objects.VerifyTopology
+topology-invalid-sha256-only	sig_algorithm	envelope.Classify < objects.VerifyTopology
+topology-invalid-signed-by-bundle-key	sig_key_unknown	envelope.Classify < objects.VerifyTopology
+topology-invalid-signed-k-minus-1	sig_threshold	objects.VerifyTopology
+topology-invalid-string-over-cap	size_exceeded	objects.ParseVkey < objects.vkeyV.func1 < objects.schema.members
+topology-invalid-typ-other-object	type_mismatch	objects.steps < objects.payloadSteps < objects.VerifyTopology
+topology-invalid-v-2	version_unsupported	objects.steps < objects.payloadSteps < objects.VerifyTopology
+topology-invalid-window-401-days	lifetime_exceeded	objects.window < objects.VerifyTopology
+topology-invalid-wrong-fleet	wrong_fleet	objects.VerifyTopology
+topology-invalid-wrong-type	field_invalid	objects.uintIn.func1 < objects.schema.members < objects.steps

@@ -1,0 +1,1 @@
+{"name":"sshsig-uv","sshsig":{"data":"eyJ0eXAiOiJqdW1wY2hlY2stbWFuaWZlc3QtdjEiLCJ2IjoxfQ==","keys":["sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAINtRe+Yc3A4xCeF6+WThIyudPZtvZRmt8n89yJ6gSuTjAAAABHNzaDo="],"namespace":"jumpcheck-manifest-v1","uv":true},"typ":"jumpcheck-vector-context-v1"}

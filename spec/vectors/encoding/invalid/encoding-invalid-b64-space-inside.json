@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"b64 with a space inside","id":"encoding-invalid-b64-space-inside","input":"eyJiNjQiOiJRUSA9In0=","object":"encoding","op":"verify"}

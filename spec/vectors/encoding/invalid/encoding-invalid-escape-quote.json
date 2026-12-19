@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"an escaped quote inside a string","id":"encoding-invalid-escape-quote","input":"eyJhIjoieFwieSJ9","object":"encoding","op":"verify"}

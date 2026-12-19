@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a top-level string","id":"encoding-invalid-top-string","input":"ImEi","object":"encoding","op":"verify"}

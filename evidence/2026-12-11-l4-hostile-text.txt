@@ -1,0 +1,16 @@
+L4 for v0.1.0, 2026-12-11. Criterion (docs/acceptance-criteria.md): control characters, newlines and oversized values in principal, target, banner or client version cannot forge a leaf or break any parser of the log or the export.
+
+How the node treats what a client chooses freely:
+- target of an open: recorded only in a refusal, as base64 of at most its first 128 bytes (target_raw); an admitted open records the target the signed rule names, never the client's text.
+- client version (its SSH banner): recorded as base64 when at most 64 bytes, left out when longer; the SSH layer refuses a banner with bytes below 32 before authentication.
+- SSH user name: not recorded.
+- principal: not free text. It comes from the certificate, and the format refuses a certificate whose single principal is outside ^[a-z0-9][a-z0-9._-]{0,62}$ (formats/objects principalRule; vectors no-principal, two-principals, principal-with-slash).
+- every record is sealed inside a leaf whose stored form is JCS-S with base64 ciphertext: one line of printable ASCII.
+
+Proof: node TestHostileTextCannotForgeARecord, through the real log writer. One login with a banner carrying quote characters, text shaped like a record and 8-bit bytes, and a user name with a newline, a NUL and an escape sequence; opens whose targets carry a newline followed by a record-shaped line, NUL, CR LF, an escape sequence, U+2028, text shaped like the end of a stored leaf, 60000 bytes, and 900 bytes of 0xff 0x00 LF; one open whose payload is not a direct-tcpip payload; a second login with a 200-byte banner. Result: nothing opens; the log has exactly one line per leaf and no byte outside printable ASCII; it verifies against its checkpoint; every leaf passes the format's verifier and opens with the audit key; the records are two auth_ok, no open_ok and one open_refused per attempt, each with exactly the first 128 bytes sent; the first auth_ok carries the banner byte for byte, the second has none. The clear form of the same records (the node binary's -records file) encodes as one JSON line each and reads back.
+
+Scope and limits: the export side is the verifier's text report, which prints only members of verified leaves that the format constrains by grammar, and a reader's free-text reason quoted (%q). Other exports, reports and MCP results are Q8 (phase 4, open). A banner with bytes below 32 is refused by the SSH library, which this test does not exercise through a raw connection.
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestHostileTextCannotForgeARecord (0.44s)
+ok  	github.com/jumpcheck/jumpcheck/node	0.583s

@@ -1,0 +1,114 @@
+# Heartbeat counter registry (SPEC-formats 8: `counters`, at most 48 members, uint values).
+# Single source for the node, the controller and the documentation. A counter counts since the node's last start
+# (`boot_count`); the controller works on the rise between two heartbeats of the same boot.
+#
+# kind:
+#   verdict  - a refusal the node decided with a reason code (`reason`, from formats/reason); the binding
+#              detections every fleet gets without record keys (decision record 2026-12-07, RO3 revised)
+#   event    - an accepted event worth a signal on its own (break-glass)
+#   preauth  - events before authentication, which are counters and never leaves (O6)
+# detection: the finding class the controller raises when the counter rises (empty: metric only).
+
+[[counter]]
+name = "refused_ticket_holder"
+kind = "verdict"
+reason = ["ticket_holder_mismatch", "delegation_holder"]
+detection = "ticket_non_holder"
+
+[[counter]]
+name = "refused_outside_window"
+kind = "verdict"
+reason = ["cert_expired", "break_glass_window"]
+detection = "ticket_outside_window"
+
+[[counter]]
+name = "refused_outside_targets"
+kind = "verdict"
+reason = ["rule_no_match", "scope_mismatch", "path_not_member", "target_invalid"]
+detection = "ticket_outside_targets"
+
+[[counter]]
+name = "refused_deny_listed"
+kind = "verdict"
+reason = ["deny_listed"]
+detection = "deny_listed_use"
+
+[[counter]]
+name = "refused_self_approval"
+kind = "verdict"
+reason = ["approval_self"]
+detection = "self_approval"
+
+[[counter]]
+name = "refused_approvals"
+kind = "verdict"
+reason = ["approvals_insufficient", "approver_type", "approval_proof_invalid"]
+detection = "approval_forged_or_short"
+
+[[counter]]
+name = "refused_break_glass"
+kind = "verdict"
+reason = ["break_glass_scope", "break_glass_spent"]
+detection = "break_glass_misuse"
+
+[[counter]]
+name = "refused_replay"
+kind = "verdict"
+reason = ["sid_replay"]
+detection = "session_replay"
+
+[[counter]]
+name = "break_glass_used"
+kind = "event"
+detection = "break_glass"
+
+[[counter]]
+name = "preauth_fail"
+kind = "preauth"
+detection = "auth_failure_spike"
+
+[[counter]]
+name = "preauth_suppressed"
+kind = "preauth"
+detection = ""
+
+[[counter]]
+name = "upload_behind"
+kind = "event"
+detection = "node_log_lost"
+
+[[counter]]
+name = "upload_refused"
+kind = "event"
+detection = "upload_refused"
+
+# The monitor and worker split (SPEC-node-split 8, J12).
+[[counter]]
+name = "ipc_violation"
+kind = "event"
+detection = "worker_compromise"
+
+[[counter]]
+name = "filter_violation"
+kind = "event"
+detection = "worker_compromise"
+
+[[counter]]
+name = "worker_exit"
+kind = "event"
+detection = "worker_crash"
+
+[[counter]]
+name = "worker_spawn_refused"
+kind = "event"
+detection = "resource_exhaustion"
+
+[[counter]]
+name = "kex_rekey_signed"
+kind = "event"
+detection = ""
+
+[[counter]]
+name = "kex_rekey_refused"
+kind = "event"
+detection = "rekey_abuse"

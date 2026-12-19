@@ -1,0 +1,585 @@
+# Every acceptance case: the phase whose gate requires it (docs/acceptance-criteria.md) and its status.
+# status: open | pass | fail | n/a. A pass needs evidence = "<path>@<sha256>" (tools/check.py).
+# Phase 7 = after v1, the cut list.
+
+[Z1]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[Z2]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[Z3]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-s7-z3.txt@592d053121d821b9bf2d82d34cbd3703d473bb12dfe02ab65f3f02485d52e876"
+
+[Z4]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[Z5]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-z5-listen-retry.txt@93c764a9a3ccd8dcaa686badd56d6a33bba41f9097574eaf22ecd40f464eefba"
+
+[F1]
+phase = 5
+status = "open"
+
+[F2]
+phase = 5
+status = "open"
+
+[F3]
+phase = 5
+status = "open"
+
+[F4]
+phase = 5
+status = "open"
+
+[F5]
+phase = 5
+status = "open"
+
+[S1]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[S2]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-13-box-h1-s2.txt@8f3404422a215b8bf3bbc996a47fd89f0ee9cfeb20f370e2e5bc4ad98764c8fa"
+
+[S3]
+phase = 4
+status = "open"
+
+[S4]
+phase = 4
+status = "open"
+
+[O1]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-node-log-o1-o2-o4-o6-l9.txt@a036f6bd805080fc7e3ec4e766184ef8a06d501d1a915263ae1556119dc763d0"
+
+[O2]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-node-log-o1-o2-o4-o6-l9.txt@a036f6bd805080fc7e3ec4e766184ef8a06d501d1a915263ae1556119dc763d0"
+
+[O3]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-12-upload-o3.txt@6ec1b2f8e0828f0946ed27ad2fb8400f49ba9bab5c888c3ba7b98b624094b4ae"
+
+[O4]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-node-log-o1-o2-o4-o6-l9.txt@a036f6bd805080fc7e3ec4e766184ef8a06d501d1a915263ae1556119dc763d0"
+
+[O5]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-12-o5-heartbeat.txt@431db8fc66da9020fd2ad15a2bb8473607ba1d41f47a60ddc3995dde1846240e"
+
+[P1]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-14-p1-budget.txt@fc4c7e732a2ad86ee763006435b062b294a622bc5910f7abde5d6b1dadb5b4fa"
+
+[P2]
+phase = 6
+status = "open"
+
+[P3]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-13-cloud-cx23-split-probes.txt@df8ea6686c8da5b48eb47f2d538a56c8922dd73b00469f8463f9b228020887a0"
+
+[P4]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-15-box-day1.txt@180d12d4931c296e020de136b5d5781108339e521a4a4bde6cafb4ea0bc2e96d"
+
+[X1]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-15-box-day1.txt@180d12d4931c296e020de136b5d5781108339e521a4a4bde6cafb4ea0bc2e96d"
+
+[X2]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-15-box-day1.txt@180d12d4931c296e020de136b5d5781108339e521a4a4bde6cafb4ea0bc2e96d"
+
+[X3]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-14-x3-key-types-and-fuzz.txt@1bae02d3dd2b5c21bbcb5f390d95f8b283d49a256ca1160b442264ef5cc30386"
+
+[X4]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-15-box-day1.txt@180d12d4931c296e020de136b5d5781108339e521a4a4bde6cafb4ea0bc2e96d"
+
+[M1]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-15-box-day1.txt@180d12d4931c296e020de136b5d5781108339e521a4a4bde6cafb4ea0bc2e96d"
+
+[M2]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-m2-ipv6-hygiene.txt@9bf0921d2ffa6384a5a609da3a1959fe03f777f1adce95394ce5fcb763fd6bdd"
+
+[M3]
+phase = 7
+status = "open"
+
+[M4]
+phase = 7
+status = "open"
+
+[M5]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-15-box-day1.txt@180d12d4931c296e020de136b5d5781108339e521a4a4bde6cafb4ea0bc2e96d"
+
+[M6]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[M7]
+phase = 7
+status = "open"
+
+[M8]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-m8-no-legacy.txt@7c1862435e2f54e3e493266bab38e69d766e9a564dfe23f9503c0947b4b17d51"
+
+[G1]
+phase = 7
+status = "open"
+
+[G2]
+phase = 7
+status = "open"
+
+[G3]
+phase = 7
+status = "open"
+
+[G4]
+phase = 7
+status = "open"
+
+[K1]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-k1-k4-refuse-list.txt@03e5115310e2d52b7e550843849fb17e2e683f0bf1ff9a2e5206f6eda940ddc3"
+
+[K2]
+phase = 7
+status = "open"
+
+[K3]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-k3-rule-kind.txt@a8fc9923f1670f5b06d2c16b42125c64867b1b7733f6543c730fabecddd6496c"
+
+[K4]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-k1-k4-refuse-list.txt@03e5115310e2d52b7e550843849fb17e2e683f0bf1ff9a2e5206f6eda940ddc3"
+
+[J1]
+phase = 4
+status = "open"
+
+[J2]
+phase = 4
+status = "open"
+
+[J3]
+phase = 4
+status = "open"
+
+[J4]
+phase = 4
+status = "open"
+
+[J5]
+phase = 4
+status = "open"
+
+[N1]
+phase = 7
+status = "open"
+
+[N2]
+phase = 7
+status = "open"
+
+[N3]
+phase = 7
+status = "open"
+
+[T1]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[T2]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[T3]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[T4]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[T5]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[T6]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[T7]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[V1]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-12-v1-independent-verifier.txt@c05c86e003d81114f72c1cfd4e0f5fb05ba337edaba79a51425ee88a4cfcf0fa"
+
+[V2]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[V3]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-15-box-day1.txt@180d12d4931c296e020de136b5d5781108339e521a4a4bde6cafb4ea0bc2e96d"
+
+[V4]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-12-v4-filtered-export.txt@d5ace10c9e0f5790e86f9f930ed4a5f4fc569af52a735738a5780474f24085cb"
+
+[V5]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-13-v5-bastion-export.txt@18652703725d94178afd0bcfbfce65c5900aad445c0a9c0abc86036b496df790"
+
+[V6]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-15-v6-warpgate-box-run.txt@8fd67de9e675a0714ec200a2cc02e929211cdc25fbdf1b40df3e5cc9c2d8f2b8"
+
+[V7]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-16-v7-teleport-box-run.txt@d439d5a0f62b4dce14f42a2234145c1abdc79a2a4c394ac6b8fa19e056955325"
+
+[W1]
+phase = 1
+status = "pass"
+evidence = "evidence/2026-12-13-w1-w3-vectors.txt@e4b97a0ebdcb61df3389440c5d6e531335593dcb72429ba069dbb845df5d30ba"
+
+[W2]
+phase = 1
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[W3]
+phase = 1
+status = "pass"
+evidence = "evidence/2026-12-13-w1-w3-vectors.txt@e4b97a0ebdcb61df3389440c5d6e531335593dcb72429ba069dbb845df5d30ba"
+
+[C1]
+phase = 4
+status = "open"
+
+[C2]
+phase = 4
+status = "open"
+
+[C3]
+phase = 4
+status = "open"
+
+[C4]
+phase = 4
+status = "open"
+
+[E1]
+phase = 4
+status = "open"
+
+[E2]
+phase = 4
+status = "open"
+
+[U1]
+phase = 4
+status = "open"
+
+[U2]
+phase = 4
+status = "open"
+
+[B1]
+phase = 7
+status = "open"
+
+[B2]
+phase = 7
+status = "open"
+
+[B3]
+phase = 7
+status = "open"
+
+[D1]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[P5]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-13-cloud-cx23-split-probes.txt@df8ea6686c8da5b48eb47f2d538a56c8922dd73b00469f8463f9b228020887a0"
+
+[P6]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-13-cloud-cx23-split-probes.txt@df8ea6686c8da5b48eb47f2d538a56c8922dd73b00469f8463f9b228020887a0"
+
+[P7]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-13-cloud-cx23-split-probes.txt@df8ea6686c8da5b48eb47f2d538a56c8922dd73b00469f8463f9b228020887a0"
+
+[S5]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-15-box-day1.txt@180d12d4931c296e020de136b5d5781108339e521a4a4bde6cafb4ea0bc2e96d"
+
+[S6]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-12-s6-time-reset.txt@387e57eac1eded7e090bde359ae3caa2d581b7e2d0699ad1ab283d688e294336"
+
+[S7]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-s7-z3.txt@592d053121d821b9bf2d82d34cbd3703d473bb12dfe02ab65f3f02485d52e876"
+
+[O6]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-node-log-o1-o2-o4-o6-l9.txt@a036f6bd805080fc7e3ec4e766184ef8a06d501d1a915263ae1556119dc763d0"
+
+[X5]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[F6]
+phase = 5
+status = "open"
+
+[F7]
+phase = 5
+status = "open"
+
+[F8]
+phase = 5
+status = "open"
+
+[I1]
+phase = 4
+status = "open"
+
+[I2]
+phase = 4
+status = "open"
+
+[I3]
+phase = 4
+status = "open"
+
+[I4]
+phase = 4
+status = "open"
+
+[H1]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-13-box-h1-s2.txt@8f3404422a215b8bf3bbc996a47fd89f0ee9cfeb20f370e2e5bc4ad98764c8fa"
+
+[H2]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-v0.1.0-case-run.txt@5c8f4a0613973315da36ae880c9b17b485956622fd59a877c111ecca579efc0d"
+
+[H3]
+phase = 4
+status = "open"
+
+[H4]
+phase = 4
+status = "open"
+
+[H5]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-12-witness-h5.txt@122e2356455a443b8cde376e18bbc63299a0c03a0ef414e2c7e3d653bc60f5d8"
+
+[H6]
+phase = 7
+status = "open"
+
+[L1]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-15-box-day1.txt@180d12d4931c296e020de136b5d5781108339e521a4a4bde6cafb4ea0bc2e96d"
+
+[L2]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-12-l2-reading.txt@06cdb5202773b05e798db68eabcbab4d91e4ee39babf5d776ef157976205cd4d"
+
+[L3]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-13-l3-logscan.txt@9beaba17e64f34587670a0ee61483f07d744e89628f42c376b41b954b902cf7a"
+
+[L4]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-l4-hostile-text.txt@24fbab644f678a675233fdf66ba910677570c845f18aab940ee7897f2bff09c2"
+
+[L5]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-14-l5-sealed-at-rest-and-in-transit.txt@2b4486b262b2dd013810dac1c94539fc47886b802c219eb8c2491b1b5a3485c1"
+
+[L6]
+phase = 4
+status = "open"
+
+[L7]
+phase = 4
+status = "open"
+
+[L8]
+phase = 7
+status = "open"
+
+[L9]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-11-node-log-o1-o2-o4-o6-l9.txt@a036f6bd805080fc7e3ec4e766184ef8a06d501d1a915263ae1556119dc763d0"
+
+[Q1]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-14-q1-export-record.txt@a37434b0ca9ec7db9622b31ac244f0c3ecadb9422ef81e032bfc19740510ceee"
+
+[Q2]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-11-q2-stock-tools.txt@824a5973d6c0eb7f3c09486e353e97ffea5907d5aed8f1fb3cb40d3931d6348f"
+
+[Q3]
+phase = 4
+status = "open"
+
+[Q4]
+phase = 4
+status = "open"
+
+[Q5]
+phase = 4
+status = "open"
+
+[Q6]
+phase = 4
+status = "open"
+
+[Q7]
+phase = 4
+status = "open"
+
+[Q8]
+phase = 4
+status = "open"
+
+[Q9]
+phase = 7
+status = "open"
+
+[Q10]
+phase = 7
+status = "open"
+
+[Q11]
+phase = 7
+status = "open"
+
+[Q12]
+phase = 7
+status = "open"
+
+[Q13]
+phase = 7
+status = "open"
+
+[Q14]
+phase = 7
+status = "open"
+
+[Q15]
+phase = 7
+status = "open"
+
+[Q16]
+phase = 4
+status = "open"
+
+[X6]
+phase = 2
+status = "pass"
+evidence = "evidence/2026-12-12-x6-p256.txt@f3e1c9813d72b9c421a22c706e7db9a3d7ea1fbdf923816405f45657e9e62f9f"
+
+[H7]
+phase = 3
+status = "pass"
+evidence = "evidence/2026-12-11-h7-half-quorum.txt@cc81a9c09736477f2b24070fa8bcb2293fb2b736314de55788db963268049bb5"
+
+[S8]
+phase = 4
+status = "open"

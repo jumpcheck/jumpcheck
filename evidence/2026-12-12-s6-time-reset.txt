@@ -1,0 +1,15 @@
+S6 for v0.1.0, 2026-12-12. Criterion (docs/acceptance-criteria.md): a forward clock glitch (year 2099) is recoverable through a controller-signed time-reset object. Amendment (SPEC-formats 21): the reset names max_issued; a follow-up bundle issued outside the bounds is refused; the reset key is an sk or a software Ed25519 key, offline by policy (OD-10).
+
+Before: a node whose clock jumped to 2099 raised its floor there and refused every bundle and certificate until a person replaced its state by hand.
+Change: the time-reset object (SPEC-formats 9) with its verifier, a pending-reset state that refuses access (reset_pending) until a follow-up bundle inside the bounds applies, persistence of the pending reset before it takes effect, a node_event record of the reset, and transport over the node's sync source.
+Proof:
+- node TestTimeResetRecoversAForwardGlitch: a node's clock jumps to 2099 and its floor follows; a time reset signed by the fleet's timereset role brings the floor back; logins are refused while the reset is pending; the follow-up bundle applies and logins work again; the reset survives a restart.
+- formats/objects TestPendingResetRefusesOpens.
+- 28 timereset vectors judged by cmd/vecharness, 0 differ: wrong node, wrong nonce, another bundle, a floor or max_issued outside the bounds, one of two signatures where k = 2, a follow-up bundle issued after max_issued (reset_floor).
+Scope: run in process on Windows. The test hands the reset to the node directly (ApplyReset); its delivery through the sync source (SyncOnce tells a reset from a bundle by typ) has no test of its own yet. Keeping the reset key offline is the fleet's policy; the node cannot see where the key lives.
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestTimeResetRecoversAForwardGlitch (0.19s)
+ok  	github.com/jumpcheck/jumpcheck/node	0.324s
+--- PASS: TestPendingResetRefusesOpens (0.00s)
+ok  	github.com/jumpcheck/jumpcheck/formats/objects	0.128s

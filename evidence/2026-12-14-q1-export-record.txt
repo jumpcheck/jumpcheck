@@ -1,0 +1,38 @@
+Q1, 2026-12-14: every exported record carries its leaf index and checkpoint reference; a record altered after export
+fails jumpcheck-verify against the log. Local tests on go1.27.4 (workstation).
+
+The record: SPEC-formats 14 (`jumpcheck-export-v1`, an extension on an OCSF record) and the mapping table 14.1. The
+producer is objects.LeafState.ExportRecord; the extension's `leaf_index` and `checkpoint` (size and root of a cosigned
+head that includes the leaf) are required members (formats/objects/exportrec.go), so a record without them is refused
+before anything else is read. The reader's tool is `jumpcheck-verify record -genesis PIN -bundle DIR FILE...`.
+
+Chain, each link a test:
+- cmd/jumpcheck-verify/record_test.go TestRecordCommand: every demo leaf with a key is exported at t2 and t1 (10
+  leaves from ctl, node-1 and node-3) and checked with the command against the auditor bundle: each t2 record is
+  accepted by value, each t1 record for existence and position only, and the tool says that an altered mapped
+  member in a t1 record is not detected (the operator's limit of 2026-12-12, "Q1 at T1"). node-3's open of the PLC
+  at 10.0.3.10:22 is accepted by value; the same record with the port changed to 23 is refused
+  (`bad.jsonl:1: refuse export_mismatch`), and the records against a wrong genesis pin are refused (the bundle does
+  not verify).
+- formats/objects/exportrec_test.go TestExportRecordRoundTrip and TestExportRecordRefusals: a re-serialised record
+  and a changed product version are accepted; a changed port, an added member or a changed bundle_digest is
+  export_mismatch; a changed leaf_index is leaf_hash_mismatch; a checkpoint not past the leaf, a clear ticket id or
+  session id is field_invalid; a duplicate key and a record without the extension are refused.
+- spec/vectors: 29 export-record vectors (8 export_mismatch, 12 field_invalid, 2 inclusion_invalid, 2
+  leaf_hash_mismatch, and one each of enc_duplicate_key, field_missing, leaf_invalid, type_mismatch, wrong_fleet),
+  judged by cmd/vecharness with the rest: 1509 judged, 0 differ.
+
+Scope: the records are made by the library function in these tests. The controller's SIEM sender that will carry
+them (OCSF or RFC 5424 over TLS, cases L6 and Q3) is phase 4 and not built; it calls the same producer. A t1 record
+proves existence and position only (operator, 2026-12-12).
+
+Test output:
+
+=== RUN   TestRecordCommand
+    record_test.go:40: exported 10 leaves from logs map[ctl:true node-1:true node-3:true]
+--- PASS: TestRecordCommand (0.32s)
+ok  	github.com/jumpcheck/jumpcheck/cmd/jumpcheck-verify	0.477s
+--- PASS: TestExportRecordRoundTrip (0.00s)
+--- PASS: TestExportRecordRefusals (0.00s)
+ok  	github.com/jumpcheck/jumpcheck/formats/objects	0.156s
+vecharness: 1509 judged, 0 differ; skipped (no verifier yet): map[]; skipped (op not judged yet): map[]

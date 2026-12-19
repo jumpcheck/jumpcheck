@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a backslash inside a member name","id":"encoding-invalid-escape-in-name","input":"eyJhXHUwMDYyIjoxfQ==","object":"encoding","op":"verify"}

@@ -1,0 +1,209 @@
+jumpcheck-bastion's Warpgate adapter against a real Warpgate and journald, 2026-12-15 (case V6;
+bastion/lab_warpgate_test.go, a lab script).
+Box: one cx23, Ubuntu 24.04.5 (systemd 255, kernel 6.8), torn down after the run. Warpgate: the official v0.32.0
+x86_64-linux release binary (sha256 a38edbd7f4a60fb64d2924992cc575190ef918b76601997f6b6dc84e9200e257), run as the host
+unit jcwg.service with --log-format json on loopback, provisioned through its admin API.
+
+Scope: one Warpgate, one target, traffic made by the test; every leaf the adapter sealed was opened and accepted by the
+format's verifier with the audit key, and no generated secret was in a record or in the journal. Not covered here:
+uploads to a controller, witnessing and export (the node's path, tested with a bastion log, V5), a lost cursor, long
+runs, a Warpgate cluster.
+
+Run 1, finding: a 60000-byte exec command reached the journal in two parts at LineMax (48K). The first part, 49152
+bytes, was too large for a leaf (the line is base64 twice and the command repeats as a fact), and the adapter
+stopped: any client could stop the evidence with a long command. Fixed the same day: Warpgate lines are cut at 8192
+bytes, sealed as unparsed and counted (adapter_event split); a unit test runs the 60000-byte line through the real log
+(it fails with the old cap). Also: v0.32.0 has no --version (the script's version line; the adapter already used
+`warpgate version`).
+
+Run 2, on the same box: PASS.
+- Under the default filter: 9 logins, 7 target sessions started and ended, 2 exec, 1 shell, 2 forward requests, 1
+  remote forward, 2 refused targets, 1 admin change, 60 unparsed lines; the long exec sealed in parts and counted
+  (split); pre-authentication lines counted (preauth), never sealed.
+- A restart under RUST_LOG=info: the adapter read the process again on Warpgate's start line, sealed no line and
+  counted them (low_level). A restart back under the default: read again, 17 lines sealed.
+- Journal fields of a Warpgate entry: _EXE /usr/local/bin/warpgate, _SYSTEMD_UNIT jcwg.service, _TRANSPORT stdout,
+  _UID 0, __SEQNUM and __SEQNUM_ID present; journald's LineMax 48K (the default).
+- The setup flag --host-key-verification auto-accept reached Warpgate's database (ssh_host_key_verification
+  AutoAccept).
+- The adapter-event details printed empty in this run (the test encoded the wrong type); fixed in the test's
+  printout, the counts above are from the records.
+
+===== run 2 output (the sealed lines are cut at 150 bytes)
+/tmp/tmp.MZxGj71Mbi/warpgate-v0.32.0-x86_64-linux: OK
+== setup
+15.12.2026 16:51:47  INFO warpgate::commands::setup: 
+15.12.2026 16:51:47  INFO warpgate::commands::setup: You can now start Warpgate with:
+15.12.2026 16:51:47  INFO warpgate::commands::setup:   /usr/local/bin/warpgate --config /etc/jcwg/warpgate.yaml run
+== provision
+provisioned; ssh_host_key_verification: AutoAccept
+target-ok shell
+Connection to 127.0.0.1 closed.
+== versions
+warpgate v0.32.0
+systemd 255 (255.4-1ubuntu8.19)
+Ubuntu 24.04.5 LTS
+6.8.0-155-generic
+== journal fields of one Warpgate entry
+"_TRANSPORT":"stdout"
+"_SYSTEMD_UNIT":"jcwg.service"
+"__SEQNUM_ID":"4617fe314d634b66926d32cf3f488663"
+"_UID":"0"
+"_EXE":"/usr/local/bin/warpgate"
+"__SEQNUM":"2524"
+"SYSLOG_IDENTIFIER":"warpgate"}
+== journald's line limit
+#LineMax=48K
+== test
+=== RUN   TestLabWarpgateJournal
+    adapter.go:79: bastion: Warpgate's log filter is not its default (RUST_LOG set or --debug): no session line is sealed, only their count (section 10.9). Remove RUST_LOG and -d from the unit and restart Warpgate
+    lab_warpgate_test.go:124: records: map[adapter_event:low_level:2 adapter_event:preauth:6 adapter_event:reload:2 adapter_event:split:1 adapter_event:start:1 bastion_config:3 bastion_line:admin_change:1 bastion_line:exec:2 bastion_line:forward_request:2 bastion_line:login:9 bastion_line:remote_forward:1 bastion_line:shell:1 bastion_line:target_end:7 bastion_line:target_refused:2 bastion_line:target_start:7 bastion_line:unparsed:60]
+    lab_warpgate_test.go:139: config 1: version warpgate v0.32.0
+    lab_warpgate_test.go:144: adapter_event start 
+    lab_warpgate_test.go:169: line login            seq 2537    {"timestamp":"2026-12-15T16:51:54.788500319Z","level":"info","target":"audit","message":"Authenticated","user_id":"c4798729-5546-4041-8252-da7907d5333
+    lab_warpgate_test.go:169: line target_start     seq 2538    {"timestamp":"2026-12-15T16:51:54.799201935Z","level":"info","target":"audit","message":"Target session started","related_users":"$c4798729-5546-4041-
+    lab_warpgate_test.go:169: line unparsed         seq 2539    {"timestamp":"2026-12-15T16:51:54.80644116Z","level":"info","target":"warpgate_protocol_ssh::server::session","message":"Opening session channel","ses
+    lab_warpgate_test.go:169: line exec             seq 2540    {"timestamp":"2026-12-15T16:51:54.808212106Z","level":"info","target":"warpgate_protocol_ssh::server::session","message":"Exec command","session_usern
+    lab_warpgate_test.go:169: line unparsed         seq 2541    {"timestamp":"2026-12-15T16:51:54.809534788Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connecting","address":"(\"127.0.0.1\"
+    lab_warpgate_test.go:169: line unparsed         seq 2543    {"timestamp":"2026-12-15T16:51:54.821193748Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connected","session":"216a427b-8cf3-4
+    lab_warpgate_test.go:169: line unparsed         seq 2544    {"timestamp":"2026-12-15T16:51:54.823033171Z","level":"info","target":"warpgate_protocol_ssh::client::channel_session","message":"Closed","channel":"7
+    lab_warpgate_test.go:169: line unparsed         seq 2546    {"timestamp":"2026-12-15T16:51:54.824524646Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Client session closed","session":"216
+    lab_warpgate_test.go:169: line unparsed         seq 2547    {"timestamp":"2026-12-15T16:51:54.82456636Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Closed connection","session":"216a427b
+    lab_warpgate_test.go:169: line unparsed         seq 2548    {"timestamp":"2026-12-15T16:51:54.825075402Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Disconnect","session":"216a427b-8cf3-
+    lab_warpgate_test.go:169: line target_end       seq 2549    {"timestamp":"2026-12-15T16:51:54.831063131Z","level":"info","target":"audit","message":"Target session ended","target_id":"77947793-9f15-46ec-b748-2b
+    lab_warpgate_test.go:169: line login            seq 2552    {"timestamp":"2026-12-15T16:51:55.546399176Z","level":"info","target":"audit","message":"Authenticated","client_ip":"127.0.0.1","related_users":"$c479
+    lab_warpgate_test.go:169: line target_start     seq 2553    {"timestamp":"2026-12-15T16:51:55.558490699Z","level":"info","target":"audit","message":"Target session started","related_users":"$c4798729-5546-4041-
+    lab_warpgate_test.go:169: line unparsed         seq 2554    {"timestamp":"2026-12-15T16:51:55.565511779Z","level":"info","target":"warpgate_protocol_ssh::server::session","message":"Opening session channel","ch
+    lab_warpgate_test.go:169: line unparsed         seq 2555    {"timestamp":"2026-12-15T16:51:55.569302273Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connecting","session":"5d190be2-e381-
+    lab_warpgate_test.go:169: line shell            seq 2556    {"timestamp":"2026-12-15T16:51:55.57164009Z","level":"info","target":"warpgate_protocol_ssh::server::session","message":"Opening shell","session_usern
+    lab_warpgate_test.go:169: line unparsed         seq 2558    {"timestamp":"2026-12-15T16:51:55.584044188Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connected","session":"5d190be2-e381-4
+    lab_warpgate_test.go:169: line unparsed         seq 2559    {"timestamp":"2026-12-15T16:51:55.585690105Z","level":"info","target":"warpgate_protocol_ssh::client::channel_session","message":"Closed","channel":"e
+    lab_warpgate_test.go:169: line unparsed         seq 2561    {"timestamp":"2026-12-15T16:51:55.586870591Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Client session closed","session":"5d1
+    lab_warpgate_test.go:169: line unparsed         seq 2562    {"timestamp":"2026-12-15T16:51:55.586898531Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Closed connection","session":"5d190be
+    lab_warpgate_test.go:169: line unparsed         seq 2563    {"timestamp":"2026-12-15T16:51:55.587237301Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Disconnect","session":"5d190be2-e381-
+    lab_warpgate_test.go:169: line target_end       seq 2564    {"timestamp":"2026-12-15T16:51:55.611912335Z","level":"info","target":"audit","message":"Target session ended","user_id":"c4798729-5546-4041-8252-da79
+    lab_warpgate_test.go:169: line login            seq 2567    {"timestamp":"2026-12-15T16:51:56.327783034Z","level":"info","target":"audit","message":"Authenticated","_type":"UserAuthenticated1","client_ip":"127.
+    lab_warpgate_test.go:169: line target_start     seq 2568    {"timestamp":"2026-12-15T16:51:56.340298649Z","level":"info","target":"audit","message":"Target session started","username":"ann","session":"b490c0ec-
+    lab_warpgate_test.go:169: line unparsed         seq 2569    {"timestamp":"2026-12-15T16:51:56.347086223Z","level":"info","target":"warpgate_protocol_ssh::server::session","message":"Opening session channel","cl
+    lab_warpgate_test.go:169: line unparsed         seq 2570    {"timestamp":"2026-12-15T16:51:56.348922719Z","level":"info","target":"warpgate_protocol_ssh::server::session","message":"Exec command","session_usern
+    lab_warpgate_test.go:169: line unparsed         seq 2571    xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    lab_warpgate_test.go:169: line unparsed         seq 2572    {"timestamp":"2026-12-15T16:51:56.350365872Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connecting","address":"(\"127.0.0.1\"
+    lab_warpgate_test.go:169: line unparsed         seq 2574    {"timestamp":"2026-12-15T16:51:56.359270937Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connected","session":"b490c0ec-9efd-4
+    lab_warpgate_test.go:169: line unparsed         seq 2575    {"timestamp":"2026-12-15T16:51:56.360897028Z","level":"info","target":"warpgate_protocol_ssh::client::channel_session","message":"Closed","session":"b
+    lab_warpgate_test.go:169: line unparsed         seq 2577    {"timestamp":"2026-12-15T16:51:56.361657168Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Client session closed"}
+    lab_warpgate_test.go:169: line unparsed         seq 2578    {"timestamp":"2026-12-15T16:51:56.361678743Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Closed connection"}
+    lab_warpgate_test.go:169: line unparsed         seq 2579    {"timestamp":"2026-12-15T16:51:56.361892103Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Disconnect"}
+    lab_warpgate_test.go:169: line target_end       seq 2580    {"timestamp":"2026-12-15T16:51:56.367671934Z","level":"info","target":"audit","message":"Target session ended","session_id":"7c5464d0-a5bb-433b-a238-6
+    lab_warpgate_test.go:169: line login            seq 2583    {"timestamp":"2026-12-15T16:51:57.067555364Z","level":"info","target":"audit","message":"Authenticated","session":"5854fd13-4573-43a4-9713-fbe2ad4ce33
+    lab_warpgate_test.go:169: line target_start     seq 2584    {"timestamp":"2026-12-15T16:51:57.075665981Z","level":"info","target":"audit","message":"Target session started","user_id":"c4798729-5546-4041-8252-da
+    lab_warpgate_test.go:144: adapter_event preauth 
+    lab_warpgate_test.go:144: adapter_event split 
+    lab_warpgate_test.go:169: line forward_request  seq 2585    {"timestamp":"2026-12-15T16:51:59.868190345Z","level":"info","target":"warpgate_protocol_ssh::server::session","message":"Opening direct TCP/IP channe
+    lab_warpgate_test.go:169: line unparsed         seq 2586    {"timestamp":"2026-12-15T16:51:59.86914529Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connecting","session":"5854fd13-4573-4
+    lab_warpgate_test.go:169: line unparsed         seq 2588    {"timestamp":"2026-12-15T16:51:59.880823029Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connected"}
+    lab_warpgate_test.go:169: line unparsed         seq 2589    {"timestamp":"2026-12-15T16:51:59.881581678Z","level":"error","target":"warpgate_protocol_ssh::client","message":"Failed to open channel","channel":"6
+    lab_warpgate_test.go:169: line unparsed         seq 2592    {"timestamp":"2026-12-15T16:52:00.884662363Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Client session closed"}
+    lab_warpgate_test.go:169: line unparsed         seq 2593    {"timestamp":"2026-12-15T16:52:00.884698135Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Closed connection"}
+    lab_warpgate_test.go:169: line unparsed         seq 2594    {"timestamp":"2026-12-15T16:52:00.885222819Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Disconnect"}
+    lab_warpgate_test.go:169: line target_end       seq 2595    {"timestamp":"2026-12-15T16:52:00.894451259Z","level":"info","target":"audit","message":"Target session ended","user_id":"c4798729-5546-4041-8252-da79
+    lab_warpgate_test.go:169: line login            seq 2598    {"timestamp":"2026-12-15T16:52:01.111570297Z","level":"info","target":"audit","message":"Authenticated","credentials":"public key (1037d98f-9dc5-48db-
+    lab_warpgate_test.go:169: line target_start     seq 2599    {"timestamp":"2026-12-15T16:52:01.129459612Z","level":"info","target":"audit","message":"Target session started","session_id":"9e938a5e-cdc5-463d-9fcd
+    lab_warpgate_test.go:169: line remote_forward   seq 2600    {"timestamp":"2026-12-15T16:52:01.136109712Z","level":"info","target":"warpgate_protocol_ssh::server::session","message":"Remote port forwarding reque
+    lab_warpgate_test.go:169: line unparsed         seq 2601    {"timestamp":"2026-12-15T16:52:01.139007941Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connecting","username":"op","session"
+    lab_warpgate_test.go:169: line unparsed         seq 2603    {"timestamp":"2026-12-15T16:52:01.150127867Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connected","session":"c2c25a96-a5ba-4
+    lab_warpgate_test.go:169: line unparsed         seq 2604    {"timestamp":"2026-12-15T16:52:01.15140211Z","level":"error","target":"warpgate_protocol_ssh::client","message":"error in command loop","session":"c2c
+    lab_warpgate_test.go:169: line unparsed         seq 2605    {"timestamp":"2026-12-15T16:52:01.151520465Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Closed connection","session":"c2c25a9
+    lab_warpgate_test.go:169: line unparsed         seq 2606    {"timestamp":"2026-12-15T16:52:01.152217505Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Disconnect","session":"c2c25a96-a5ba-
+    lab_warpgate_test.go:169: line target_end       seq 2608    {"timestamp":"2026-12-15T16:52:02.160887003Z","level":"info","target":"audit","message":"Target session ended","session":"c2c25a96-a5ba-488d-ac41-c1fd
+    lab_warpgate_test.go:144: adapter_event preauth 
+    lab_warpgate_test.go:169: line login            seq 2611    {"timestamp":"2026-12-15T16:52:02.904510946Z","level":"info","target":"audit","message":"Authenticated","_type":"UserAuthenticated1","username":"ann",
+    lab_warpgate_test.go:169: line target_start     seq 2612    {"timestamp":"2026-12-15T16:52:02.917907158Z","level":"info","target":"audit","message":"Target session started","client_ip":"127.0.0.1","session":"3e
+    lab_warpgate_test.go:169: line forward_request  seq 2613    {"timestamp":"2026-12-15T16:52:02.925024792Z","level":"info","target":"warpgate_protocol_ssh::server::session","message":"Opening direct TCP/IP channe
+    lab_warpgate_test.go:169: line unparsed         seq 2614    {"timestamp":"2026-12-15T16:52:02.925927712Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connecting","address":"(\"127.0.0.1\"
+    lab_warpgate_test.go:169: line unparsed         seq 2616    {"timestamp":"2026-12-15T16:52:02.939736879Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connected"}
+    lab_warpgate_test.go:169: line unparsed         seq 2617    {"timestamp":"2026-12-15T16:52:02.940290175Z","level":"error","target":"warpgate_protocol_ssh::client","message":"Failed to open channel","error":"Cha
+    lab_warpgate_test.go:169: line unparsed         seq 2620    {"timestamp":"2026-12-15T16:52:02.942060611Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Disconnect"}
+    lab_warpgate_test.go:169: line unparsed         seq 2621    {"timestamp":"2026-12-15T16:52:02.942113777Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Client session closed"}
+    lab_warpgate_test.go:169: line unparsed         seq 2622    {"timestamp":"2026-12-15T16:52:02.942139324Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Closed connection"}
+    lab_warpgate_test.go:169: line target_end       seq 2623    {"timestamp":"2026-12-15T16:52:02.947476328Z","level":"info","target":"audit","message":"Target session ended","username":"ann","session_username":"an
+    lab_warpgate_test.go:169: line unparsed         seq 2627    {"timestamp":"2026-12-15T16:52:04.629641112Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Client session closed"}
+    lab_warpgate_test.go:169: line unparsed         seq 2628    {"timestamp":"2026-12-15T16:52:04.629691993Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Closed connection"}
+    lab_warpgate_test.go:169: line login            seq 2632    {"timestamp":"2026-12-15T16:52:05.344863309Z","level":"info","target":"audit","message":"Authenticated","related_users":"$c4798729-5546-4041-8252-da79
+    lab_warpgate_test.go:169: line target_refused   seq 2633    {"timestamp":"2026-12-15T16:52:05.351780767Z","level":"warn","target":"warpgate_protocol_ssh::server::session","message":"Target nosuch not authorized
+    lab_warpgate_test.go:169: line unparsed         seq 2636    {"timestamp":"2026-12-15T16:52:06.339270835Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Client session closed","session":"aa1
+    lab_warpgate_test.go:169: line unparsed         seq 2637    {"timestamp":"2026-12-15T16:52:06.339303602Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Closed connection","session":"aa120df
+    lab_warpgate_test.go:169: line login            seq 2640    {"timestamp":"2026-12-15T16:52:07.055831979Z","level":"info","target":"audit","message":"Authenticated","_type":"UserAuthenticated1","client_ip":"127.
+    lab_warpgate_test.go:169: line target_refused   seq 2641    {"timestamp":"2026-12-15T16:52:07.060763626Z","level":"warn","target":"warpgate_protocol_ssh::server::session","message":"Target tgt1 from 10.0.0.1:x 
+    lab_warpgate_test.go:144: adapter_event preauth 
+    lab_warpgate_test.go:169: line unparsed         seq 2644    {"timestamp":"2026-12-15T16:52:08.052228659Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Client session closed","session":"e9e
+    lab_warpgate_test.go:169: line unparsed         seq 2645    {"timestamp":"2026-12-15T16:52:08.052254302Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Closed connection","session":"e9e5667
+    lab_warpgate_test.go:169: line admin_change     seq 2646    {"timestamp":"2026-12-15T16:52:08.572029797Z","level":"info","target":"audit","message":"Created user","user_id":"ae15229e-ca85-4e51-aaac-628189de3465
+    lab_warpgate_test.go:169: line unparsed         seq 2652    {"timestamp":"2026-12-15T16:52:09.081990902Z","level":"info","target":"warpgate::commands::run","message":"Exiting"}
+    lab_warpgate_test.go:139: config 2: version warpgate v0.32.0
+    lab_warpgate_test.go:144: adapter_event reload 
+    lab_warpgate_test.go:144: adapter_event preauth 
+    lab_warpgate_test.go:144: adapter_event low_level 
+    lab_warpgate_test.go:139: config 3: version warpgate v0.32.0
+    lab_warpgate_test.go:144: adapter_event reload 
+    lab_warpgate_test.go:169: line unparsed         seq 2686    {"timestamp":"2026-12-15T16:52:12.956426161Z","level":"info","target":"warpgate::commands::run","message":"Warpgate","version":"v0.32.0"}
+    lab_warpgate_test.go:169: line unparsed         seq 2687    {"timestamp":"2026-12-15T16:52:12.956974725Z","level":"info","target":"warpgate::config","message":"Using config: \"/etc/jcwg/warpgate.yaml\""}
+    lab_warpgate_test.go:169: line unparsed         seq 2688    {"timestamp":"2026-12-15T16:52:13.07890859Z","level":"info","target":"warpgate_core::cluster","message":"Joined cluster","node_id":"b164c0e5-fe8b-4218
+    lab_warpgate_test.go:169: line unparsed         seq 2689    {"timestamp":"2026-12-15T16:52:13.086674128Z","level":"info","target":"warpgate::listener_supervisor","message":"Binding listener","endpoint":"127.0.0
+    lab_warpgate_test.go:169: line unparsed         seq 2690    {"timestamp":"2026-12-15T16:52:13.089948288Z","level":"info","target":"warpgate::listener_supervisor","message":"Binding listener","name":"HTTP","endp
+    lab_warpgate_test.go:169: line unparsed         seq 2691    {"timestamp":"2026-12-15T16:52:13.09099459Z","level":"warn","target":"warpgate_protocol_http","message":"Failed to construct external URL for cookie d
+    lab_warpgate_test.go:169: line login            seq 2694    {"timestamp":"2026-12-15T16:52:15.636584736Z","level":"info","target":"audit","message":"Authenticated","username":"ann","related_users":"$c4798729-55
+    lab_warpgate_test.go:169: line target_start     seq 2695    {"timestamp":"2026-12-15T16:52:15.644051395Z","level":"info","target":"audit","message":"Target session started","username":"ann","target_name":"tgt1"
+    lab_warpgate_test.go:169: line unparsed         seq 2696    {"timestamp":"2026-12-15T16:52:15.650846447Z","level":"info","target":"warpgate_protocol_ssh::server::session","message":"Opening session channel","se
+    lab_warpgate_test.go:169: line exec             seq 2697    {"timestamp":"2026-12-15T16:52:15.651993542Z","level":"info","target":"warpgate_protocol_ssh::server::session","message":"Exec command","session":"d8e
+    lab_warpgate_test.go:169: line unparsed         seq 2698    {"timestamp":"2026-12-15T16:52:15.652805236Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connecting","username":"op","address"
+    lab_warpgate_test.go:169: line unparsed         seq 2700    {"timestamp":"2026-12-15T16:52:15.660141006Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Connected"}
+    lab_warpgate_test.go:169: line unparsed         seq 2701    {"timestamp":"2026-12-15T16:52:15.660963568Z","level":"info","target":"warpgate_protocol_ssh::client::channel_session","message":"Closed","channel":"d
+    lab_warpgate_test.go:169: line unparsed         seq 2703    {"timestamp":"2026-12-15T16:52:15.661892391Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Client session closed","session":"d8e
+    lab_warpgate_test.go:169: line unparsed         seq 2704    {"timestamp":"2026-12-15T16:52:15.661912719Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Closed connection","session":"d8e509f
+    lab_warpgate_test.go:169: line unparsed         seq 2705    {"timestamp":"2026-12-15T16:52:15.662144237Z","level":"info","target":"warpgate_protocol_ssh::client","message":"Disconnect"}
+    lab_warpgate_test.go:169: line target_end       seq 2706    {"timestamp":"2026-12-15T16:52:15.665874037Z","level":"info","target":"audit","message":"Target session ended","session_username":"ann","_type":"Targe
+    lab_warpgate_test.go:144: adapter_event preauth 
+    lab_warpgate_test.go:144: adapter_event low_level 
+    lab_warpgate_test.go:144: adapter_event preauth 
+    lab_warpgate_test.go:183: lines sealed per configuration: map[1:75 3:17] (config 2 is the RUST_LOG restart: only its start line may be sealed before the re-read)
+--- PASS: TestLabWarpgateJournal (31.66s)
+PASS
+== test exit 0
+secret in the journal: 0
+secret in the journal: 0
+######## done
+
+===== run 1 output
+/tmp/tmp.9pvAw382tm/warpgate-v0.32.0-x86_64-linux: OK
+== setup
+15.12.2026 16:48:45  INFO warpgate::commands::setup: 
+15.12.2026 16:48:45  INFO warpgate::commands::setup: You can now start Warpgate with:
+15.12.2026 16:48:45  INFO warpgate::commands::setup:   /usr/local/bin/warpgate --config /etc/jcwg/warpgate.yaml run
+== provision
+provisioned; ssh_host_key_verification: AutoAccept
+target-ok shell
+Connection to 127.0.0.1 closed.
+== versions
+systemd 255 (255.4-1ubuntu8.19)
+Ubuntu 24.04.5 LTS
+6.8.0-155-generic
+== journal fields of one Warpgate entry
+"_UID":"0"
+"_TRANSPORT":"stdout"
+"_SYSTEMD_UNIT":"jcwg.service"
+"_EXE":"/usr/local/bin/warpgate"
+"SYSLOG_IDENTIFIER":"warpgate"
+"__SEQNUM":"2054"
+"__SEQNUM_ID":"4617fe314d634b66926d32cf3f488663"
+== journald's line limit
+#LineMax=48K
+== test
+=== RUN   TestLabWarpgateJournal
+    lab_warpgate_test.go:119: adapter stopped: nodelog: the record is too large for a leaf
+--- FAIL: TestLabWarpgateJournal (31.79s)
+FAIL
+== test exit 1
+secret in the journal: 0
+secret in the journal: 0
+######## done
+error: unexpected argument found

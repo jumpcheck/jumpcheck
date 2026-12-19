@@ -1,0 +1,44 @@
+Case reconciliation for v0.1.0, 2026-12-11: the proof for each case marked pass in data/cases.toml on this date.
+Commit 1d8fdd8, go version go1.27.4 windows/amd64. Every test below ran with -count=1 on this commit; output follows.
+Vectors: spec/vectors, judged by cmd/vecharness TestLibraryAgreesWithVectors; each vector carries a cases tag.
+Lab evidence cited: two earlier cloud box runs (tags lab12-07 and lab12-08), kept with the maintainer.
+
+W2  cross-namespace replay refused: 55 sig_namespace vectors (ns-*), formats/sshsig TestInterop*
+H2  hop group: ticket-valid-minimal-sibling-member, ticket-invalid-outside-node
+M6  KEX mlkem768x25519-sha256 preferred, curve25519-sha256 fallback, nothing older: node TestOnlyModernAlgorithms, TestKexRecordedAndFloor; lab12-07
+S1  persistent high-water: node TestStateRefusesAnOlderNodeFile; bundle-invalid-serial-below-high-water
+T1  ticket not signed by the bundle's approver keys: ticket-invalid-other-role-key, -signed-by-issuer-ca, -other-fleet-key
+T2  other holder: ticket-invalid-other-holder; node TestLabCertificatesAreRefused; lab12-08
+T3  segment for fleet B signed by A: ticket-invalid-segment-for-a-signed-by-b, -wrong-fleet
+T4  path over the cap: ticket-invalid-path-max-plus-1
+T5  direct connection skipping n1 refused: node TestOnlyTheTicketedPath; lab12-08
+T6  reordered path: ticket-invalid-segments-reordered; node TestLabCertificatesAreRefused; lab12-08
+T7  compromised n1 reaches only its ticketed successor: node TestOnlyTheTicketedPath; ticket-sequence-open-non-successor; lab12-07
+X5  predecessor-keyed limits: node TestOneHolderCannotStarveTheNextHop; lab12-07
+Z1  closed at valid_before plus skew, close reason cert_expired: node TestLiveStreamClosesAtCertificateExpiry, TestSessionEnd; lab12-08
+Z2  deny list closes the live channel within one sync: node TestSyncDenyClosesTheLiveSession
+Z4  sk signature without user presence refused: certificate-invalid-verify-required-no-uv, sshsig-invalid-sk-no-presence
+D1  pruned epoch keeps later proofs valid: leaf-valid-epoch-key-file-deleted-proofs-ok; controller/ctllog TestLeafKeyOnlyWhileEpochKeyHeld
+V2  fabricated auth_ok fails: leaf-invalid-auth-ok-user-sig-fabricated; node TestReachThroughTwoNodes; lab12-07
+
+== test run
+--- PASS: TestKexRecordedAndFloor (0.31s)
+--- PASS: TestReachThroughTwoNodes (0.07s)
+--- PASS: TestLabCertificatesAreRefused (0.13s)
+--- PASS: TestOnlyTheTicketedPath (0.06s)
+--- PASS: TestLiveStreamClosesAtCertificateExpiry (2.14s)
+--- PASS: TestOnlyModernAlgorithms (0.05s)
+--- PASS: TestOneHolderCannotStarveTheNextHop (0.06s)
+--- PASS: TestSessionEnd (0.00s)
+--- PASS: TestSyncDenyClosesTheLiveSession (0.08s)
+--- PASS: TestStateRefusesAnOlderNodeFile (0.11s)
+ok  	github.com/jumpcheck/jumpcheck/node	3.239s
+--- PASS: TestLeafKeyOnlyWhileEpochKeyHeld (0.02s)
+ok  	github.com/jumpcheck/jumpcheck/controller/ctllog	0.161s
+--- PASS: TestInteropVerifyKeygenSignature (0.14s)
+--- PASS: TestInteropPolicy (0.41s)
+--- PASS: TestInteropKeygenVerifiesGoSignature (0.10s)
+ok  	github.com/jumpcheck/jumpcheck/formats/sshsig	0.786s
+--- PASS: TestLibraryAgreesWithVectors (7.21s)
+--- PASS: TestStepAuditLocked (7.99s)
+ok  	github.com/jumpcheck/jumpcheck/cmd/vecharness	15.348s

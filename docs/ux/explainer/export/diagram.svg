@@ -1,0 +1,93 @@
+<svg viewBox="0 0 1000 600">
+<!-- One access record from node-3's log to a SIEM and back to an auditor's check. Steps: 1 logged, 2 mapped,
+     3 in the SIEM, 4 checked, 5 altered (refused), 6 pseudonymous. data-on: full strength on these steps, faint
+     otherwise. data-from: not drawn before. data-only: drawn on these steps only. data-lit: class "lit". -->
+<rect class="zone" x="20" y="40" width="300" height="540" rx="8"/>
+<text class="zt" x="34" y="66">Plant control network</text>
+<rect class="zone2" x="350" y="40" width="630" height="290" rx="8"/>
+<text class="zt" x="364" y="66">The customer's SIEM</text>
+<rect class="zone" x="350" y="350" width="630" height="230" rx="8"/>
+<text class="zt" x="364" y="376">The auditor</text>
+
+<!-- node-3 and its log -->
+<g data-on="1">
+ <rect class="devA" x="50" y="84" width="240" height="66" rx="8"/>
+ <text class="lbl" x="170" y="112" text-anchor="middle">node-3</text><text class="sub" x="170" y="136" text-anchor="middle">jump node</text>
+</g>
+<text class="sub" x="50" y="186">node-3's log</text>
+<g data-on="1 4 5 6">
+ <rect class="leaf" x="50" y="200" width="240" height="36" rx="4"/><text class="small" x="64" y="224">sealed record</text>
+ <line class="chain" x1="170" y1="236" x2="170" y2="250"/>
+ <rect class="leaf" x="50" y="250" width="240" height="36" rx="4"/><text class="small" x="64" y="274">sealed record</text>
+ <line class="chain" x1="170" y1="286" x2="170" y2="300"/>
+ <line class="chain" x1="170" y1="352" x2="170" y2="366"/>
+ <rect class="leaf" x="50" y="366" width="240" height="36" rx="4"/><text class="small" x="64" y="390">sealed record</text>
+</g>
+<g data-lit="1 2 3 4 5 6">
+ <rect class="hl" x="50" y="300" width="240" height="52" rx="4"/>
+ <text class="hlt" x="64" y="322">alice's session opened</text>
+ <text class="hls" x="64" y="342">ssh 10.0.3.10:22</text>
+</g>
+<g data-on="1 4">
+ <circle class="seal" cx="70" cy="452" r="14"/><path class="sealtick" d="M63 452 l5 5 9 -10"/>
+ <text class="sub" x="94" y="446">checkpoint cosigned</text><text class="sub" x="94" y="468">by a witness</text>
+</g>
+
+<!-- the table turns the record into an OCSF event -->
+<g data-from="2" data-on="2">
+ <path class="wire" d="M290 318 H332 V170 H424"/><path class="head" d="M422 163 l12 7 -12 7 z"/>
+ <text class="sub" x="345" y="140">one fixed</text><text class="sub" x="345" y="160">table</text>
+</g>
+
+<!-- other events in the SIEM -->
+<g data-from="3" data-on="3 4 5 6">
+ <rect class="ev" x="380" y="84" width="34" height="14" rx="3"/><rect class="ev" x="380" y="108" width="34" height="14" rx="3"/>
+ <rect class="ev" x="380" y="236" width="34" height="14" rx="3"/><rect class="ev" x="380" y="260" width="34" height="14" rx="3"/>
+ </g>
+<text class="sub" x="440" y="310" data-only="3">other events around it; member order may change</text>
+
+<!-- the event -->
+<g data-from="2">
+ <rect class="card" x="440" y="80" width="440" height="200" rx="8"/>
+ <text class="lbl" x="460" y="112">Tunnel Activity: Open</text>
+ <text class="sub" x="460" y="146">destination 10.0.3.10 port</text>
+</g>
+<text class="sub" x="696" y="146" data-only="2 3 4 6">22</text>
+<g data-only="5">
+ <text class="badt" x="696" y="146">23</text>
+ <circle class="ring" cx="706" cy="140" r="19"/>
+ <text class="badt" x="736" y="146">changed</text>
+</g>
+<text class="sub" x="460" y="178" data-only="2 3 4 5">session: alice's session id</text>
+<text class="sub" x="460" y="178" data-only="6">session: sn1: pseudonym, for this reader</text>
+<text class="sub" x="460" y="210" data-from="2">jumpcheck: node-3, leaf hash, checkpoint</text>
+<text class="sub" x="460" y="242" data-only="2 3 4 5">key for this one record</text>
+<text class="sub" x="460" y="242" data-only="6">no key</text>
+
+<!-- the auditor's check -->
+<g data-from="4">
+ <rect class="devE" x="380" y="396" width="170" height="74" rx="8"/>
+ <text class="lbl" x="465" y="425" text-anchor="middle">erin</text><text class="sub" x="465" y="450" text-anchor="middle">auditor</text>
+ <text class="sub" x="380" y="504">evidence bundle,</text><text class="sub" x="380" y="526">verified first</text>
+ <text class="small" x="580" y="410">jumpcheck-verify record</text>
+ <path class="wire" d="M380 433 H342 V340 H294"/><path class="head" d="M296 333 l-12 7 12 7 z"/>
+ <path class="wire" d="M600 396 V286"/><path class="head" d="M593 288 l7 -12 7 12 z"/>
+</g>
+<g data-only="4" data-lit="4">
+ <path class="ks" d="M594 448 h26 l-8 25 h-10 z"/>
+ <text class="good" x="640" y="466">accepted, by value</text>
+ <text class="sub" x="640" y="492">matches node-3's record</text>
+</g>
+<g data-only="5">
+ <path class="cutx" d="M594 456 l8 -8 6 6 6 -6 8 8 -6 6 6 6 -8 8 -6 -6 -6 6 -8 -8 6 -6z"/>
+ <text class="badt" x="640" y="466">refused: export_mismatch</text>
+ <text class="sub" x="640" y="492">the port differs from the log</text>
+</g>
+<g data-only="6">
+ <path class="ks" d="M594 448 h26 l-8 25 h-10 z"/>
+ <text class="lbl" x="640" y="466">accepted: in the log,</text>
+ <text class="lbl" x="640" y="492">at its place</text>
+ <text class="sub" x="640" y="518">values not checked (no key);</text>
+ <text class="sub" x="640" y="540">the tool says so on the line</text>
+</g>
+</svg>

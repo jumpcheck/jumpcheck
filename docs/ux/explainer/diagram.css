@@ -1,0 +1,18 @@
+/* Jumpcheck's own marks: stone arches, the keystone a node sets when it has checked, the ticket, log leaves */
+#trace .stoneA{fill:var(--a)}#trace .stoneB{fill:var(--b)}
+#trace .ks{fill:var(--bg);stroke:var(--soft);stroke-width:2.5;transition:fill .35s}
+#trace .lit .ks{fill:var(--key);stroke:var(--ring)}
+#trace .klbl{font-size:16px;font-weight:700;opacity:0;transition:opacity .35s}
+#trace .lit .klbl{opacity:1}
+html:not(.js) #trace .klbl{opacity:1}html:not(.js) #trace .ks{fill:var(--key);stroke:var(--ring)}
+#trace .olbl{font-size:16px;font-weight:700}
+#trace .tag{fill:var(--key);stroke:var(--ring);stroke-width:2.5;stroke-linejoin:round}
+#trace text.tagt{font-size:18px;font-weight:700;fill:#16211D}
+#trace text.tags{font-size:15px;fill:#16211D}
+#trace .taghole{fill:var(--bg);stroke:var(--ring);stroke-width:2}
+#trace .leaf{fill:var(--bg);stroke:var(--a);stroke-width:2}
+#trace .chain{stroke:var(--a);stroke-width:2}
+#trace .tick{stroke:var(--a);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#trace .brk{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+#trace .brkbg{fill:var(--zone2)}
+#trace .seal{fill:var(--a)}

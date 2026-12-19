@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"b64 with padding in the middle","id":"encoding-invalid-b64-pad-middle","input":"eyJiNjQiOiJRUT09UVE9PSJ9","object":"encoding","op":"verify"}

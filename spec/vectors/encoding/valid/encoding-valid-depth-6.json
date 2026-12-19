@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"six levels of nesting","id":"encoding-valid-depth-6","input":"eyJhIjp7ImEiOnsiYSI6eyJhIjp7ImEiOnt9fX19fX0=","object":"encoding","op":"verify"}

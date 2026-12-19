@@ -1,0 +1,53 @@
+X3, 2026-12-14: Ed25519 everywhere except browser-origin session certificates, which may be P-256 (OD-6): every
+other key or certificate type is rejected on the type string before parsing, and so is the P-256 certificate type
+on a node without a browser rule; fuzz targets on packet, certificate and ticket parsing run on every change.
+
+1. On the wire (node/keytype_test.go TestOnlyEd25519UserCertificatesOnTheWire, new; go1.27.4, workstation): the lab
+fleet has no browser rule, and node-1 offers the publickey algorithms ssh-ed25519 and sk-ssh-ed25519@openssh.com
+only (node.authAlgos). Well formed, signed RSA, P-256 and P-384 user certificates are refused during the SSH
+exchange; none reaches the node's key callback (no refusal record), so nothing of them is parsed. The lab's
+Ed25519 certificate still logs in. Mutation checks: offering P-256 on every node fails the algorithm check;
+removing the algorithm list from the server configuration lets all three reach the decision (refused there as
+cert_key_type and cert_alg_origin), which the test reports as a failure.
+
+    keytype_test.go:71: rsa: ssh-rsa-cert-v01@openssh.com refused on its type
+    keytype_test.go:71: p-256: ecdsa-sha2-nistp256-cert-v01@openssh.com refused on its type
+    keytype_test.go:71: p-384: ecdsa-sha2-nistp384-cert-v01@openssh.com refused on its type
+--- PASS: TestOnlyEd25519UserCertificatesOnTheWire (0.14s)
+PASS
+ok  	github.com/jumpcheck/jumpcheck/node	0.309s
+
+2. In the certificate parser (spec/vectors, judged by cmd/vecharness: 1509 judged, 0 differ), among them:
+certificate-invalid-host-certificate, -plain-ed25519-key, -plain-sk-key (cert_type); -rsa-key, -p384-certificate,
+-plain-p256-key, -p256-ca (cert_key_type); -p256-node-without-browser-rule and
+-p256-node-without-browser-rule-malformed (cert_alg_origin: a malformed P-256 body on a node without a browser rule
+is refused on its type, not as cert_malformed, so the body is not parsed); the P-256 key encodings on a browser
+node (compressed, hybrid, infinity, off the curve, wrong length: cert_malformed).
+
+3. Fuzzing (FUZZING.md; .gitlab-ci.yml job `fuzz`, tools/lint.py --fuzz --fuzztime 20s over every fuzz target): it
+runs on every merge request pipeline, nightly by schedule, and on manual and API runs; a push runs the per-push
+checks without fuzzing. The nightly run on main at 6e614d6 (2026-12-14 03:11 UTC) succeeded; executions in 20 s
+per target, the X3 targets marked:
+
+FuzzParseCert       243344   (X3, certificates)
+FuzzPackets          40450   (X3, packets; stalled after 9 s)
+FuzzTicket             147   (X3, tickets; it loads the fleet state for each input)
+FuzzAuditorBundle       53
+FuzzParseOracle     203284
+FuzzDecodeB64        92947
+FuzzParse           405357
+FuzzVerifyVectors   316452
+FuzzArmor           515160
+FuzzVerify          460166
+FuzzDecode           22168   (stalled after 3 s)
+FuzzGuard           569550
+FuzzModbusReadOnly  130055
+
+Finding: on the CI runner (job pods capped at 1.5 CPU) eight targets show stretches of 0 executions per second;
+FuzzPackets run locally with two workers for 20 s does 136,209 executions without a stall. The cause is not
+established. FuzzTicket and FuzzAuditorBundle do too few executions in 20 s to search; a smoke run catches a
+regression in the seeds, not a new crash.
+
+Scope: "on every change" holds for every change merged through a merge request whose pipeline passed; the
+project setting "Pipelines must succeed" is not on yet (operator), so a merge request can still merge before its
+fuzz job ends, and a direct push to main runs no fuzzing.

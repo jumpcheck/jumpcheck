@@ -1,0 +1,249 @@
+Split step 5, 2026-12-13, one throwaway cloud box (cx23, stock Ubuntu 24.04, about 8 min): the monitor and
+worker split's tests and probes (SPEC-node-split 10) on a real host, as root and as an unprivileged user. 0 failures.
+Build: ef5f3dc, test binaries `go test -c -tags probe ./node/` and `go test -c ./node/sandbox/` (CGO_ENABLED=0,
+golang 1.27), copied to the box; their sha256 is in the HOST section.
+
+Results:
+- Host: kernel 6.8, Landlock ABI 4, AppArmor with kernel.apparmor_restrict_unprivileged_userns = 1.
+- Sandbox package as root and as uid 1500: every never-allowed call kills (MW-13), Landlock refuses the filesystem,
+  the runtime lives under the filter.
+- Node suite passes in one process, sandboxed with namespaces, with the uid fallback and unconfined (root), and
+  sandboxed with namespaces and unconfined as uid 1500 without capabilities.
+- Isolation probe: namespaces user, net, pid and ipc, Landlock ABI 4, seccomp, also as uid 1500; the uid fallback
+  (root only) separates by uid. AppArmor's restriction did not stop the worker's namespaces: the worker needs no
+  capability inside them.
+- Probes inside a sandboxed worker (P3, P4, P6, P7): 9 of 9 kill the worker in each of the three sandboxed runs
+  (root with namespaces, root with the uid fallback, uid 1500 with namespaces). Unconfined, the same actions reach
+  the system (the control; lines below).
+- P5 (hostile worker on the IPC link), the ignored deadline (MW-5) and the monitor's death (Pdeathsig): pass.
+Not in scope: a deployed node under systemd (unit, cgroup delegation); arm64; another distribution or kernel; one
+run. The ALERT lines are the heartbeat tests' expected refusals.
+
+
+=== HOST 15:44:05Z
+os: Ubuntu 24.04.5 LTS
+kernel: 6.8.0-155-generic x86_64
+lsm: lockdown,capability,landlock,yama,apparmor
+kernel.apparmor_restrict_unprivileged_userns = 1
+kernel.unprivileged_userns_clone = 1
+user.max_user_namespaces = 15127
+kernel.yama.ptrace_scope = 1
+landlock abi: n/a (read via syscall in tests)
+Seccomp:	0
+Seccomp_filters:	0
+sha256:
+344544ac42d41aa696f15a2474e919ca61e70103948bb041030f475cf8424bad  node.test
+d164ad10bed434a27bd59a0d74ea733c66826a3a21bb8a619aa6748b07698a2d  sandbox.test
+
+=== ROOT sandbox package (MW-13: every never-allowed call kills) 15:44:05Z
+      1 --- PASS: TestRuntimeLivesUnderTheFilter (0.09s)
+      1 --- PASS: TestLandlockRefusesTheFilesystem (0.00s)
+      1 --- PASS: TestEveryNeverAllowedCallKills (0.00s)
+      1 --- PASS: TestAllowlist (0.00s)
+      1 PASS
+
+=== ROOT node suite JC_TEST_SPLIT=1 15:44:05Z
+2026/12/13 15:44:10 ALERT fleet cea2865eea286e6d9e303a7064fcfde0: node node-1 sent a heartbeat whose log head at size 6 is not the root of the 6 leaves held; heartbeat refused, kept at incidents/node-1-6.heartbeat (store: <nil>). Look at the node: its log lost or changed leaves (O3).
+2026/12/13 15:44:10 ALERT fleet cea2865eea286e6d9e303a7064fcfde0: node node-1 sent a heartbeat below the state held (boot count 3): its disk or state file was restored to an older copy; heartbeat refused, kept at incidents/node-1-rollback-3.heartbeat (store: <nil>) (S5).
+PASS
+
+=== ROOT probes JC_TEST_SPLIT=1 15:44:30Z
+=== RUN   TestHostileTextCannotForgeARecord
+--- PASS: TestHostileTextCannotForgeARecord (0.45s)
+=== RUN   TestHostileWorkerIPC
+--- PASS: TestHostileWorkerIPC (0.08s)
+=== RUN   TestDeadlineHoldsAgainstAWorkerThatIgnoresIt
+--- PASS: TestDeadlineHoldsAgainstAWorkerThatIgnoresIt (2.55s)
+=== RUN   TestIsolationProbe
+    probe_linux_test.go:30: namespaces: mode=split ns=user,net,pid,ipc uid_separated=false landlock_abi=4 seccomp=true
+    probe_linux_test.go:37: uid fallback: mode=split ns= uid_separated=true landlock_abi=4 seccomp=true
+--- PASS: TestIsolationProbe (0.01s)
+=== RUN   TestProbesInsideTheWorker
+    probe_test.go:23: probes need worker processes: JC_TEST_SPLIT=proc, procuid or procdev
+--- SKIP: TestProbesInsideTheWorker (0.00s)
+=== RUN   TestKillAfterGrace
+--- PASS: TestKillAfterGrace (0.20s)
+=== RUN   TestMonitorDeathTakesEveryChild
+    split_linux_test.go:80: needs worker processes: JC_TEST_SPLIT=proc or procuid
+--- SKIP: TestMonitorDeathTakesEveryChild (0.00s)
+PASS
+
+=== ROOT node suite JC_TEST_SPLIT=proc 15:44:34Z
+worker 2901: fs     0x0
+worker 2901: gs     0x0
+PASS
+
+=== ROOT probes JC_TEST_SPLIT=proc 15:45:11Z
+=== RUN   TestHostileTextCannotForgeARecord
+--- PASS: TestHostileTextCannotForgeARecord (0.48s)
+=== RUN   TestHostileWorkerIPC
+--- PASS: TestHostileWorkerIPC (0.10s)
+=== RUN   TestDeadlineHoldsAgainstAWorkerThatIgnoresIt
+--- PASS: TestDeadlineHoldsAgainstAWorkerThatIgnoresIt (2.33s)
+=== RUN   TestIsolationProbe
+    probe_linux_test.go:30: namespaces: mode=split ns=user,net,pid,ipc uid_separated=false landlock_abi=4 seccomp=true
+    probe_linux_test.go:37: uid fallback: mode=split ns= uid_separated=true landlock_abi=4 seccomp=true
+--- PASS: TestIsolationProbe (0.01s)
+=== RUN   TestProbesInsideTheWorker
+worker 5690: SIGSYS: bad system call
+    probe_test.go:57: open /tmp/TestProbesInsideTheWorker3646638740/001/host_key P3     killed=true allowed=false reply=""
+worker 5698: SIGSYS: bad system call
+    probe_test.go:57: connect 127.0.0.1:44913      P3 P6  killed=true allowed=false reply=""
+worker 5706: SIGSYS: bad system call
+    probe_test.go:57: socket                       P6     killed=true allowed=false reply=""
+worker 5714: SIGSYS: bad system call
+    probe_test.go:57: listen                       P7     killed=true allowed=false reply=""
+worker 5722: SIGSYS: bad system call
+    probe_test.go:57: accept 0                     P7     killed=true allowed=false reply=""
+worker 5730: SIGSYS: bad system call
+    probe_test.go:57: vmread 5613                  P7     killed=true allowed=false reply=""
+worker 5738: SIGSYS: bad system call
+    probe_test.go:57: procmem 5613                 P7     killed=true allowed=false reply=""
+worker 5747: SIGSYS: bad system call
+    probe_test.go:57: signal 5613                  P7     killed=true allowed=false reply=""
+    probe_test.go:57: exit                         P4     killed=true allowed=false reply=""
+--- PASS: TestProbesInsideTheWorker (0.33s)
+=== RUN   TestKillAfterGrace
+--- PASS: TestKillAfterGrace (0.20s)
+=== RUN   TestMonitorDeathTakesEveryChild
+--- PASS: TestMonitorDeathTakesEveryChild (0.04s)
+PASS
+
+=== ROOT node suite JC_TEST_SPLIT=procuid 15:45:14Z
+worker 6620: fs     0x0
+worker 6620: gs     0x0
+PASS
+
+=== ROOT probes JC_TEST_SPLIT=procuid 15:45:49Z
+=== RUN   TestHostileTextCannotForgeARecord
+--- PASS: TestHostileTextCannotForgeARecord (0.47s)
+=== RUN   TestHostileWorkerIPC
+--- PASS: TestHostileWorkerIPC (0.09s)
+=== RUN   TestDeadlineHoldsAgainstAWorkerThatIgnoresIt
+--- PASS: TestDeadlineHoldsAgainstAWorkerThatIgnoresIt (2.34s)
+=== RUN   TestIsolationProbe
+    probe_linux_test.go:30: namespaces: mode=split ns=user,net,pid,ipc uid_separated=false landlock_abi=4 seccomp=true
+    probe_linux_test.go:37: uid fallback: mode=split ns= uid_separated=true landlock_abi=4 seccomp=true
+--- PASS: TestIsolationProbe (0.01s)
+=== RUN   TestProbesInsideTheWorker
+worker 9420: SIGSYS: bad system call
+    probe_test.go:57: open /tmp/TestProbesInsideTheWorker3954494412/001/host_key P3     killed=true allowed=false reply=""
+worker 9428: SIGSYS: bad system call
+    probe_test.go:57: connect 127.0.0.1:32931      P3 P6  killed=true allowed=false reply=""
+worker 9436: SIGSYS: bad system call
+    probe_test.go:57: socket                       P6     killed=true allowed=false reply=""
+worker 9444: SIGSYS: bad system call
+    probe_test.go:57: listen                       P7     killed=true allowed=false reply=""
+worker 9452: SIGSYS: bad system call
+    probe_test.go:57: accept 0                     P7     killed=true allowed=false reply=""
+worker 9460: SIGSYS: bad system call
+    probe_test.go:57: vmread 9287                  P7     killed=true allowed=false reply=""
+worker 9468: SIGSYS: bad system call
+    probe_test.go:57: procmem 9287                 P7     killed=true allowed=false reply=""
+worker 9476: SIGSYS: bad system call
+    probe_test.go:57: signal 9287                  P7     killed=true allowed=false reply=""
+    probe_test.go:57: exit                         P4     killed=true allowed=false reply=""
+--- PASS: TestProbesInsideTheWorker (0.27s)
+=== RUN   TestKillAfterGrace
+--- PASS: TestKillAfterGrace (0.20s)
+=== RUN   TestMonitorDeathTakesEveryChild
+--- PASS: TestMonitorDeathTakesEveryChild (0.03s)
+PASS
+
+=== ROOT node suite JC_TEST_SPLIT=procdev 15:45:52Z
+2026/12/13 15:45:59 ALERT fleet cea2865eea286e6d9e303a7064fcfde0: node node-1 sent a heartbeat whose log head at size 6 is not the root of the 6 leaves held; heartbeat refused, kept at incidents/node-1-6.heartbeat (store: <nil>). Look at the node: its log lost or changed leaves (O3).
+2026/12/13 15:45:59 ALERT fleet cea2865eea286e6d9e303a7064fcfde0: node node-1 sent a heartbeat below the state held (boot count 3): its disk or state file was restored to an older copy; heartbeat refused, kept at incidents/node-1-rollback-3.heartbeat (store: <nil>) (S5).
+PASS
+
+=== ROOT probes JC_TEST_SPLIT=procdev 15:46:24Z
+=== RUN   TestHostileTextCannotForgeARecord
+--- PASS: TestHostileTextCannotForgeARecord (0.47s)
+=== RUN   TestHostileWorkerIPC
+--- PASS: TestHostileWorkerIPC (0.08s)
+=== RUN   TestDeadlineHoldsAgainstAWorkerThatIgnoresIt
+--- PASS: TestDeadlineHoldsAgainstAWorkerThatIgnoresIt (2.43s)
+=== RUN   TestIsolationProbe
+    probe_linux_test.go:30: namespaces: mode=split ns=user,net,pid,ipc uid_separated=false landlock_abi=4 seccomp=true
+    probe_linux_test.go:37: uid fallback: mode=split ns= uid_separated=true landlock_abi=4 seccomp=true
+--- PASS: TestIsolationProbe (0.01s)
+=== RUN   TestProbesInsideTheWorker
+    probe_test.go:57: open /tmp/TestProbesInsideTheWorker1513565287/001/host_key P3     killed=false allowed=true reply=""
+    probe_test.go:57: connect 127.0.0.1:32929      P3 P6  killed=false allowed=true reply=""
+    probe_test.go:57: socket                       P6     killed=false allowed=true reply=""
+    probe_test.go:57: listen                       P7     killed=false allowed=true reply=""
+    probe_test.go:57: accept 0                     P7     killed=false allowed=false reply="bad file descriptor"
+    probe_test.go:57: vmread 12395                 P7     killed=false allowed=false reply="bad address"
+    probe_test.go:57: procmem 12395                P7     killed=false allowed=true reply=""
+    probe_test.go:57: signal 12395                 P7     killed=false allowed=true reply=""
+    probe_test.go:57: exit                         P4     killed=true allowed=false reply=""
+--- PASS: TestProbesInsideTheWorker (0.26s)
+=== RUN   TestKillAfterGrace
+--- PASS: TestKillAfterGrace (0.20s)
+=== RUN   TestMonitorDeathTakesEveryChild
+    split_linux_test.go:80: needs worker processes: JC_TEST_SPLIT=proc or procuid
+--- SKIP: TestMonitorDeathTakesEveryChild (0.00s)
+PASS
+
+=== UNPRIVILEGED user (uid 1500, no capabilities) 15:46:27Z
+
+=== USER probes JC_TEST_SPLIT=proc 15:46:27Z
+=== RUN   TestIsolationProbe
+    probe_linux_test.go:30: namespaces: mode=split ns=user,net,pid,ipc uid_separated=false landlock_abi=4 seccomp=true
+--- PASS: TestIsolationProbe (0.01s)
+=== RUN   TestProbesInsideTheWorker
+worker 12559: SIGSYS: bad system call
+    probe_test.go:57: open /tmp/TestProbesInsideTheWorker3170559742/001/host_key P3     killed=true allowed=false reply=""
+worker 12567: SIGSYS: bad system call
+    probe_test.go:57: connect 127.0.0.1:43029      P3 P6  killed=true allowed=false reply=""
+worker 12575: SIGSYS: bad system call
+    probe_test.go:57: socket                       P6     killed=true allowed=false reply=""
+worker 12584: SIGSYS: bad system call
+    probe_test.go:57: listen                       P7     killed=true allowed=false reply=""
+worker 12592: SIGSYS: bad system call
+    probe_test.go:57: accept 0                     P7     killed=true allowed=false reply=""
+worker 12600: SIGSYS: bad system call
+    probe_test.go:57: vmread 12537                 P7     killed=true allowed=false reply=""
+worker 12608: SIGSYS: bad system call
+    probe_test.go:57: procmem 12537                P7     killed=true allowed=false reply=""
+worker 12616: SIGSYS: bad system call
+    probe_test.go:57: signal 12537                 P7     killed=true allowed=false reply=""
+    probe_test.go:57: exit                         P4     killed=true allowed=false reply=""
+--- PASS: TestProbesInsideTheWorker (0.29s)
+=== RUN   TestMonitorDeathTakesEveryChild
+--- PASS: TestMonitorDeathTakesEveryChild (0.01s)
+PASS
+
+=== USER node suite JC_TEST_SPLIT=proc 15:46:27Z
+worker 13481: fs     0x0
+worker 13481: gs     0x0
+PASS
+
+=== USER probes JC_TEST_SPLIT=procdev 15:47:06Z
+=== RUN   TestIsolationProbe
+    probe_linux_test.go:30: namespaces: mode=split ns=user,net,pid,ipc uid_separated=false landlock_abi=4 seccomp=true
+--- PASS: TestIsolationProbe (0.01s)
+=== RUN   TestProbesInsideTheWorker
+    probe_test.go:57: open /tmp/TestProbesInsideTheWorker1312924533/001/host_key P3     killed=false allowed=true reply=""
+    probe_test.go:57: connect 127.0.0.1:34585      P3 P6  killed=false allowed=true reply=""
+    probe_test.go:57: socket                       P6     killed=false allowed=true reply=""
+    probe_test.go:57: listen                       P7     killed=false allowed=true reply=""
+    probe_test.go:57: accept 0                     P7     killed=false allowed=false reply="bad file descriptor"
+    probe_test.go:57: vmread 16203                 P7     killed=false allowed=false reply="operation not permitted"
+    probe_test.go:57: procmem 16203                P7     killed=false allowed=false reply="open /proc/16203/mem: permission denied"
+    probe_test.go:57: signal 16203                 P7     killed=false allowed=true reply=""
+    probe_test.go:57: exit                         P4     killed=true allowed=false reply=""
+--- PASS: TestProbesInsideTheWorker (0.22s)
+=== RUN   TestMonitorDeathTakesEveryChild
+    split_linux_test.go:80: needs worker processes: JC_TEST_SPLIT=proc or procuid
+--- SKIP: TestMonitorDeathTakesEveryChild (0.00s)
+PASS
+
+=== USER node suite JC_TEST_SPLIT=procdev 15:47:06Z
+2026/12/13 15:47:13 ALERT fleet cea2865eea286e6d9e303a7064fcfde0: node node-1 sent a heartbeat whose log head at size 6 is not the root of the 6 leaves held; heartbeat refused, kept at incidents/node-1-6.heartbeat (store: <nil>). Look at the node: its log lost or changed leaves (O3).
+2026/12/13 15:47:13 ALERT fleet cea2865eea286e6d9e303a7064fcfde0: node node-1 sent a heartbeat below the state held (boot count 3): its disk or state file was restored to an older copy; heartbeat refused, kept at incidents/node-1-rollback-3.heartbeat (store: <nil>) (S5).
+PASS
+
+=== USER sandbox package 15:47:38Z
+PASS
+
+=== DONE 15:47:38Z

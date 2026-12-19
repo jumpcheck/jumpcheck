@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a duplicate member name with another value","id":"encoding-invalid-dup-other-value","input":"eyJhIjoxLCJhIjoyfQ==","object":"encoding","op":"verify"}

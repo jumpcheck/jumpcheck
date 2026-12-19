@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"two members without a comma","id":"encoding-invalid-missing-comma","input":"eyJhIjoxImIiOjF9","object":"encoding","op":"verify"}

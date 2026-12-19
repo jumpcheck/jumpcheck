@@ -1,0 +1,28 @@
+H7 for v0.1.0, 2026-12-11. Criterion (docs/acceptance-criteria.md): a witness quorum at or below half (k <= n/2) is accepted, not refused: jumpcheck-verify reports the warning quorum_below_majority, and the auditor bundle states k, n and that a split view is possible (OD-12).
+
+Before: the format accepted such a quorum with the warning (vectors tagged H7 for a checkpoint and a manifest) and the verifier had the note, but no whole bundle with such a quorum was ever verified. Change: the demo generator can give the fleet a second witness while the quorum stays 1 (vecgen.DemoOpts.HalfQuorum, test material only).
+Proof: cmd/jumpcheck-verify TestQuorumAtHalfIsAcceptedWithWarning: a whole auditor bundle of that fleet verifies with exit 0; every checkpoint line carries 'warning: quorum_below_majority' with 'cosigned 1 of 2, quorum 1'; the notes say the quorum is not a strict majority and that two disjoint witness sets could each have cosigned a different history. The demo fleet (1 of 1) carries neither.
+Scope: k = n/2 with n = 2 is the case run end to end; k < n/2 is covered by the format vectors only. The cosignatures are from a test witness key, not a witness service (V1, V3: open).
+
+== jumpcheck-verify bundle on that bundle (exit status at the end)
+accept
+fleet cea2865eea286e6d9e303a7064fcfde0, genesis sha256:7ffeba63eead007339f759e974d3fd32607abca140d251a6715404a5b57289eb
+bundle made 2026-05-28 21:26:40Z, export demo-export-1
+chains: 2 manifests, 1 topology
+leaves: 15 verified, 12 opened
+
+checkpoints
+  ctl      size 3    cosigned 1 of 2, quorum 1  warning: quorum_below_majority
+  node-1   size 3    cosigned 1 of 2, quorum 1  warning: quorum_below_majority
+  node-1   size 5    cosigned 1 of 2, quorum 1  warning: quorum_below_majority
+  node-3   size 5    cosigned 1 of 2, quorum 1  warning: quorum_below_majority
+  ctl      size 5    cosigned 1 of 2, quorum 1  warning: quorum_below_majority
+notes
+  - custody opener, declared by the fleet root: who holds the audit key is the fleet's statement, not something this bundle can show
+  - the ctl log is an operator statement: approvals in it carry the approvers' own signatures; deny decisions and its completeness are vouched for by the operator
+  - witness quorum 1 of 2 is not a strict majority: two disjoint witness sets could each have cosigned a different history
+exit 0
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestQuorumAtHalfIsAcceptedWithWarning (0.57s)
+ok  	github.com/jumpcheck/jumpcheck/cmd/jumpcheck-verify	0.698s

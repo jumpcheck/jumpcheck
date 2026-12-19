@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="referrer" content="no-referrer">
+<title>Jumpcheck: verify an auditor bundle</title>
+<style>
+@font-face { font-family: B612; font-weight: 400; src: url(data:font/ttf;base64,{{FONT400}}); }
+@font-face { font-family: B612; font-weight: 700; src: url(data:font/ttf;base64,{{FONT700}}); }
+.m-dark { display: none; }
+@media (prefers-color-scheme: dark) { .m-light { display: none; } .m-dark { display: inline; } }
+{{CSS}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <span class="brand"><span class="m-light">{{MARK_LIGHT}}</span><span class="m-dark">{{MARK_DARK}}</span>jumpcheck</span>
+  <span class="title">Verify an auditor bundle</span>
+  <span class="meta">Verifier {{VERSION}}<span id="page-name" style="display:block"></span></span>
+</header>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="app"><main class="narrow"><h1>Loading the verifier...</h1>
+<noscript><p>This page needs JavaScript and WebAssembly. Nothing leaves this computer.</p></noscript></main></div>
+<script type="text/plain" id="worker-src">{{WORKER}}</script>
+<script type="text/plain" id="wasm">{{WASM}}</script>
+<script>{{APP}}</script>
+</body>
+</html>

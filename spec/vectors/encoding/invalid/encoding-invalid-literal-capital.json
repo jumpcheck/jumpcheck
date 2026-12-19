@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"True with a capital","id":"encoding-invalid-literal-capital","input":"eyJhIjpUcnVlfQ==","object":"encoding","op":"verify"}

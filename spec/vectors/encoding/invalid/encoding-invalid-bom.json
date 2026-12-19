@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a byte order mark before the text","id":"encoding-invalid-bom","input":"77u/e30=","object":"encoding","op":"verify"}

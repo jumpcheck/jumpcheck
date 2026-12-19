@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"1E0","id":"encoding-invalid-int-exponent-upper","input":"eyJhIjoxRTB9","object":"encoding","op":"verify"}

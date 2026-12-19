@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"seven levels through arrays","id":"encoding-invalid-depth-7-array","input":"eyJhIjpbW1tbW1tdXV1dXV19","object":"encoding","op":"verify"}

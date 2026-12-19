@@ -1,0 +1,80 @@
+V5 without a box, 2026-12-13: a bastion log from the adapter to an offline verdict. Local tests on go1.27.4; the
+line texts are the real sshd output of spike 2 (evidence/2026-12-13-openssh-log-spike2.txt). The adapter against a
+real sshd, PAM and journald is in the three box-run files of 2026-12-13.
+
+Chain, each link a test:
+- bastion/upload_test.go TestBastionLogIsUploadedAndWitnessed: the adapter seals the spike's lines; the node's
+  uploader sends them to the controller (J9), which holds the same head and stores the epoch key file; a witness
+  cosigns and the controller publishes; a restarted controller re-accepts the checkpoint and refuses it tampered.
+- opener/export_test.go TestExportCarriesABastionLog: an export through the controller and the opener carries
+  bst-ovh beside ctl and the node logs; the opener syncs, verifies, opens and releases it, and the assembled bundle
+  verifies with the bastion's 10 lines opened. Found on the way: the opener required ctl to sort first, and bst-ovh
+  sorts before it; fixed (it now requires ctl among the logs).
+- cmd/jumpcheck-verify/bastion_test.go TestBastionLogVerdict: the bundle verifies offline and the verdict below says
+  what the bastion reported and what it could not; a changed bastion line is refused (inclusion_invalid), and so is
+  another record's key (leaf_invalid).
+
+Scope: no single run goes from a real bastion to an offline verdict; the links meet at the record format, which the
+verifier checks at each step. The verdict's demo bundle is generated (vecgen DemoOpts.BastionLog).
+
+Test output:
+
+--- PASS: TestBastionLogIsUploadedAndWitnessed (2.05s)
+ok  	github.com/jumpcheck/jumpcheck/bastion	2.197s
+--- PASS: TestExportCarriesABastionLog (0.31s)
+ok  	github.com/jumpcheck/jumpcheck/opener	0.498s
+    bastion_test.go:24: 
+accept
+fleet cea2865eea286e6d9e303a7064fcfde0, genesis sha256:660b8c040b473366968d6187d2726bf4a3f65294e805802a6acaa8fb54a72ef3
+bundle made 2026-05-28 21:26:40Z, export demo-export-1
+chains: 2 manifests, 1 topology
+leaves: 31 verified, 27 opened
+
+checkpoints
+  bst-ovh  size 16   cosigned 1 of 1, quorum 1
+  ctl      size 3    cosigned 1 of 1, quorum 1
+  node-1   size 3    cosigned 1 of 1, quorum 1
+  node-1   size 5    cosigned 1 of 1, quorum 1
+  node-3   size 5    cosigned 1 of 1, quorum 1
+  ctl      size 5    cosigned 1 of 1, quorum 1
+
+access ledger (decoded from verified leaves)
+  2026-05-28 20:21:40Z  alice on node-1
+    ticket b3b95ebff1cbdc4033a9d5be8a2bd5b9, change CHG-4411, scope control
+    path edge > inner, to ssh 10.0.3.10:22 (rule ssh-plc-inner)
+    window 2026-05-28 20:16:40Z to 2026-05-28 20:36:40Z
+    approvers approver-carol, approver-dave
+    closed after 420s
+  2026-05-28 20:21:42Z  alice on node-3
+    ticket b3b95ebff1cbdc4033a9d5be8a2bd5b9, change CHG-4411, scope control
+    path edge > inner, to ssh 10.0.3.10:22 (rule ssh-plc-inner)
+    window 2026-05-28 20:16:40Z to 2026-05-28 20:36:40Z
+    approvers approver-carol, approver-dave
+    closed after 420s
+
+bastion logs (the bastion's own lines, sealed as the adapter read them)
+  bst-ovh  openssh OpenSSH_9.2p1 Debian-2+deb12u7
+    window 2026-05-28 20:20:00Z to 2026-05-28 21:16:40Z (first record to the last cosigned checkpoint)
+    10 lines opened: child 2, close 2, forward_ok 1, forward_refused 1, forward_request 1, login 2, transferred 1 (level debug1, verbose)
+    shells or other channels possible: targets incomplete (allows shell, tty)
+    at level verbose, allowed forwards and their targets are not logged
+    the journal may drop lines; dropped counts are in the log: 51 dropped
+    not sealed: 3 lines of connections below VERBOSE, 55 pre-authentication lines (counted only)
+  a bastion log is the bastion's word: OpenSSH logs no session id and no user signature, so a login there is not proven as a node's auth_ok is; its lines are sealed and witnessed from the moment the adapter read them, and lines from before the adapter started, in a gap or dropped by the journal are not covered
+
+approver decisions (ctl log)
+  ticket b3b95ebff1cbdc4033a9d5be8a2bd5b9: approver-carol approve; approver-dave approve
+
+release (this bundle's own delivery, from the ctl log)
+  read by erin (t2) at 2026-05-28 21:24:40Z
+  reason, signed by the reader: "annual access audit 2026"
+  approved by read approver read-quinn, signed
+  answered by opener opn: its signed statement covers this receipt and this bundle
+
+notes
+  - custody opener, declared by the fleet root: who holds the audit key is the fleet's statement, not something this bundle can show
+  - the ctl log is an operator statement: approvals in it carry the approvers' own signatures; deny decisions and its completeness are vouched for by the operator
+
+--- PASS: TestBastionLogVerdict (0.15s)
+PASS
+ok  	github.com/jumpcheck/jumpcheck/cmd/jumpcheck-verify	0.348s

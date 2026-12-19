@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a tab before the opening brace","id":"encoding-invalid-leading-tab","input":"CXt9","object":"encoding","op":"verify"}

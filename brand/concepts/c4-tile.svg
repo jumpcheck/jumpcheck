@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Jumpcheck">
+  <rect width="64" height="64" rx="14" fill="#1F5C46"/>
+  <path d="M15 31 L27 44 L49 19" fill="none" stroke="#EDEFEA" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="15" cy="31" r="6" fill="#EDEFEA"/>
+  <circle cx="49" cy="19" r="6" fill="#EDEFEA"/>
+  <circle cx="27" cy="44" r="7.5" fill="#E2B33C"/>
+</svg>

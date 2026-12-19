@@ -1,0 +1,21 @@
+L3 (2026-12-13): no ticket, certificate, key or token in debug and operational logs after a full test run.
+
+Tool: tools/logscan.py (this commit). Workstation, Windows, Go test of every product package (tools/lint.py PKGS)
+with -v -count=1; the scanner reads the whole output.
+Rules: shape (PEM and OpenSSH private keys, SSHSIG armour, OpenSSH certificates as key line and as base64 blob at all
+three alignments, ticket containers and routes raw and base64, Bearer tokens, development tokens) and value (the seed
+of every test key: the 349 derivation labels in spec/vectors/keys/keys.json plus the key names written literally in
+the code, as hex and as standard and URL-safe base64 at all three alignments; a Go ed25519 private key starts with
+its seed). `logscan.py --selftest` plants one sample per rule and a clean log; it runs in the pre-push gate.
+
+Result:
+  logscan: go test -count=1 -v ./api/... ./ceremony/... ./cmd/... ./controller/... ./data/... ./formats/... ./internal/... ./node/... ./opener/... ./witness/...
+  logscan: 1 file(s), 1116 lines, 367 test keys, 10 rules: 0 finding(s)
+  exit 0
+
+Limits, stated:
+- In the tests most components run with their operational-log callbacks discarded (node.Config.Refused defaults to a
+  no-op), so the scanned output is the test framework's, the components' log.Printf lines and t.Log. The node's own
+  operational log carries only a refusal code and a source address by construction (cmd/jumpcheck-node, O6).
+- The lab's container logs were not scanned in this run: the next box run scans them.
+- Keys whose name is built at run time and is not in keys.json are found by shape only.

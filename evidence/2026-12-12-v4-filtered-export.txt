@@ -1,0 +1,35 @@
+V4 for v0.1.0, 2026-12-12. Criterion: docs/acceptance-criteria.md V4 ("an export filtered per customer or principal
+verifies with inclusion proofs").
+Reading (operator decision 2026-12-12): a bundle filtered to one principal passes when jumpcheck-verify recomputes every
+exported log's whole Merkle tree against its witness-cosigned checkpoints and the bundle releases leaf keys for that
+principal's records only (SPEC-formats 10.7.1). Recomputing the whole tree stands in for per-record inclusion proofs and
+shows more: no leaf was added or left out around the selected records. "Per principal" meets the criterion's "or".
+Proof: a running fleet in process (controller API, ctl ledger, the opener, witness cosignature) makes the bundle
+through the export path (SPEC-opener 4.1): export request, receipt with a read approval, the opener opens and filters,
+seals its part, the controller logs the export leaf and waits for a cosigned ctl checkpoint, the reader's tool
+(objects.AssembleExport, as jumpcheck-verify assemble) merges both parts, and objects.VerifyAuditorBundle accepts it.
+The filtered bundle opens 10 of 15 node records, the whole one 12; verify-side refusals of a filtered bundle that
+discloses another principal's key are in cmd/jumpcheck-verify/filter_test.go.
+Scope and limits: one demo fleet in one process, not a fleet on separate machines; its witness is a test key. A
+per-customer (partner fleet) filter is refused in v1. Which sealed records were withheld under 10.5 stays the
+producer's word; their number is checked (RT-5). The export code had an adversarial review the same day.
+
+== go test -count=1 -v -run 'TestExport|TestFilteredExport' ./opener, go version go1.27.4 windows/amd64
+    export_test.go:131: records opened 14, withheld 0, leaves 18
+--- PASS: TestExportThroughTheOpener (0.31s)
+--- PASS: TestExportNeedsReadApproval (0.03s)
+    export_test.go:216: alice: 10 of 15 node records opened; unfiltered 12
+--- PASS: TestFilteredExportThroughTheOpener (0.54s)
+--- PASS: TestExportReleaseFrozenAndScoped (0.29s)
+    export_test.go:279: withheld 8 of 14 records
+--- PASS: TestExportWithholdsValidCertificate (0.53s)
+--- PASS: TestExportAtAnOlderCheckpoint (0.27s)
+PASS
+ok  	github.com/jumpcheck/jumpcheck/opener	2.156s
+
+== go test -count=1 -v -run 'TestFilteredBundle|TestStatementWithheldAndNewest|TestAssemble' ./cmd/jumpcheck-verify
+--- PASS: TestAssemble (0.38s)
+--- PASS: TestFilteredBundle (0.53s)
+--- PASS: TestStatementWithheldAndNewest (0.19s)
+PASS
+ok  	github.com/jumpcheck/jumpcheck/cmd/jumpcheck-verify	1.231s

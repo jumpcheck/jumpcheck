@@ -1,0 +1,1 @@
+{"name":"encoding","schema":{"arr":"array, no stated cap (default 1024 elements)","b64":"b64, cap 8 decoded bytes, needs content","set":"set of strings","str":"string, no stated limit (default 128 characters)"},"typ":"jumpcheck-vector-context-v1"}

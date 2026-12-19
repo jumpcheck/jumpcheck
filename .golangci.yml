@@ -1,0 +1,24 @@
+# golangci-lint v2 configuration. Run by CI and by tools/lint.py when installed.
+version: "2"
+run:
+  timeout: 5m
+linters:
+  default: standard        # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - gosec                # security patterns
+    - bodyclose
+    - errorlint            # wrapped error comparisons
+    - misspell
+    - unconvert
+    - nolintlint           # every //nolint needs a reason
+  settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    paths:
+      - spikes/
+      - third_party/         # upstream x/crypto, checked by tools/xcrypto_sync.py --check
+formatters:
+  enable:
+    - gofmt

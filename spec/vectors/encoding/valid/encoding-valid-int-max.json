@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"integer 2^53-1","id":"encoding-valid-int-max","input":"eyJhIjo5MDA3MTk5MjU0NzQwOTkxfQ==","object":"encoding","op":"verify"}

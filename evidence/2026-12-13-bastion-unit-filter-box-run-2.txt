@@ -1,0 +1,206 @@
+jumpcheck-bastion -only-unit after the close fix (9e07329), against real sshd, PAM and journald, 2026-12-13. Same
+setup as 2026-12-13-bastion-unit-filter-box-run.txt. Box: box-1, cx23, about 10 minutes,
+torn down.
+
+Results: Ubuntu 24.04 (OpenSSH 9.6p1, systemd 255) PASS; Debian 13 (OpenSSH 10.0p2, systemd 257) PASS. Every sealed
+leaf opened and accepted by the format's verifier. Transferred lines after "Connection closed" are now sealed; no line
+of the box's other sshd service was sealed. Journald drops sealed on Ubuntu (suppressed count=49); none on Debian 13
+(PerSourcePenalties, as before).
+
+Raw output follows.
+
+######## host: Ubuntu 24.04.5 LTS
+== versions
+OpenSSH_9.6p1 Ubuntu-3ubuntu13.20, OpenSSL 3.0.13 30 Jan 2024
+systemd 255 (255.4-1ubuntu8.19)
+Ubuntu 24.04.5 LTS
+6.8.0-155-generic
+agent-launch sftp-server ssh-keysign ssh-pkcs11-helper ssh-session-cleanup ssh-sk-helper 
+== journal fields of one sshd entry
+"__SEQNUM_ID":"e60a748cb21246e29878831659231fe9"
+"_EXE":"/usr/sbin/sshd"
+"_SYSTEMD_CGROUP":"/system.slice/jcsshd.service"
+"_SYSTEMD_UNIT":"jcsshd.service"
+"__SEQNUM":"2025"
+"_UID":"0"
+== sshd -T loglevel per user
+alice: loglevel VERBOSE
+dbg: loglevel DEBUG
+vendor: loglevel INFO
+== test
+=== RUN   TestLabRealJournal
+    lab_test.go:109: records: map[adapter_event:low_level:1 adapter_event:preauth:6 adapter_event:start:1 adapter_event:suppressed:1 bastion_config:1 bastion_line:child:4 bastion_line:close:8 bastion_line:forward_ok:1 bastion_line:forward_refused:1 bastion_line:forward_request:1 bastion_line:login:4 bastion_line:transferred:4 bastion_line:unparsed:41]
+    lab_test.go:121: config: version OpenSSH_9.6p1 Ubuntu-3ubuntu13.20, allows [shell]
+    lab_test.go:129: adapter_event start [pid=1613]
+    lab_test.go:159: line login           verbose pid 1686   /usr/sbin/sshd                   Accepted publickey for alice from 127.0.0.1 port 58126 ssh2: ED25519-CERT SHA256:KNnjMCbovxIvqX3ezCBTVx/9T17Bj
+    lab_test.go:159: line unparsed        verbose pid 1686   /usr/sbin/sshd                   pam_unix(sshd:session): session opened for user alice(uid=1000) by alice(uid=0)
+    lab_test.go:159: line child           verbose pid 1686   /usr/sbin/sshd                   User child is on pid 1748
+    lab_test.go:159: line close           verbose pid 1748   /usr/sbin/sshd                   Connection closed by 127.0.0.1 port 58126
+    lab_test.go:159: line transferred     verbose pid 1748   /usr/sbin/sshd                   Transferred: sent 3736, received 4312 bytes
+    lab_test.go:159: line close           verbose pid 1748   /usr/sbin/sshd                   Closing connection to 127.0.0.1 port 58126
+    lab_test.go:159: line unparsed        verbose pid 1686   /usr/sbin/sshd                   pam_unix(sshd:session): session closed for user alice
+    lab_test.go:159: line login           verbose pid 1770   /usr/sbin/sshd                   Accepted publickey for alice from 127.0.0.1 port 58140 ssh2: ED25519-CERT SHA256:KNnjMCbovxIvqX3ezCBTVx/9T17Bj
+    lab_test.go:159: line unparsed        verbose pid 1770   /usr/sbin/sshd                   pam_unix(sshd:session): session opened for user alice(uid=1000) by alice(uid=0)
+    lab_test.go:159: line child           verbose pid 1770   /usr/sbin/sshd                   User child is on pid 1927
+    lab_test.go:159: line forward_refused verbose pid 1927   /usr/sbin/sshd                   Received request from 127.0.0.1 port 58140 to connect to host 127.0.0.1 port 2222, but the request was denied.
+    lab_test.go:159: line close           verbose pid 1927   /usr/sbin/sshd                   Connection closed by 127.0.0.1 port 58140
+    lab_test.go:159: line transferred     verbose pid 1927   /usr/sbin/sshd                   Transferred: sent 3712, received 4292 bytes
+    lab_test.go:159: line close           verbose pid 1927   /usr/sbin/sshd                   Closing connection to 127.0.0.1 port 58140
+    lab_test.go:159: line unparsed        verbose pid 1770   /usr/sbin/sshd                   pam_unix(sshd:session): session closed for user alice
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: allow admin local forwarding to host 127.0.0.1 port 2300
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: PAM: initializing for "dbg"
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: PAM: setting PAM_RHOST to "127.0.0.1"
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: PAM: setting PAM_TTY to "ssh"
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: cert: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: cert: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: auth_activate_options: setting new authentication options
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: do_pam_account: called
+    lab_test.go:159: line login           debug1  pid 1939   /usr/sbin/sshd                   Accepted publickey for dbg from 127.0.0.1 port 58154 ssh2: ED25519-CERT SHA256:KNnjMCbovxIvqX3ezCBTVx/9T17BjOM
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: monitor_child_preauth: user dbg authenticated by privileged process
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: monitor_read_log: child log fd closed
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: PAM: establishing credentials
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   pam_unix(sshd:session): session opened for user dbg(uid=1001) by dbg(uid=0)
+    lab_test.go:129: adapter_event preauth [closed=11 failed=0 invalid_user=0 other=9]
+    lab_test.go:159: line child           debug1  pid 1939   /usr/sbin/sshd                   User child is on pid 2001
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: SELinux support disabled
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: PAM: establishing credentials
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: permanently_set_uid: 1001/1001
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: rekey in after 134217728 blocks
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: rekey out after 134217728 blocks
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: ssh_packet_set_postauth: called
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: active: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: Entering interactive session for SSH2.
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: server_init_dispatch
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: server_input_channel_open: ctype direct-tcpip rchan 0 win 2097152 max 32768
+    lab_test.go:159: line forward_request debug1  pid 2001   /usr/sbin/sshd                   debug1: server_request_direct_tcpip: originator 127.0.0.1 port 65535, target 127.0.0.1 port 2300
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: connect_next: start for host 127.0.0.1 ([127.0.0.1]:2300)
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: connect_next: connect host 127.0.0.1 ([127.0.0.1]:2300) in progress, fd=4
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: channel 0: new direct-tcpip [direct-tcpip] (inactive timeout: 0)
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: server_input_channel_open: confirm direct-tcpip
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: server_input_global_request: rtype no-more-sessions@openssh.com want_reply 0
+    lab_test.go:159: line forward_ok      debug1  pid 2001   /usr/sbin/sshd                   debug1: channel 0: connected to 127.0.0.1 port 2300
+    lab_test.go:159: line close           debug1  pid 2001   /usr/sbin/sshd                   Connection closed by 127.0.0.1 port 58154
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: channel 0: free: direct-tcpip, nchannels 1
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: do_cleanup
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: temporarily_use_uid: 1001/1001 (e=1001/1001)
+    lab_test.go:159: line unparsed        debug1  pid 2001   /usr/sbin/sshd                   debug1: restore_uid: (unprivileged)
+    lab_test.go:159: line transferred     debug1  pid 2001   /usr/sbin/sshd                   Transferred: sent 3736, received 4304 bytes
+    lab_test.go:159: line close           debug1  pid 2001   /usr/sbin/sshd                   Closing connection to 127.0.0.1 port 58154
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: PAM: cleanup
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: PAM: closing session
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   pam_unix(sshd:session): session closed for user dbg
+    lab_test.go:159: line unparsed        debug1  pid 1939   /usr/sbin/sshd                   debug1: PAM: deleting credentials
+    lab_test.go:129: adapter_event preauth [closed=40 failed=0 invalid_user=40 other=42]
+    lab_test.go:129: adapter_event low_level [lines=3]
+    lab_test.go:129: adapter_event preauth [closed=20 failed=0 invalid_user=21 other=29]
+    lab_test.go:129: adapter_event preauth [closed=0 failed=0 invalid_user=0 other=0]
+    lab_test.go:129: adapter_event preauth [closed=0 failed=0 invalid_user=0 other=0]
+    lab_test.go:129: adapter_event suppressed [count=49]
+    lab_test.go:159: line login           verbose pid 2339   /usr/sbin/sshd                   Accepted publickey for alice from 127.0.0.1 port 60130 ssh2: ED25519-CERT SHA256:KNnjMCbovxIvqX3ezCBTVx/9T17Bj
+    lab_test.go:159: line unparsed        verbose pid 2339   /usr/sbin/sshd                   pam_unix(sshd:session): session opened for user alice(uid=1000) by alice(uid=0)
+    lab_test.go:159: line child           verbose pid 2339   /usr/sbin/sshd                   User child is on pid 2400
+    lab_test.go:159: line close           verbose pid 2400   /usr/sbin/sshd                   Connection closed by 127.0.0.1 port 60130
+    lab_test.go:159: line transferred     verbose pid 2400   /usr/sbin/sshd                   Transferred: sent 3736, received 4312 bytes
+    lab_test.go:159: line close           verbose pid 2400   /usr/sbin/sshd                   Closing connection to 127.0.0.1 port 60130
+    lab_test.go:159: line unparsed        verbose pid 2339   /usr/sbin/sshd                   pam_unix(sshd:session): session closed for user alice
+    lab_test.go:129: adapter_event preauth [closed=1 failed=0 invalid_user=0 other=3]
+--- PASS: TestLabRealJournal (34.73s)
+PASS
+== test exit 0
+== journald's own lines about the unit
+Dec 13 17:49:19 box-1 systemd-journald[329]: Suppressed 49 messages from jcsshd.service
+######## Debian 13 container (OpenSSH 10: sshd-session and sshd-auth)
+== versions
+OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.9 29 Sep 2026
+systemd 257 (257.13-1~deb13u1)
+Debian GNU/Linux 13 (trixie)
+6.8.0-155-generic
+sftp-server ssh-keysign ssh-pkcs11-helper ssh-session-cleanup ssh-sk-helper sshd-auth sshd-session 
+== journal fields of one sshd entry
+"__SEQNUM_ID":"fe4ee6288b5842dcba003ef25c6ea184"
+"_UID":"0"
+"_SYSTEMD_CGROUP":"/system.slice/jcsshd.service"
+"_EXE":"/usr/sbin/sshd"
+"__SEQNUM":"71"
+"_SYSTEMD_UNIT":"jcsshd.service"
+== sshd -T loglevel per user
+alice: loglevel VERBOSE
+dbg: loglevel DEBUG
+vendor: loglevel INFO
+== test
+=== RUN   TestLabRealJournal
+    lab_test.go:109: records: map[adapter_event:low_level:1 adapter_event:preauth:4 adapter_event:start:1 bastion_config:1 bastion_line:child:3 bastion_line:close:6 bastion_line:forward_ok:1 bastion_line:forward_refused:1 bastion_line:forward_request:1 bastion_line:login:3 bastion_line:transferred:3 bastion_line:unparsed:42]
+    lab_test.go:121: config: version OpenSSH_10.0p2 Debian-7+deb13u4, allows [shell]
+    lab_test.go:129: adapter_event start [pid=151]
+    lab_test.go:159: line login           verbose pid 164    /usr/lib/openssh/sshd-session    Accepted publickey for alice from 127.0.0.1 port 57478 ssh2: ED25519-CERT SHA256:DqrbeY8AfarbUoT6+WIXeKT1sozGt
+    lab_test.go:159: line unparsed        verbose pid 164    /usr/lib/openssh/sshd-session    pam_unix(sshd:session): session opened for user alice(uid=1000) by alice(uid=0)
+    lab_test.go:159: line unparsed        verbose pid 164    /usr/lib/openssh/sshd-session    pam_env(sshd:session): Unable to open env file: /etc/default/locale
+    lab_test.go:159: line child           verbose pid 164    /usr/lib/openssh/sshd-session    User child is on pid 171
+    lab_test.go:159: line close           verbose pid 171    /usr/lib/openssh/sshd-session    Connection closed by 127.0.0.1 port 57478
+    lab_test.go:159: line transferred     verbose pid 171    /usr/lib/openssh/sshd-session    Transferred: sent 3704, received 4368 bytes
+    lab_test.go:159: line close           verbose pid 171    /usr/lib/openssh/sshd-session    Closing connection to 127.0.0.1 port 57478
+    lab_test.go:159: line unparsed        verbose pid 164    /usr/lib/openssh/sshd-session    pam_unix(sshd:session): session closed for user alice
+    lab_test.go:159: line login           verbose pid 174    /usr/lib/openssh/sshd-session    Accepted publickey for alice from 127.0.0.1 port 57490 ssh2: ED25519-CERT SHA256:DqrbeY8AfarbUoT6+WIXeKT1sozGt
+    lab_test.go:159: line unparsed        verbose pid 174    /usr/lib/openssh/sshd-session    pam_unix(sshd:session): session opened for user alice(uid=1000) by alice(uid=0)
+    lab_test.go:159: line unparsed        verbose pid 174    /usr/lib/openssh/sshd-session    pam_env(sshd:session): Unable to open env file: /etc/default/locale
+    lab_test.go:159: line child           verbose pid 174    /usr/lib/openssh/sshd-session    User child is on pid 181
+    lab_test.go:159: line forward_refused verbose pid 181    /usr/lib/openssh/sshd-session    Received request from 127.0.0.1 port 57490 to connect to host 127.0.0.1 port 2222, but the request was denied.
+    lab_test.go:159: line close           verbose pid 181    /usr/lib/openssh/sshd-session    Connection closed by 127.0.0.1 port 57490
+    lab_test.go:159: line transferred     verbose pid 181    /usr/lib/openssh/sshd-session    Transferred: sent 3680, received 4348 bytes
+    lab_test.go:159: line close           verbose pid 181    /usr/lib/openssh/sshd-session    Closing connection to 127.0.0.1 port 57490
+    lab_test.go:159: line unparsed        verbose pid 174    /usr/lib/openssh/sshd-session    pam_unix(sshd:session): session closed for user alice
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: allow admin local forwarding to host 127.0.0.1 port 2300
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: PAM: initializing for "dbg" with service "sshd"
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: PAM: setting PAM_RHOST to "127.0.0.1"
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: PAM: setting PAM_TTY to "ssh"
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: cert: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: cert: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: auth_activate_options: setting new authentication options
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: do_pam_account: called
+    lab_test.go:159: line login           debug1  pid 184    /usr/lib/openssh/sshd-session    Accepted publickey for dbg from 127.0.0.1 port 57498 ssh2: ED25519-CERT SHA256:DqrbeY8AfarbUoT6+WIXeKT1sozGtlP
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: monitor_child_preauth: user dbg authenticated by privileged process
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: monitor_read_log: child log fd closed
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: PAM: establishing credentials
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    pam_unix(sshd:session): session opened for user dbg(uid=1001) by dbg(uid=0)
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    pam_env(sshd:session): Unable to open env file: /etc/default/locale
+    lab_test.go:159: line child           debug1  pid 184    /usr/lib/openssh/sshd-session    User child is on pid 191
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: SELinux support disabled
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: PAM: establishing credentials
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: permanently_set_uid: 1001/1001
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: rekey in after 134217728 blocks
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: rekey out after 134217728 blocks
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: ssh_packet_set_postauth: called
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: active: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: Entering interactive session for SSH2.
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: server_init_dispatch
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: server_input_channel_open: ctype direct-tcpip rchan 0 win 2097152 max 32768
+    lab_test.go:159: line forward_request debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: server_request_direct_tcpip: originator 127.0.0.1 port 65535, target 127.0.0.1 port 2300
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: connect_next: start for host 127.0.0.1 ([127.0.0.1]:2300)
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: connect_next: connect host 127.0.0.1 ([127.0.0.1]:2300) in progress, fd=6
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: channel 0: new direct-tcpip [direct-tcpip] (inactive timeout: 0)
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: server_input_channel_open: confirm direct-tcpip
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: server_input_global_request: rtype no-more-sessions@openssh.com want_reply 0
+    lab_test.go:159: line forward_ok      debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: channel 0: connected to 127.0.0.1 port 2300
+    lab_test.go:159: line close           debug1  pid 191    /usr/lib/openssh/sshd-session    Connection closed by 127.0.0.1 port 57498
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: channel 0: free: direct-tcpip, nchannels 1
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: do_cleanup
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: temporarily_use_uid: 1001/1001 (e=1001/1001)
+    lab_test.go:159: line unparsed        debug1  pid 191    /usr/lib/openssh/sshd-session    debug1: restore_uid: (unprivileged)
+    lab_test.go:159: line transferred     debug1  pid 191    /usr/lib/openssh/sshd-session    Transferred: sent 3704, received 4360 bytes
+    lab_test.go:159: line close           debug1  pid 191    /usr/lib/openssh/sshd-session    Closing connection to 127.0.0.1 port 57498
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: PAM: cleanup
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: PAM: closing session
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    pam_unix(sshd:session): session closed for user dbg
+    lab_test.go:159: line unparsed        debug1  pid 184    /usr/lib/openssh/sshd-session    debug1: PAM: deleting credentials
+    lab_test.go:129: adapter_event preauth [closed=31 failed=0 invalid_user=20 other=39]
+    lab_test.go:129: adapter_event low_level [lines=4]
+    lab_test.go:129: adapter_event preauth [closed=0 failed=0 invalid_user=0 other=0]
+    lab_test.go:129: adapter_event preauth [closed=0 failed=0 invalid_user=0 other=0]
+    lab_test.go:129: adapter_event preauth [closed=0 failed=0 invalid_user=0 other=0]
+    lab_test.go:173: FINDING: no suppressed record: journald did not report dropped lines in this run
+--- PASS: TestLabRealJournal (24.95s)
+PASS
+== test exit 0
+== journald's own lines about the unit
+######## done
+

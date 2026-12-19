@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"the empty object","id":"encoding-valid-empty-object","input":"e30=","object":"encoding","op":"verify"}

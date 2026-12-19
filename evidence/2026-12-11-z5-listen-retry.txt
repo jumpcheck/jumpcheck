@@ -1,0 +1,9 @@
+Z5 for v0.1.0, 2026-12-11. Criterion: docs/acceptance-criteria.md Z5.
+Listens only on the addresses its bundle names, no wildcard: the policy's listen set is the node binary's only default (cmd/jumpcheck-node run); the bundle vectors refuse a wildcard listen address (vector bundle listen-wildcard-v4, target_invalid) and accept IPv4-only and IPv6-only sets (run by cmd/vecharness).
+A named address missing at start is retried with backoff and audited, never replaced: cmd/jumpcheck-node listenRetry binds only the named address, doubles its wait from 1 s to a 60 s cap, and writes a node_event listen_retry record per failure; the other addresses are served meanwhile. Before this change a missing address stopped the node.
+Proof: cmd/jumpcheck-node TestListenRetry: a held port is retried (waits 20, 40, then capped at 50 ms in the test), each failure reported in order, and once free the listener is on exactly that address; 192.0.2.1:2222, which the host does not have, is retried until the context ends and nothing is bound instead.
+Scope: the -listen flag (development) can still name any address; the record is written through the node's writer, so it is subject to audit_unavailable like any record.
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestListenRetry (0.32s)
+ok  	github.com/jumpcheck/jumpcheck/cmd/jumpcheck-node	0.455s

@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a string of exactly 128 characters","id":"encoding-valid-string-128","input":"eyJzdHIiOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9","object":"encoding","op":"verify"}

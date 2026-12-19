@@ -1,0 +1,15 @@
+/* The export record's own marks: log leaves, the traced record, the SIEM event card, the keystone of a by-value check */
+#trace .leaf{fill:var(--bg);stroke:var(--a);stroke-width:2}
+#trace .chain{stroke:var(--a);stroke-width:2}
+#trace .seal{fill:var(--a)}
+#trace .sealtick{stroke:var(--bg);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#trace .hl{fill:var(--bg);stroke:var(--a);stroke-width:2;transition:fill .35s,stroke-width .35s}
+#trace .lit .hl{stroke-width:4;fill:var(--zone2)}
+#trace .hlt{font-size:17px;font-weight:700}
+#trace .hls{font-size:16px;fill:var(--soft)}
+#trace .ev{fill:var(--line)}
+#trace .card{fill:var(--bg);stroke:var(--b);stroke-width:3}
+#trace .ring{fill:none;stroke:var(--bad);stroke-width:3}
+#trace .ks{fill:var(--bg);stroke:var(--soft);stroke-width:2.5;transition:fill .35s}
+#trace .lit .ks{fill:var(--key);stroke:var(--ring)}
+html:not(.js) #trace .lit .ks{fill:var(--key)}
