@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a byte after the final brace","id":"encoding-invalid-byte-after-end","input":"e314","object":"encoding","op":"verify"}

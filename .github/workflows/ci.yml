@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Every push to main, pull request and merge-queue group: the fast gate (tools/check.py), vet, the tests and the fuzz
+# smoke (tools/lint.py), govulncheck, licensing (REUSE). The same checks as the pre-push hook. Go comes from the pinned
+# image (never a toolchain download); actions are pinned to full commit hashes; the token is read-only.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+permissions:
+  contents: read
+env:
+  GOTOOLCHAIN: local
+  CGO_ENABLED: "0"
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    container:
+      image: golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb
+    timeout-minutes: 30
+    steps:
+      - name: Python for the gate scripts (standard library only)
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Mark the checkout safe for git inside the container
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Fast gate
+        run: python3 tools/check.py
+      - name: Vet, tests and the fuzz smoke
+        run: python3 tools/lint.py
+      - name: Known vulnerabilities in what the code calls
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          "$(go env GOPATH)/bin/govulncheck" ./...
+  hygiene:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Licensing (REUSE)
+        run: |
+          python3 -m pip install --quiet --user --require-hashes -r requirements-ci.txt
+          python3 -m reuse lint

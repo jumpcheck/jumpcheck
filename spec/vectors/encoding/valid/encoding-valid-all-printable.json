@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"every printable byte allowed in a string","id":"encoding-valid-all-printable","input":"eyJhIjoiICEjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+In0=","object":"encoding","op":"verify"}

@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a raw control character inside a string","id":"encoding-invalid-ctl-0x01-in-string","input":"eyJhIjoieAEifQ==","object":"encoding","op":"verify"}

@@ -1,0 +1,16 @@
+K1 and K4 for v0.1.0, 2026-12-11. Criteria (docs/acceptance-criteria.md):
+K1: the bundle compiler refuses a rdp rule without NLA/TLS, a winps rule on 5985 and any UDP or 2375 target.
+K4: the refuse list is a single data file used by both the compiler and the documentation.
+
+Change: data/refuse-list.toml gained an entry for RDP without Network Level Authentication over TLS and named rules (udp, rdp_without_nla_tls). The compiler (ceremony/policy.go) refuses an rdp target that does not carry nla_tls = true, an address written as udp:... or .../udp, and the ports of the UDP services the list names (161, 162, 514, 623), next to the ports it refused already (5985, 2375 and the others); each refusal quotes the entry's what and why from the file. docs/refuse-list.md is rendered from the same file by 'python tools/check.py --write', and tools/check.py (the pre-commit and CI check) fails when the page and the file differ.
+
+Proof K1: ceremony TestCompileRefuses, cases 'rdp without nla and tls', 'rdp with the declaration false', 'winps on 5985', 'docker api', 'udp scheme', 'udp suffix', 'snmp port', 'ipmi port', 'nla on another kind': each changed plan is refused with the wording of the list; the unchanged plan, whose rdp target declares nla_tls = true, compiles (the same test's base case and TestCompile).
+Proof K4: the compiler reads the embedded file (package data, go:embed) and fails without the two named entries; the check run below was first made to fail by leaving the page unrendered ('docs/refuse-list.md is not what data/refuse-list.toml renders to'), then passed after rendering.
+
+Scope and limits: nla_tls is the owner's declaration in the policy source; the compiler does not probe the target, and the declaration is not a member of the signed policy. A plan has no notation for a UDP target, so 'any UDP target' is met by refusing the two ways one could be written and the TCP ports of the named UDP services; the node itself forwards TCP only.
+
+== runs, go version go1.27.4 windows/amd64
+--- PASS: TestCompile (0.86s)
+--- PASS: TestCompileRefuses (1.26s)
+ok  	github.com/jumpcheck/jumpcheck/ceremony	2.250s
+check: ok

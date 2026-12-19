@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Jumpcheck">
+  <path fill="#1F5C46" fill-rule="evenodd" d="M12 18 H52 A10 10 0 0 1 62 28 V36 A10 10 0 0 1 52 46 H12 A10 10 0 0 1 2 36 V28 A10 10 0 0 1 12 18 Z M17 25 H47 A7 7 0 0 1 47 39 H17 A7 7 0 0 1 17 25 Z"/>
+  <rect x="23" y="25" width="3" height="14" fill="#1F5C46"/>
+  <rect x="38" y="25" width="3" height="14" fill="#1F5C46"/>
+  <circle cx="32" cy="32" r="5" fill="#E2B33C"/>
+</svg>

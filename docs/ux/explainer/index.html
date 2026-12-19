@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Jumpcheck works</title>
+<meta name="claude:search" content="An explainer of Jumpcheck, a jump node for vendor access to industrial systems. The reader steps through one access, from request and approval over two checked hops to the PLC, a refused connection, the close, the log and an auditor&#x27;s offline check. Drawn as a plant diagram with stone arches in green, teal and yellow, with lists of what each party can check and the commands to verify it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EDEFEA,#16211D);--ink:light-dark(#16211D,#E6EBE7);--soft:light-dark(#4B5852,#A9B5AE);--a:light-dark(#1F5C46,#5FAE8C);--b:light-dark(#246B6E,#6DBBB5);--key:light-dark(#E2B33C,#E2B33C);--bad:light-dark(#A3332B,#F08A80);--line:light-dark(#C9CFC8,#33443C);--zone:light-dark(#E2E6E0,#1C2A24);--zone2:light-dark(#D8DED6,#213229);--ring:light-dark(#1F5C46,#16211D);--focus:light-dark(#1F5C46,#E2B33C);--band:#1F5C46;--bandink:#EDEFEA;--font:"B612",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* explainer engine: layout = promise band, step rail, one drawing with a caption beside it, then proof sections */
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip}
+pre{overflow-x:auto}code,pre{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:14px}
+a{color:var(--a)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:6px;border:2px solid var(--a);background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--a);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{text-wrap:balance}
+/* promise band */
+.top{background:var(--band);color:var(--bandink);padding:18px 0 20px}
+.top .wrap{display:flex;gap:16px;align-items:center}
+.top svg{width:56px;height:56px;flex:none}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}
+.top p{margin:4px 0 0;max-width:72ch;font-size:17px;line-height:1.45}
+.top p{text-wrap:pretty}
+.top p.how{font-size:15px;opacity:.86}
+/* step rail: one segment per step, filled up to the current one */
+.rail{margin:22px 0 0}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;gap:4px}
+.rail li{flex:1 1 0;margin:0}
+.rail button{width:100%;min-height:48px;padding:8px 6px 6px;border:0;border-top:5px solid var(--line);border-radius:0;
+ display:flex;gap:7px;align-items:baseline;justify-content:flex-start;text-align:left;font-size:15px;line-height:1.2;color:var(--soft)}
+.rail .num{font-weight:700;font-variant-numeric:tabular-nums}
+.rail button.done{border-top-color:var(--a)}
+.rail button[aria-current=step]{border-top-color:var(--ink);color:var(--ink);font-weight:700;background:var(--zone)}
+.rail button.bad[aria-current=step]{border-top-color:var(--bad)}
+.rail button:hover{color:var(--ink)}
+.rail button{position:relative;--seg:var(--ink)}
+.rail button.bad{--seg:var(--bad)}
+.auto .rail button[aria-current=step]{border-top-color:var(--line)}
+.auto .rail button[aria-current=step]::after{content:"";position:absolute;left:0;top:-5px;height:5px;width:100%;background:var(--seg);
+ transform-origin:left;animation:seg var(--dwell,6s) linear both}
+@keyframes seg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#auto{border-color:var(--soft);min-width:84px}
+@media(max-width:900px){.rail .lab{display:none}.rail button{justify-content:center;padding:8px 0 6px}}
+/* stage */
+.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px;align-items:start;padding:22px 0 6px}
+.fig{margin:0}
+.pscroll{overflow-x:auto}
+#trace{width:100%;height:auto;display:block;min-width:680px}
+.side{display:flex;flex-direction:column;gap:18px}
+.cap{border-left:4px solid var(--a);padding:2px 0 2px 18px}
+.cap.bad{border-left-color:var(--bad)}
+.cap .n{font-size:15px;color:var(--soft);margin:0}
+.ev{font-size:13px;border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin-left:6px;white-space:nowrap;color:var(--soft)}
+.ev-test,.ev-code,.ev-doc,.ev-none{border-style:dashed;border-color:var(--soft)}
+.cap h3{font-size:clamp(22px,2.2vw,27px);line-height:1.15;margin:4px 0 10px}
+.cap p{margin:0 0 10px;max-width:46ch}
+.cap p.note{font-size:14px;color:var(--soft);margin-bottom:0}
+.cap+.cap{margin-top:22px}
+.js .caps{display:grid}
+.js .cap{grid-area:1/1;visibility:hidden;margin-top:0}
+.js .cap.cur{visibility:visible}
+.ctl{display:none;gap:10px;align-items:center;flex-wrap:wrap}
+.js .ctl{display:flex}
+.side .caps{order:-1}
+.hint{display:none;font-size:13px;color:var(--soft);margin:0}
+.js .hint{display:block}
+.shint{display:none}
+.below{padding-bottom:30px}
+.key{display:flex;gap:8px 26px;flex-wrap:wrap;font-size:14px;margin:6px 0 0}
+.key span{display:inline-flex;gap:8px;align-items:center}
+.key svg{width:22px;height:22px;flex:none}
+.sample{font-size:13px;color:var(--soft);margin:8px 0 0;max-width:96ch}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr);gap:16px}.side .caps{order:0}.hint{display:none!important}}
+@media(max-width:720px){#trace{min-width:760px}.js .shint{display:block}.top svg{width:44px;height:44px}.top p{font-size:16px}}
+/* drawing vocabulary shared by every explainer; a subject adds its own marks in diagram.css */
+#trace text{font-family:var(--font);fill:var(--ink)}
+#trace .lbl{font-size:22px;font-weight:700}
+#trace .sub{font-size:17px;fill:var(--soft)}
+#trace .small{font-size:16px;fill:var(--soft)}
+#trace .zone{fill:var(--zone)}#trace .zone2{fill:var(--zone2)}
+#trace .zt{font-size:17px;fill:var(--soft)}
+#trace .dev{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+#trace .devA{fill:var(--bg);stroke:var(--a);stroke-width:3}
+#trace .devB{fill:var(--bg);stroke:var(--b);stroke-width:3}
+#trace .devE{fill:var(--bg);stroke:var(--ink);stroke-width:3}
+#trace .wire{stroke:var(--soft);stroke-width:1.5;stroke-dasharray:3 5;fill:none}
+#trace .head{fill:var(--soft)}
+#trace .cut{stroke:var(--bad);stroke-width:3;stroke-dasharray:7 6;fill:none}
+#trace .cutx{fill:var(--bad)}
+#trace text.badt{fill:var(--bad);font-size:18px;font-weight:700}
+#trace text.good{fill:var(--a);font-size:18px;font-weight:700}
+/* without the script the drawing shows the lasting parts; marks of a single step are in the captions */
+html:not(.js) #trace [data-only]{display:none}
+.ready #trace [data-on],.ready #trace [data-from],.ready #trace [data-only]{transition:opacity .35s}
+html:not(.ready) #trace *{transition:none!important}
+.js #trace .off{opacity:.42}
+.js #trace .gone{opacity:0}
+@media(prefers-reduced-motion:reduce){#trace *{transition:none!important}}
+/* proof sections */
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+section>.wrap>p.lead{margin:0 0 24px;max-width:68ch;color:var(--soft)}
+.parties{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px}
+.party{border-top:6px solid var(--a);padding-top:14px}
+.party.b{border-top-color:var(--b)}.party.ink{border-top-color:var(--ink)}
+.party h3{margin:0 0 4px;font-size:21px}.party .who{margin:0 0 10px;color:var(--soft);font-size:15px}
+.party .see{margin:10px 0 0;font-size:14px}
+ul{margin:0;padding-left:20px}li{margin:0 0 8px}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;list-style:none;padding:0}
+@media(max-width:700px){.limits{grid-template-columns:minmax(0,1fr)}}
+.limits li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line);margin:0}
+.limits .x{width:22px;height:22px;margin-top:2px;flex:none;fill:var(--bad)}
+.limits b{display:block}
+.cmd{background:var(--zone);border-radius:6px;padding:16px 18px;position:relative;margin:0 0 14px}
+.cmd pre{margin:0;line-height:1.55}
+.cmd button{position:absolute;top:10px;right:10px;min-height:36px;font-size:14px;padding:0 12px;display:none;background:var(--zone)}
+.js .cmd button{display:block}
+.cmd .what{margin:0 0 8px;font-size:15px;padding-right:84px}
+.count{display:flex;gap:6px 28px;align-items:baseline;flex-wrap:wrap}
+.big{font-size:clamp(34px,5vw,52px);line-height:1;font-weight:700;color:var(--a);font-variant-numeric:tabular-nums}
+.bar{height:18px;border-radius:3px;overflow:hidden;display:flex;margin:12px 0 8px;outline:1px solid var(--soft)}
+.bar span,.legend i{display:block}
+.pass{background:var(--a)}
+.rest{background:repeating-linear-gradient(45deg,var(--b) 0 4px,var(--bg) 4px 8px)}
+.legend{display:flex;gap:22px;flex-wrap:wrap;font-size:15px;color:var(--soft)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:14px;height:14px;border-radius:2px;outline:1px solid var(--soft)}
+.honest{margin:18px 0 0;max-width:68ch}
+footer{padding:26px 0 40px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+/* Jumpcheck's own marks: stone arches, the keystone a node sets when it has checked, the ticket, log leaves */
+#trace .stoneA{fill:var(--a)}#trace .stoneB{fill:var(--b)}
+#trace .ks{fill:var(--bg);stroke:var(--soft);stroke-width:2.5;transition:fill .35s}
+#trace .lit .ks{fill:var(--key);stroke:var(--ring)}
+#trace .klbl{font-size:16px;font-weight:700;opacity:0;transition:opacity .35s}
+#trace .lit .klbl{opacity:1}
+html:not(.js) #trace .klbl{opacity:1}html:not(.js) #trace .ks{fill:var(--key);stroke:var(--ring)}
+#trace .olbl{font-size:16px;font-weight:700}
+#trace .tag{fill:var(--key);stroke:var(--ring);stroke-width:2.5;stroke-linejoin:round}
+#trace text.tagt{font-size:18px;font-weight:700;fill:#16211D}
+#trace text.tags{font-size:15px;fill:#16211D}
+#trace .taghole{fill:var(--bg);stroke:var(--ring);stroke-width:2}
+#trace .leaf{fill:var(--bg);stroke:var(--a);stroke-width:2}
+#trace .chain{stroke:var(--a);stroke-width:2}
+#trace .tick{stroke:var(--a);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#trace .brk{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+#trace .brkbg{fill:var(--zone2)}
+#trace .seal{fill:var(--a)}
+</style>
+</head>
+<body>
+<!-- built by explainer/build.py, engine 2, from explainer.toml and diagram.svg: edit those, not this file -->
+<header class="top"><div class="wrap">
+<svg viewBox="0 0 64 64" role="img" aria-label="Jumpcheck"><path fill="#5FAE8C" d="M6.00 34.00 A26 26 0 0 1 10.57 19.27 L20.87 26.35 A13.5 13.5 0 0 0 18.50 34.00 Z M11.37 18.17 A26 26 0 0 1 23.54 9.42 L27.60 21.24 A13.5 13.5 0 0 0 21.29 25.78 Z M6 37.0 H18.5 V60 H6 Z"/><path fill="#6DBBB5" d="M40.46 9.42 A26 26 0 0 1 52.63 18.17 L42.71 25.78 A13.5 13.5 0 0 0 36.40 21.24 Z M53.43 19.27 A26 26 0 0 1 58.00 34.00 L45.50 34.00 A13.5 13.5 0 0 0 43.13 26.35 Z M45.5 37.0 H58 V60 H45.5 Z"/><path fill="#E2B33C" stroke="#16211D" stroke-width="2.5" stroke-linejoin="round" d="M21.91 4.69 L42.09 4.69 L35.91 22.65 L28.09 22.65 Z"/></svg>
+<div><h1>How Jumpcheck works</h1>
+<p>Access evidence your customer, your vendor and your auditor can each verify, without trusting each other or you.</p>
+<p class="how">Approvers sign a ticket bound to the vendor&#x27;s key. Each jump node checks it and logs what it did.</p></div>
+</div></header>
+
+<main>
+<div class="wrap" id="walk">
+<h2 class="sr">Walkthrough</h2>
+<nav class="rail" aria-label="Steps"><ol>
+<li><button type="button" aria-label="1 Ask: alice asks for access"><span class="num">1</span><span class="lab">Ask</span></button></li>
+<li><button type="button" aria-label="2 Approve: The customer approves"><span class="num">2</span><span class="lab">Approve</span></button></li>
+<li><button type="button" aria-label="3 First hop: The first hop is checked"><span class="num">3</span><span class="lab">First hop</span></button></li>
+<li><button type="button" aria-label="4 Second hop: The second hop opens the PLC"><span class="num">4</span><span class="lab">Second hop</span></button></li>
+<li><button type="button" class="bad" aria-label="5 Refused: Anything else is refused"><span class="num">5</span><span class="lab">Refused</span></button></li>
+<li><button type="button" aria-label="6 Closed: The window closes it"><span class="num">6</span><span class="lab">Closed</span></button></li>
+<li><button type="button" aria-label="7 Logged: Every step is a signed record"><span class="num">7</span><span class="lab">Logged</span></button></li>
+<li><button type="button" aria-label="8 Audited: The auditor checks, offline"><span class="num">8</span><span class="lab">Audited</span></button></li>
+</ol></nav>
+<div class="stage">
+<figure class="fig">
+<div class="pscroll"><svg id="trace" role="img" aria-labelledby="trace-title" viewBox="0 0 1000 590">
+<title id="trace-title">One access traced through the plant</title>
+<!-- One vendor access through two jump nodes. Steps: 1 ask, 2 approve, 3 first hop, 4 second hop,
+     5 refused, 6 closed, 7 logged, 8 audited. data-on: full strength on these steps, faint otherwise.
+     data-from: not drawn before this step. data-only: drawn on these steps only. data-lit: class "lit". -->
+<rect class="zone" x="250" y="150" width="230" height="260" rx="8"/>
+<text class="zt" x="264" y="176">IT network</text>
+<rect class="zone2" x="500" y="150" width="480" height="260" rx="8"/>
+<text class="zt" x="514" y="176">Control network</text>
+<!-- the customer approves -->
+<g data-on="2">
+ <rect class="devA" x="330" y="34" width="100" height="62" rx="8"/><text class="lbl" x="380" y="61" text-anchor="middle">carol</text><text class="sub" x="380" y="84" text-anchor="middle">approver</text>
+ <rect class="devA" x="446" y="34" width="100" height="62" rx="8"/><text class="lbl" x="496" y="61" text-anchor="middle">dave</text><text class="sub" x="496" y="84" text-anchor="middle">approver</text>
+ <text class="sub" x="564" y="60">the customer:</text><text class="sub" x="564" y="82">two signatures</text>
+ <path class="wire" d="M380 96 V122 H107 V158"/><path class="wire" d="M496 96 V122 H380"/>
+ <path class="head" d="M100 155 h14 l-7 11 z"/>
+</g>
+<!-- the ticket alice holds -->
+<g data-on="2 3 4 5">
+ <path class="tag" d="M40 166 h134 l18 27 -18 27 h-134 z"/><circle class="taghole" cx="170" cy="193" r="5"/>
+ <text class="tagt" x="100" y="188" text-anchor="middle">ticket</text><text class="tags" x="100" y="209" text-anchor="middle">alice, 20 min</text>
+</g>
+<g data-on="1 2 3 4 5 6">
+ <rect class="devB" x="40" y="236" width="150" height="92" rx="8"/><text class="lbl" x="115" y="267" text-anchor="middle">alice</text><text class="sub" x="115" y="290" text-anchor="middle">vendor</text><text class="sub" x="115" y="312" text-anchor="middle">stock OpenSSH</text>
+</g>
+<!-- hops: an arch with a keystone is a hop a node checked; the last arch is the connection node-3 opens -->
+<g data-on="3 4 5" data-lit="3 4 5 6 7 8">
+ <path class="stoneA" d="M190 264 A55 55 0 0 1 234.5 210.1 L238.5 222 A42 42 0 0 0 203 264 Z"/>
+ <path class="stoneB" d="M300 264 A55 55 0 0 0 255.5 210.1 L251.5 222 A42 42 0 0 1 287 264 Z"/>
+ <path class="ks" d="M232 199 h26 l-8 25 h-10 z"/>
+ <text class="klbl" x="245" y="344" text-anchor="middle">checked</text><text class="klbl" x="245" y="364" text-anchor="middle">by node-1</text>
+</g>
+<g data-on="4 5" data-lit="4 5 6 7 8">
+ <path class="stoneA" d="M430 264 A65 65 0 0 1 484.5 200.1 L488.5 212 A52 52 0 0 0 443 264 Z"/>
+ <path class="stoneB" d="M560 264 A65 65 0 0 0 505.5 200.1 L501.5 212 A52 52 0 0 1 547 264 Z"/>
+ <path class="ks" d="M482 189 h26 l-8 25 h-10 z"/>
+ <text class="klbl" x="495" y="344" text-anchor="middle">checked</text><text class="klbl" x="495" y="364" text-anchor="middle">by node-3</text>
+</g>
+<g data-on="4 5 6">
+ <path class="stoneA" d="M690 264 A65 65 0 0 1 755 199 L755 212 A52 52 0 0 0 703 264 Z"/>
+ <path class="stoneB" d="M820 264 A65 65 0 0 0 755 199 L755 212 A52 52 0 0 1 807 264 Z"/>
+</g>
+<g data-only="4"><text class="olbl" x="755" y="344" text-anchor="middle">opened</text><text class="olbl" x="755" y="364" text-anchor="middle">by node-3</text></g>
+<g data-on="3 4 5 6 7">
+ <rect class="dev" x="300" y="248" width="130" height="64" rx="8"/><text class="lbl" x="365" y="276" text-anchor="middle">node-1</text><text class="sub" x="365" y="299" text-anchor="middle">edge</text>
+</g>
+<g data-on="4 5 6 7">
+ <rect class="dev" x="560" y="248" width="130" height="64" rx="8"/><text class="lbl" x="625" y="276" text-anchor="middle">node-3</text><text class="sub" x="625" y="299" text-anchor="middle">inner</text>
+</g>
+<g data-on="4 5 6">
+ <rect class="dev" x="820" y="248" width="130" height="64" rx="8"/><text class="lbl" x="885" y="276" text-anchor="middle">PLC</text><text class="sub" x="885" y="299" text-anchor="middle">10.0.3.10</text>
+</g>
+<!-- the window closes the session -->
+<g data-from="6" data-on="6">
+ <rect class="brkbg" x="743" y="192" width="24" height="26"/>
+ <path class="brk" d="M742 220 L750 190 M760 220 L768 190"/>
+ <text class="olbl" x="755" y="344" text-anchor="middle">closed</text><text class="olbl" x="755" y="364" text-anchor="middle">at 20 min</text>
+</g>
+<!-- a connection the ticket does not name -->
+<g data-only="5">
+ <rect class="dev" x="820" y="332" width="130" height="52" rx="8"/><text class="lbl" x="885" y="366" text-anchor="middle">PLC 2</text>
+ <path class="cut" d="M690 300 C750 330 770 358 820 358"/>
+ <path class="cutx" d="M744.8 340.2 l8 -8 6 6 6 -6 8 8 -6 6 6 6 -8 8 -6 -6 -6 6 -8 -8 6 -6z"/>
+ <text class="badt" x="578" y="381">not on the ticket:</text><text class="badt" x="578" y="402">refused, recorded</text>
+</g>
+<!-- each node keeps a signed, chained log; a witness cosigns -->
+<g data-on="7 8">
+ <text class="lbl" x="40" y="474">node-1 log</text><text class="lbl" x="40" y="524">node-3 log</text>
+ <rect class="leaf" x="176" y="455" width="64" height="24" rx="3"/><line class="chain" x1="240" y1="467" x2="280" y2="467"/><rect class="leaf" x="280" y="455" width="64" height="24" rx="3"/><line class="chain" x1="344" y1="467" x2="384" y2="467"/><rect class="leaf" x="384" y="455" width="64" height="24" rx="3"/><line class="chain" x1="448" y1="467" x2="488" y2="467"/><rect class="leaf" x="488" y="455" width="64" height="24" rx="3"/><line class="chain" x1="552" y1="467" x2="566" y2="467"/>
+ <rect class="leaf" x="176" y="505" width="64" height="24" rx="3"/><line class="chain" x1="240" y1="517" x2="280" y2="517"/><rect class="leaf" x="280" y="505" width="64" height="24" rx="3"/><line class="chain" x1="344" y1="517" x2="384" y2="517"/><rect class="leaf" x="384" y="505" width="64" height="24" rx="3"/><line class="chain" x1="448" y1="517" x2="488" y2="517"/><rect class="leaf" x="488" y="505" width="64" height="24" rx="3"/><line class="chain" x1="552" y1="517" x2="566" y2="517"/>
+ <text class="small" x="208" y="553" text-anchor="middle">signed in</text><text class="small" x="312" y="553" text-anchor="middle">ticket used</text><text class="small" x="416" y="553" text-anchor="middle">opened</text><text class="small" x="520" y="553" text-anchor="middle">closed</text>
+ <rect class="devA" x="590" y="462" width="140" height="62" rx="8"/><text class="lbl" x="660" y="489" text-anchor="middle">witness</text><text class="sub" x="660" y="512" text-anchor="middle">cosigns</text>
+ <path class="wire" d="M566 467 H578 V493 H590 M566 517 H578 V493"/>
+ <g data-from="7"><circle class="seal" cx="189" cy="467" r="5"/><circle class="seal" cx="293" cy="467" r="5"/><circle class="seal" cx="397" cy="467" r="5"/><circle class="seal" cx="501" cy="467" r="5"/><circle class="seal" cx="189" cy="517" r="5"/><circle class="seal" cx="293" cy="517" r="5"/><circle class="seal" cx="397" cy="517" r="5"/><circle class="seal" cx="501" cy="517" r="5"/></g>
+</g>
+<!-- the auditor verifies offline -->
+<g data-from="8" data-on="8">
+ <rect class="devE" x="790" y="444" width="180" height="98" rx="8"/><text class="lbl" x="880" y="478" text-anchor="middle">erin</text><text class="sub" x="880" y="501" text-anchor="middle">auditor</text><text class="sub" x="880" y="523" text-anchor="middle">offline machine</text>
+ <path class="wire" d="M730 493 H790"/>
+ <path class="tick" d="M203 467 l7 7 l14 -14"/><path class="tick" d="M307 467 l7 7 l14 -14"/><path class="tick" d="M411 467 l7 7 l14 -14"/><path class="tick" d="M515 467 l7 7 l14 -14"/><path class="tick" d="M203 517 l7 7 l14 -14"/><path class="tick" d="M307 517 l7 7 l14 -14"/><path class="tick" d="M411 517 l7 7 l14 -14"/><path class="tick" d="M515 517 l7 7 l14 -14"/>
+ <text class="good" x="880" y="568" text-anchor="middle">verifier prints accept</text>
+</g>
+</svg></div>
+<p class="sample shint">On a small screen the drawing follows each step. You can also scroll it sideways.</p>
+</figure>
+<div class="side">
+<div class="ctl"><button id="auto" type="button">Pause</button><button id="prev" type="button">Previous</button><button id="next" type="button" class="go">Next step</button></div>
+<div class="caps">
+<article class="cap" id="cap-1" data-state="alice, the vendor, asks for access. Nothing is open." data-focus="115"><p class="n">Step 1 of 8 <span class="ev ev-demo">from the demo</span></p><h3>alice asks for access</h3><p>The vendor requests one thing: ssh to the PLC at 10.0.3.10, through node-1 and then node-3, for change CHG-4411, for 20 minutes.</p></article>
+<article class="cap" id="cap-2" data-state="carol and dave have signed a ticket for alice. Nothing is open yet." data-focus="300"><p class="n">Step 2 of 8 <span class="ev ev-demo">from the demo</span></p><h3>The customer approves</h3><p>The rule for this PLC needs two approvals. carol and dave each sign the ticket on their own keys.</p><p>The ticket is bound to alice&#x27;s key: nobody else can use it.</p></article>
+<article class="cap" id="cap-3" data-state="node-1 has checked the ticket and opened the hop from alice. node-3 and the PLC are not reached yet." data-focus="245"><p class="n">Step 3 of 8 <span class="ev ev-demo">from the demo</span></p><h3>The first hop is checked</h3><p>alice connects with stock OpenSSH. node-1 checks her certificate, her signature over the session and the ticket.</p><p>It will open one connection only: to the next node the ticket names, node-3.</p></article>
+<article class="cap" id="cap-4" data-state="node-1 and node-3 have each checked the ticket. node-3 has opened the PLC. The session runs from alice to the PLC." data-focus="690"><p class="n">Step 4 of 8 <span class="ev ev-demo">from the demo</span></p><h3>The second hop opens the PLC</h3><p>node-3 accepts this session only from node-1, checks the ticket again, and opens the PLC under the approved rule.</p></article>
+<article class="cap bad" id="cap-5" data-state="A connection from node-3 to a second PLC is refused and recorded, because the ticket does not name it." data-focus="760"><p class="n">Step 5 of 8 <span class="ev ev-test">from the tests</span></p><h3>Anything else is refused</h3><p>A connection the ticket does not name, here to a second PLC, is refused at node-3 and recorded.</p><p>So is a skipped hop, a reordered path or another person&#x27;s key.</p><p class="note">This step comes from the refusal tests; a refusal is not in the demo bundle yet.</p></article>
+<article class="cap" id="cap-6" data-state="The ticket&#x27;s 20 minutes are over. node-3 has closed the connection to the PLC." data-focus="720"><p class="n">Step 6 of 8 <span class="ev ev-test">from the tests</span></p><h3>The window closes it</h3><p>When the ticket&#x27;s time runs out, node-3 closes the connection, even in the middle of a read. The same happens when the certificate expires.</p><p>A revocation in a newer policy update closes a live session when the node receives it.</p><p class="note">This step comes from the node tests; in the demo bundle alice closes the session herself.</p></article>
+<article class="cap" id="cap-7" data-state="node-1 and node-3 each hold a log of signed, chained records: signed in, ticket used, opened, closed. A witness cosigns." data-focus="300"><p class="n">Step 7 of 8 <span class="ev ev-demo">from the demo</span></p><h3>Every step is a signed record</h3><p>Each node writes its own log: who signed in, which ticket was used, what was opened and when it closed. Each record is signed and chained to the one before.</p><p>A witness cosigns checkpoints of each log. A record deleted after a checkpoint breaks the proof.</p><p class="note">The witness is meant to be a party the operator does not run. In the demo it is a test key.</p></article>
+<article class="cap" id="cap-8" data-state="erin, the auditor, verifies the evidence bundle on an offline machine. The verifier prints accept." data-focus="800"><p class="n">Step 8 of 8 <span class="ev ev-demo">from the demo</span></p><h3>The auditor checks, offline</h3><p>erin receives an evidence bundle and verifies it on an offline machine: with jumpcheck-verify, and with sha256sum and ssh-keygen.</p><p>Her own reading of the evidence is logged too, in her signed words.</p></article>
+</div>
+<p class="hint">It plays by itself while you leave it alone. Use the steps above, the buttons, or the left and right arrow keys.</p>
+<p class="sr" id="live" aria-live="polite"></p>
+</div>
+</div>
+<div class="below">
+<div class="key"><span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1.5 2.5h19l-5.8 17h-7.4z" fill="#E2B33C" stroke="var(--ring)" stroke-width="2" stroke-linejoin="round"/></svg>Yellow keystone: that node checked the ticket before opening the next hop.</span><span><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 19v-6a9 9 0 0 1 18 0v6h-4v-6a5 5 0 0 0-10 0v6z" fill="var(--b)"/></svg>Arch without a keystone: the connection the last node opens to the target.</span><span><svg viewBox="0 0 22 22" aria-hidden="true"><path fill="var(--bad)" d="M3 6l3-3 5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z"/></svg>Red cross: refused.</span></div>
+<p class="sample">Steps 1 to 4, 7 and 8 are the demo in the repository: test keys, names and addresses, regenerated byte for byte. Steps 5 and 6 are drawn from the node tests: the demo bundle holds no refusal, and in it alice closes the session herself after seven minutes.</p>
+</div>
+</div>
+
+<section><div class="wrap">
+<h2>Each party checks the others</h2>
+<p class="lead">Nobody in the chain has to be trusted on their word. Every claim is a signature someone else can check.</p>
+<div class="parties">
+<div class="party a"><h3>The customer</h3><p class="who">owns the plant, approves the access</p>
+<ul><li>Approves each access on their own key: the vendor cannot write their own ticket.</li><li>Only the path, target and time window they signed can be used.</li><li>Revokes in the next policy update: a live session closes when the node receives it.</li></ul>
+<p class="see"><a href="#step-2">See step 2</a></p></div>
+<div class="party b"><h3>The vendor</h3><p class="who">does the work, carries the liability</p>
+<ul><li>Connects with stock OpenSSH and their own key.</li><li>Holds proof of exactly what was approved and what they did.</li><li>Cannot be blamed for a session they did not start: every sign-in record carries their signature.</li></ul>
+<p class="see"><a href="#step-3">See steps 3 and 4</a></p></div>
+<div class="party ink"><h3>The auditor</h3><p class="who">certifies, investigates</p>
+<ul><li>Verifies an evidence bundle on an offline machine, without access to the controller.</li><li>Uses standard tools as well as Jumpcheck&#x27;s own verifier.</li><li>A deleted or rewritten record makes the verifier refuse the bundle, once a witness has cosigned a checkpoint after it.</li></ul>
+<p class="see"><a href="#step-8">See step 8</a></p></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>What the nodes refuse</h2>
+<p class="lead">Each refusal fails closed and has its own reason code. These are from the committed tests.</p>
+<ul class="limits">
+<li><svg class="x" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6l3-3 5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z"/></svg><span><b>A ticket signed by the wrong key</b>Not the approvers the node knows, even inside a valid certificate.</span></li>
+<li><svg class="x" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6l3-3 5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z"/></svg><span><b>A ticket for someone else</b>Bound to another holder&#x27;s key.</span></li>
+<li><svg class="x" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6l3-3 5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z"/></svg><span><b>A path that is longer, reordered or skips a hop</b>Each node opens only to the next node the ticket names.</span></li>
+<li><svg class="x" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6l3-3 5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z"/></svg><span><b>A connection the ticket does not name</b>Refused at the node and recorded.</span></li>
+<li><svg class="x" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6l3-3 5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z"/></svg><span><b>A ticket or certificate past its time</b>The live connection closes at the expiry.</span></li>
+<li><svg class="x" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6l3-3 5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z"/></svg><span><b>A hardware-key signature without a touch</b>A signature without the user-presence flag is refused.</span></li>
+<li><svg class="x" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6l3-3 5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z"/></svg><span><b>An older policy after a newer one</b>The node remembers the highest serial it has seen.</span></li>
+<li><svg class="x" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6l3-3 5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z"/></svg><span><b>A record deleted or swapped after the fact</b>Its inclusion proof no longer verifies.</span></li>
+</ul>
+</div></section>
+
+<section><div class="wrap">
+<h2>Check the demo yourself</h2>
+<p class="lead">The demo&#x27;s evidence bundle verifies with Jumpcheck&#x27;s verifier and, separately, with tools every auditor already has. Run these from the repository root.</p>
+<div class="cmd"><p class="what">Verify the evidence bundle with Jumpcheck&#x27;s verifier</p><pre id="c0">go run ./cmd/jumpcheck-verify bundle \
+  -genesis sha256:660b8c040b473366968d6187d2726bf4a3f65294e805802a6acaa8fb54a72ef3 \
+  demo/auditor-bundle</pre><button type="button" data-copy="c0">Copy</button></div>
+<div class="cmd"><p class="what">Check every file with a standard tool</p><pre id="c1">cd demo/auditor-bundle
+sha256sum -c SHA256SUMS
+sha256sum -c release/SHA256SUMS</pre><button type="button" data-copy="c1">Copy</button></div>
+<div class="cmd"><p class="what">Check a signature with ssh-keygen (the second line lists the root keys from the first manifest)</p><pre id="c2">cd demo/auditor-bundle
+python -c &quot;import json;[print(&#x27;root namespaces=\&quot;jumpcheck-manifest-v1\&quot; &#x27;+k) for k in json.load(open(&#x27;manifests/0001.json&#x27;))[&#x27;root&#x27;][&#x27;keys&#x27;]]&quot; &gt; roots
+ssh-keygen -Y verify -f roots -I root -n jumpcheck-manifest-v1 \
+  -s manifests/0002.json.sig &lt; manifests/0002.json</pre><button type="button" data-copy="c2">Copy</button></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Where it stands</h2>
+<p class="lead">Working toward v0.1.0: the node and the evidence, released in public as a labelled preview; the external review comes before the first supported release. A release case passes only with evidence that checks it.</p>
+<div class="count"><span class="big">66 of 66</span><span>v0.1.0 release cases pass with evidence (snapshot of 16 December 2026)</span></div>
+<div class="bar" role="img" aria-label="66 pass, 0 partly covered or not started"><span class="pass" style="width:100.0%"></span><span class="rest" style="width:0.0%"></span></div>
+<div class="legend"><span><i class="pass"></i>66 pass</span><span><i class="rest"></i>0 partly covered or not started</span></div>
+<p class="honest">Not built yet: approval in a browser, and the controller&#x27;s user interface. The witness service exists; the demo&#x27;s cosignatures still come from a generated test witness.</p>
+</div></section>
+</main>
+<footer><div class="wrap">Jumpcheck, every jump, checked.</div></footer>
+
+<script>
+{
+// explainer engine: steps one drawing through a trace, and plays it by itself while nobody touches it.
+// The page is complete without this script.
+const root=document.documentElement,svg=document.getElementById('trace'),caps=[...document.querySelectorAll('.cap')],N=caps.length,
+ rail=[...document.querySelectorAll('.rail button')],prev=document.getElementById('prev'),next=document.getElementById('next'),
+ auto=document.getElementById('auto'),live=document.getElementById('live'),title=svg.querySelector('title'),ps=svg.parentElement,
+ walk=document.getElementById('walk'),calm=matchMedia('(prefers-reduced-motion:reduce)'),
+ list=v=>v?v.trim().split(/\s+/).map(Number):null,
+ marks=[...svg.querySelectorAll('[data-on],[data-from],[data-only],[data-lit]')].map(e=>({e,on:list(e.dataset.on),only:list(e.dataset.only),lit:list(e.dataset.lit),from:+e.dataset.from||0})),
+ vbw=svg.viewBox.baseVal.width,IDLE=20000,
+ // time to read the caption and look at the drawing; the last step stays longer before the loop restarts
+ dwell=caps.map((c,i)=>{const w=[...c.querySelectorAll('h3,p:not(.n)')].map(e=>e.textContent).join(' ').trim().split(/\s+/).length;
+  return Math.round(Math.min(18000,6000+w*200)*(i===N-1?1.4:1));});
+root.classList.add('js');
+let cur=0,moved=false;
+function show(i,by){cur=Math.max(0,Math.min(N-1,i));const n=cur+1,c=caps[cur];
+ caps.forEach((x,j)=>x.classList.toggle('cur',j===cur));
+ const said='Step '+n+' of '+N+'. '+c.dataset.state;title.textContent=said;if(by)live.textContent=said;
+ for(const m of marks){m.e.classList.toggle('gone',n<m.from||!!m.only&&!m.only.includes(n));
+  m.e.classList.toggle('off',!!m.on&&!m.on.includes(n));m.e.classList.toggle('lit',!!m.lit&&m.lit.includes(n));}
+ rail.forEach((b,j)=>{b.classList.toggle('done',j<cur);if(j===cur)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+ prev.disabled=cur===0;next.textContent=cur===N-1?'Start again':'Next step';
+ if(ps.scrollWidth>ps.clientWidth)ps.scrollTo({left:c.dataset.focus/vbw*ps.scrollWidth-ps.clientWidth/2,behavior:calm.matches||!moved?'auto':'smooth'});
+ moved=true;if(by)history.replaceState(null,'','#step-'+n);}
+// playback: runs while the walkthrough is in view and left alone. Pause stops it until Play;
+// Play runs it even under the pointer or with focus inside, until the reader touches a step.
+let stopped=calm.matches,forced=false,hover=false,seen=false,quietAt=0,timer=0;
+function plan(){clearTimeout(timer);const now=Date.now(),f=walk.querySelector(':focus-visible'),
+  busy=!forced&&(hover||!!f&&f!==auto),held=stopped||!seen||document.hidden||busy,wait=forced?0:quietAt-now;
+ const run=!held&&wait<=0;walk.classList.toggle('auto',run);walk.style.setProperty('--dwell',dwell[cur]+'ms');
+ auto.textContent=stopped?'Play':'Pause';auto.setAttribute('aria-label',stopped?'Play the steps automatically':'Pause automatic play');
+ if(run)timer=setTimeout(()=>{show(cur===N-1?0:cur+1);plan();},dwell[cur]);
+ else if(!held)timer=setTimeout(plan,wait);}
+const touched=()=>{forced=false;quietAt=Date.now()+IDLE;plan();};
+auto.addEventListener('click',()=>{stopped=!stopped;forced=!stopped;quietAt=0;plan();});
+walk.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;plan();}});
+walk.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=false;quietAt=Math.max(quietAt,Date.now()+1500);plan();}});
+walk.addEventListener('pointerdown',e=>{if(!e.target.closest('#auto'))touched();});
+walk.addEventListener('focusin',plan);walk.addEventListener('focusout',()=>setTimeout(plan,0));
+document.addEventListener('visibilitychange',plan);
+new IntersectionObserver(es=>{seen=es[0].isIntersecting;plan();},{threshold:.5}).observe(ps);
+prev.addEventListener('click',()=>{show(cur-1,1);touched();});
+next.addEventListener('click',()=>{show(cur===N-1?0:cur+1,1);touched();});
+rail.forEach((b,j)=>b.addEventListener('click',()=>{show(j,1);touched();}));
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ if(e.target.closest('pre,input,textarea,select,[contenteditable]'))return;
+ if(!seen&&!walk.contains(document.activeElement))return;
+ if(e.key==='ArrowRight'){show(cur+1,1);touched();}if(e.key==='ArrowLeft'){show(cur-1,1);touched();}});
+const fromHash=jump=>{const m=/^#step-(\d+)$/.exec(location.hash);if(!m||+m[1]<1||+m[1]>N)return false;show(+m[1]-1);touched();
+ if(jump){live.textContent=title.textContent;const r=walk.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)walk.scrollIntoView({behavior:calm.matches?'auto':'smooth'});}
+ return true};
+if(!fromHash(0)){show(0);plan();}
+requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('ready')));
+addEventListener('hashchange',()=>fromHash(1));
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-copy]');if(!b)return;
+ const t=document.getElementById(b.dataset.copy).textContent;
+ navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select and copy';});});
+}
+</script>
+</body>
+</html>

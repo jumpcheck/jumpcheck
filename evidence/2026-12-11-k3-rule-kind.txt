@@ -1,0 +1,7 @@
+K3 for v0.1.0, 2026-12-11. Criterion: docs/acceptance-criteria.md K3 (every open in the audit carries the rule's kind).
+Proof: the open_ok record schema requires rule_kind from the list of rule kinds (formats/objects/leaf.go recordSchemas: a leaf without it is refused). node TestEveryOpenCarriesItsRuleKind: on the lab route every open_ok at node-1 carries rule_kind hop and every one at node-3 carries rule_kind ssh, each with its rule id.
+Scope: break-glass opens name their rule in the break_glass record (N7) and carry rule_kind too (same code path).
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestEveryOpenCarriesItsRuleKind (0.07s)
+ok  	github.com/jumpcheck/jumpcheck/node	0.207s

@@ -1,0 +1,30 @@
+Box run 2026-12-13: one throwaway cloud box (cx23), up 08:04 UTC, down 08:20 UTC.
+Ubuntu, podman 4.9.3, rootful (s2 sets the host clock). Binaries built from a test branch (linux/amd64).
+Scope: one box, containers on podman networks; the host's time source is plain NTP (systemd-timesyncd), so node-1
+ran with -time-authenticated standing in for NTS (SPEC-formats 1.5, M5). Not covered: a real NTS source, S5 (needs a
+controller in the lab).
+
+Attempts before the passing runs (findings, all lab-side, none in the node):
+  1. execute bits lost when the bundle was packed on Windows: chmod on the box.
+  2. s2 after h1: h1's state file held a newer approval, node refused to start (approval_stale): cases clear state.
+  3. s2 looked for clock_regress in the record log; refusals are counted and logged only (O6): read the node's log.
+  4. fresh kit with the clock set back: the bundle lies in the future, node refuses to start (not_yet_valid,
+     fail-closed but not S2's path): the lab kit's -issued-ago.
+  5. kit issued 48 h ago: user certificates (1 h) expired at the set-back time (cert_expired first): issue 24 h 10 min
+     ago and let the clock loop raise the floor to real time instead of a baseline login.
+
+Result (the h1 and s2 lab scripts):
+  08:19:05 config exit 0 (3: some member gave no key)
+  08:19:06 PASS H1 baseline: the PLC through jc-edge
+  08:19:13 PASS H1: reached through node-2 in 6.7 s with node-1 dead
+  08:19:13 PASS H1: node-2 logged the session (auth_ok)
+  08:19:13 RESULT: 3 pass, 0 fail
+  === S2
+  08:17:45 PASS S2 baseline: node-1's persisted floor reached real time (2026-12-13T08:16:40Z)
+  08:17:45 clock set to 2026-12-12T08:17:45Z
+  08:17:48 PASS S2: node-1 started with the clock 24 h back (its bundle is still valid)
+  08:17:48 PASS S2: login refused with clock_regress (      1 "refused":"clock_regress" )
+  08:17:48 PASS S2: floor not lowered (1797149800 to 1797149803)
+  08:17:49 clock restored: 2026-12-13T08:17:49Z
+  08:17:49 RESULT: 4 pass, 0 fail
+  date 2026-12-13T08:19:24Z ntp yes synced yes

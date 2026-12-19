@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"DEL 0x7F inside a string","id":"encoding-invalid-ctl-del","input":"eyJhIjoieH8ifQ==","object":"encoding","op":"verify"}

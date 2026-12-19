@@ -1,0 +1,101 @@
+X6 for v0.1.0, 2026-12-12. Criterion (docs/acceptance-criteria.md): a P-256 certificate without browser origin (no delegation extension, or a node without a browser rule) is refused before any ECDSA verification; both variants give the stated verdict on the ECDSA edge-case set of SPEC-formats section 3.1 (high-S, r and s range, point and curve checks, signature encodings) (OD-6).
+
+Before: a P-256 certificate was refused on its type string or its extension name (cert_alg_origin), but nothing verified a P-256 signature, the delegation (section 12.3) was not built, and the node's SSH server did not offer the algorithm at all.
+Change: the ECDSA rules of section 3.1 in front of crypto/ecdsa (formats/objects/p256.go: uncompressed points on the curve, 0 < r < n, 0 < s <= (n-1)/2, minimal mpints, the RFC 5656 and fixed r || s encodings); the delegation verifier (formats/objects/delegation.go, section 12.3 steps 1 to 10 and 12); step 11 in the node (one connection per browser session key). The node offers ecdsa-sha2-nistp256 only while its bundle has a browser rule, and for a P-256 certificate runs steps 1 to 5 (CA signature included) in its pre-signature callback, before its SSH library does any ECDSA math (SPEC-formats 13.1, draft change J5).
+Proof:
+- Variant 1, a node without a browser rule: the algorithm is not offered, and the format refuses it on the type string (certificate-invalid-p256-node-without-browser-rule, also with a malformed body). Variant 2, no delegation extension on a browser node: refused at step 3 (certificate-invalid-p256-no-delegation, also with a bad CA signature, which proves step 3 precedes step 5). cmd/vecharness TestPreSignatureBeforeECDSA runs objects.PreSignature, the function the node calls before its library verifies a signature, on these four and gets cert_alg_origin; the browser-origin certificate and the ECDSA edge cases pass it and are decided by the strict check of step 6.
+- The edge-case set, judged by cmd/vecharness (TestLibraryAgreesWithVectors), 0 differ. In the SSH encoding, with a P-256 certificate: high-S twin, s = (n+1)/2, r = 0, s = 0, r = n, s = n, r = n + 1, signatures over SHA-512 and SHA-1, an mpint with a superfluous 0x00, without a needed 0x00, of zero length, of 34 bytes, a byte after s, a byte after the blob, the format names ecdsa-sha2-nistp384 and ssh-ed25519 (all sig_invalid); compressed, hybrid, infinity, off-curve and X = p certified keys (cert_malformed). In the delegation encoding: the same value cases, 63- and 65-byte signatures (field_invalid), an off-curve passkey point, and the two accept boundaries, s = (n-1)/2 and R.x at or above n (accepted).
+- internal/vecgen TestRFC6979P256 (RFC 6979 A.2.5 nonce) and TestForgedPasskeyBoundaries (the boundary vectors sit on the boundary).
+Red team of this change (my own pass, 2026-12-12, before any push): three findings, fixed with tests. A browser-origin certificate was held only to the bundle's cert_ttl_max_s, not to the 3600 s of section 13 (now capped; vectors delegation-invalid-cert-lifetime-over-3600 and delegation-valid-cert-lifetime-3600). Client data ending in a comma and no member was accepted (now refused; delegation-invalid-chrome-extra-comma). A second authentication on one connection could leave the first session key held until restart (now released; node TestOneConnectionPerBrowserSessionKey). An independent review has not been run.
+Scope: the two accept boundaries exist in the delegation encoding only: the SSH data a session key signs holds that key, so a chosen signature cannot be built there; both encodings share one verifier (p256Verify). The Wycheproof P-256 set is not run [M]. No node test yet runs a whole browser login over SSH (that needs a browser lab kit); step 11 is tested as a unit (node TestOneConnectionPerBrowserSessionKey). A peer certificate with a delegation (origin_refused) has the code but no vector yet.
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestLibraryAgreesWithVectors (7.65s)
+--- PASS: TestPreSignatureBeforeECDSA (0.15s)
+ok  	github.com/jumpcheck/jumpcheck/cmd/vecharness	7.935s
+--- PASS: TestRFC6979P256 (0.00s)
+--- PASS: TestForgedPasskeyBoundaries (0.00s)
+ok  	github.com/jumpcheck/jumpcheck/internal/vecgen	0.132s
+
+== verdicts of the P-256 certificate and delegation vectors (spec/vectors/expected.jsonl)
+{"id":"certificate-invalid-ecdsa-byte-after-blob","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-byte-after-s","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-format-ed25519","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-format-nistp384","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-high-s","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-mpint-34-bytes","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-mpint-missing-zero","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-mpint-superfluous-zero","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-mpint-zero-length","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-r-n","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-r-n-plus-1","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-r-zero","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-s-half-plus-1","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-s-n","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-s-zero","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-sha1","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-ecdsa-sha512","reason":"sig_invalid","verdict":"refuse"}
+{"id":"certificate-invalid-p256-ca","reason":"cert_key_type","verdict":"refuse"}
+{"id":"certificate-invalid-p256-key-64-bytes","reason":"cert_malformed","verdict":"refuse"}
+{"id":"certificate-invalid-p256-key-66-bytes","reason":"cert_malformed","verdict":"refuse"}
+{"id":"certificate-invalid-p256-key-compressed-02","reason":"cert_malformed","verdict":"refuse"}
+{"id":"certificate-invalid-p256-key-compressed-03","reason":"cert_malformed","verdict":"refuse"}
+{"id":"certificate-invalid-p256-key-curve-nistp384","reason":"cert_malformed","verdict":"refuse"}
+{"id":"certificate-invalid-p256-key-hybrid-06","reason":"cert_malformed","verdict":"refuse"}
+{"id":"certificate-invalid-p256-key-infinity","reason":"cert_malformed","verdict":"refuse"}
+{"id":"certificate-invalid-p256-key-not-on-curve","reason":"cert_malformed","verdict":"refuse"}
+{"id":"certificate-invalid-p256-key-x-equals-p","reason":"cert_malformed","verdict":"refuse"}
+{"id":"certificate-invalid-p256-native-ticket","reason":"delegation_unexpected","verdict":"refuse"}
+{"id":"certificate-invalid-p256-no-delegation","reason":"cert_alg_origin","verdict":"refuse"}
+{"id":"certificate-invalid-p256-no-delegation-bad-ca-sig","reason":"cert_alg_origin","verdict":"refuse"}
+{"id":"certificate-invalid-p256-node-without-browser-rule","reason":"cert_alg_origin","verdict":"refuse"}
+{"id":"certificate-invalid-p256-node-without-browser-rule-malformed","reason":"cert_alg_origin","verdict":"refuse"}
+{"id":"certificate-valid-p256-browser-origin","verdict":"accept"}
+{"id":"delegation-invalid-authdata-36-bytes","reason":"webauthn_auth_data","verdict":"refuse"}
+{"id":"delegation-invalid-authdata-38-bytes-no-ed","reason":"webauthn_auth_data","verdict":"refuse"}
+{"id":"delegation-invalid-authdata-attested-credential","reason":"webauthn_auth_data","verdict":"refuse"}
+{"id":"delegation-invalid-bound-fleet","reason":"wrong_fleet","verdict":"refuse"}
+{"id":"delegation-invalid-bound-issuer","reason":"delegation_binding","verdict":"refuse"}
+{"id":"delegation-invalid-bound-mode","reason":"delegation_binding","verdict":"refuse"}
+{"id":"delegation-invalid-bound-principal","reason":"delegation_binding","verdict":"refuse"}
+{"id":"delegation-invalid-bound-request-id","reason":"delegation_binding","verdict":"refuse"}
+{"id":"delegation-invalid-bound-session-key","reason":"delegation_binding","verdict":"refuse"}
+{"id":"delegation-invalid-bound-target","reason":"delegation_binding","verdict":"refuse"}
+{"id":"delegation-invalid-bound-window","reason":"delegation_binding","verdict":"refuse"}
+{"id":"delegation-invalid-cert-lifetime-over-3600","reason":"lifetime_exceeded","verdict":"refuse"}
+{"id":"delegation-invalid-challenge-other-payload","reason":"webauthn_client_data","verdict":"refuse"}
+{"id":"delegation-invalid-chrome-extra-comma","reason":"webauthn_client_data","verdict":"refuse"}
+{"id":"delegation-invalid-client-data-641-bytes","reason":"size_exceeded","verdict":"refuse"}
+{"id":"delegation-invalid-client-data-whitespace","reason":"webauthn_client_data","verdict":"refuse"}
+{"id":"delegation-invalid-clientdata-origin-ne-manifest","reason":"webauthn_client_data","verdict":"refuse"}
+{"id":"delegation-invalid-crossorigin-true","reason":"webauthn_client_data","verdict":"refuse"}
+{"id":"delegation-invalid-high-s","reason":"sig_invalid","verdict":"refuse"}
+{"id":"delegation-invalid-key-other-rp","reason":"delegation_holder","verdict":"refuse"}
+{"id":"delegation-invalid-missing","reason":"delegation_missing","verdict":"refuse"}
+{"id":"delegation-invalid-native-ticket","reason":"delegation_unexpected","verdict":"refuse"}
+{"id":"delegation-invalid-node-without-browser-rule","reason":"delegation_unexpected","verdict":"refuse"}
+{"id":"delegation-invalid-other-rp-hash","reason":"webauthn_rp","verdict":"refuse"}
+{"id":"delegation-invalid-p256-cert-fp-of-other-key","reason":"delegation_binding","verdict":"refuse"}
+{"id":"delegation-invalid-passkey-not-ticket-holder","reason":"delegation_holder","verdict":"refuse"}
+{"id":"delegation-invalid-passkey-unregistered","reason":"holder_unregistered","verdict":"refuse"}
+{"id":"delegation-invalid-point-not-on-curve","reason":"field_invalid","verdict":"refuse"}
+{"id":"delegation-invalid-r-n","reason":"sig_invalid","verdict":"refuse"}
+{"id":"delegation-invalid-r-n-plus-1","reason":"sig_invalid","verdict":"refuse"}
+{"id":"delegation-invalid-r-zero","reason":"sig_invalid","verdict":"refuse"}
+{"id":"delegation-invalid-relay-origin","reason":"webauthn_client_data","verdict":"refuse"}
+{"id":"delegation-invalid-s-half-plus-1","reason":"sig_invalid","verdict":"refuse"}
+{"id":"delegation-invalid-s-n","reason":"sig_invalid","verdict":"refuse"}
+{"id":"delegation-invalid-s-zero","reason":"sig_invalid","verdict":"refuse"}
+{"id":"delegation-invalid-sig-63-bytes","reason":"field_invalid","verdict":"refuse"}
+{"id":"delegation-invalid-sig-65-bytes","reason":"field_invalid","verdict":"refuse"}
+{"id":"delegation-invalid-sshsig-entry","reason":"sig_algorithm","verdict":"refuse"}
+{"id":"delegation-invalid-up-clear","reason":"sig_no_presence","verdict":"refuse"}
+{"id":"delegation-invalid-uv-clear","reason":"sig_no_presence","verdict":"refuse"}
+{"id":"delegation-valid-cert-lifetime-3600","verdict":"accept"}
+{"id":"delegation-valid-chrome-extra-member","verdict":"accept"}
+{"id":"delegation-valid-ecdsa-rx-at-or-above-n","verdict":"accept"}
+{"id":"delegation-valid-ecdsa-s-half","verdict":"accept"}
+{"id":"delegation-valid-ed25519-session-key","verdict":"accept"}
+{"id":"delegation-valid-intermediate-node","verdict":"accept"}
+{"id":"delegation-valid-no-crossorigin","verdict":"accept"}
+{"id":"delegation-valid-p256-session-key","verdict":"accept"}

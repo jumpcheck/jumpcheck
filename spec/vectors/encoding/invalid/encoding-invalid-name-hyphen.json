@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a member name with a hyphen","id":"encoding-invalid-name-hyphen","input":"eyJhLWIiOjF9","object":"encoding","op":"verify"}

@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a UTF-8 non-ASCII byte in a string","id":"encoding-invalid-non-ascii","input":"eyJhIjoiY2Fmw6kifQ==","object":"encoding","op":"verify"}

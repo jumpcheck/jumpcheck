@@ -1,0 +1,41 @@
+L5, 2026-12-14: evidence at rest and in transit is encrypted to the fleet's audit key; checkpoints and inclusion
+proofs verify without decryption. Local tests on go1.27.4 and Python 3 (workstation).
+
+1. At rest and in transit, one run (node/upload/transit_test.go TestUploadCarriesNoClearRecord, new): a node log
+holds three records carrying a marker string (a principal and a target); the node's uploader sends them to the
+controller over TLS. The marker appears in none of: the node's log files, the leaves and epoch key files the node
+builds for the upload (decoded), the bytes on the wire (captured at the TCP connection), and the files the
+controller stores. On the wire not even the request line, the JSON member names or a leaf's base64 appear. The
+upload is accepted and the controller holds the same log. An upload URL in clear to another host is refused before
+anything is sent (CheckURL; plain http is allowed to loopback only).
+Mutation check: the same test against a plain-HTTP server fails (the request line, "leaves" and leaf bytes show on
+the wire); the marker stays absent even then, because the leaves are sealed before they leave the node. The node
+log has no clear mode: nodelog.Open refuses to start without the audit key.
+
+2. The sealing itself (node/nodelog TestWrittenLeavesVerifyAndOpen): the leaves the node writes verify in order and
+open only with the audit key, through the epoch key files wrapped to it (SPEC-formats 10, epoch keys outside the
+tree; leaves carry commitments only, red team L5 amendment).
+
+3. Without decryption (verifiers/python/test_jcverify_logs.py, 13 tests): the independent verifier checks every
+checkpoint's signature, the witness cosignatures, the consistency proofs and that the stored leaves hash to the
+last root, holding no leaf key and no audit key; jumpcheck-verify does the same before it opens anything (SPEC-
+formats 10.2: inclusion and consistency verify on stored bytes, without any key).
+
+4. The other hops: the controller listens on TLS 1.3 only (cmd/jumpcheck-controller); the opener reaches it over
+TLS 1.3 with its client certificate (opener/tls.go) and receives the same sealed leaves and wrapped key files; the
+witness collector accepts https only (witness/collect.go, collect_test). What the controller hands a reader is
+sealed too, except the keys an opener released for that reader's records (V4).
+
+Scope: one process on one host; the wire capture is the node-to-controller hop. The controller-to-opener and
+witness hops are shown by their TLS configuration and their tests, not by a capture. Bastion logs use the same
+uploader (V5).
+
+Test output:
+
+    transit_test.go:115: 4 leaves uploaded over TLS; 5543 bytes on the wire, no marker, no request line, no leaf bytes
+--- PASS: TestUploadCarriesNoClearRecord (0.13s)
+ok  	github.com/jumpcheck/jumpcheck/node/upload	0.291s
+--- PASS: TestWrittenLeavesVerifyAndOpen (0.11s)
+ok  	github.com/jumpcheck/jumpcheck/node/nodelog	0.256s
+Ran 13 tests in 4.597s
+OK

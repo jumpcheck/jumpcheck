@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Jumpcheck">
+  <path fill="#1F5C46" fill-rule="evenodd" d="M6 10 H58 V58 H6 Z M19 58 V38 A13 13 0 0 1 45 38 V58 Z"/>
+  <path fill="#E2B33C" stroke="#1F5C46" stroke-width="2.5" stroke-linejoin="round" d="M24 3 H40 L36.5 26 H27.5 Z"/>
+</svg>

@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a member name starting with a digit","id":"encoding-invalid-name-digit-first","input":"eyIxYSI6MX0=","object":"encoding","op":"verify"}

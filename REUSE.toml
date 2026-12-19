@@ -1,0 +1,35 @@
+version = 1
+SPDX-PackageName = "Jumpcheck"
+SPDX-PackageSupplier = "VDHome"
+SPDX-PackageDownloadLocation = "https://github.com/jumpcheck/jumpcheck"
+
+# REUSE 3.3: when several annotations match a file, the last one wins, so the catch-all comes first.
+
+# Every file of ours: the copyright line beside each file's own SPDX-License-Identifier header (aggregate, so a file's
+# header still counts), and the licence for files that carry none (documents, vectors, test data).
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 VDHome and the Jumpcheck contributors"
+SPDX-License-Identifier = "EUPL-1.2"
+
+# Brand files are not EUPL: TRADEMARK.md governs the mark.
+[[annotations]]
+path = "brand/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 VDHome"
+SPDX-License-Identifier = "LicenseRef-Jumpcheck-Brand"
+
+# Vendored subset of golang.org/x/crypto (tools/xcrypto_sync.py), under its own licence.
+[[annotations]]
+path = "third_party/x-crypto/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2009 The Go Authors"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# The Code of Conduct is the Contributor Covenant 2.1.
+[[annotations]]
+path = "CODE_OF_CONDUCT.md"
+precedence = "override"
+SPDX-FileCopyrightText = "Contributor Covenant contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

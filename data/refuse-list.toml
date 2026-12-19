@@ -1,0 +1,37 @@
+# Single source for the bundle compiler and the documentation (case K4). `ports`: TCP ports the compiler refuses as
+# a rule target, whatever the rule kind (ceremony/policy.go, embedded through package data). `rule`: a refusal the
+# compiler applies by something other than a port; it takes its wording from the entry. docs/refuse-list.md is
+# rendered from this file (`python tools/check.py --write`), and the check fails when the two differ.
+[[refuse]]
+rule = "udp"
+what = "UDP targets (SNMP, IPMI 623, syslog)"
+why = "the node forwards TCP only; UDP belongs to a separate collector or gate role"
+ports = [161, 162, 514, 623]
+[[refuse]]
+rule = "rdp_without_nla_tls"
+what = "RDP without Network Level Authentication over TLS"
+why = "without NLA the target shows its logon screen, and its pre-authentication code, to anyone who reaches the port"
+[[refuse]]
+what = "dynamic-port protocols (WMI/DCOM, active FTP)"
+why = "ports cannot be pinned in a bundle"
+ports = [21, 135]
+[[refuse]]
+what = "SMB admin shares, PsExec"
+why = "classic lateral-movement path"
+ports = [139, 445]
+[[refuse]]
+what = "cleartext legacy (Telnet, SNMPv1/2c, classic VNC auth)"
+why = "credentials in clear text"
+ports = [23]
+[[refuse]]
+what = "Docker API on 2375"
+why = "unauthenticated root on the host; use DOCKER_HOST=ssh://"
+ports = [2375]
+[[refuse]]
+what = "WinRM over HTTP 5985"
+why = "use PowerShell over SSH or WinRM HTTPS 5986"
+ports = [5985]
+[[refuse]]
+what = "PLC protocols other than Modbus/TCP (S7, EtherNet/IP, DNP3), and Modbus writes"
+why = "no authentication of their own; the node can enforce only Modbus reads (function codes 1 to 4, P2)"
+ports = [102, 20000, 44818]

@@ -1,0 +1,23 @@
+Truncated node log caught for v0.1.0, 2026-12-12: O3. Criteria: docs/acceptance-criteria.md.
+
+What was built: the node uploads its log to the controller (SPEC-formats 8, J9): node/upload sends batches of stored leaves from the size the controller holds, with the epoch key files of the batch and the node's checkpoint at the batch's end, signed by its log key. The controller (apiserver Fleet.Upload, POST /node/v1/fleets/<fleet>/logs/<node>/leaves) stores a batch only when it extends the leaves it holds and that checkpoint's root is the root of held plus new leaves; otherwise it refuses with checkpoint_inconsistent and keeps the checkpoint under incidents/. Accepted node checkpoints wait for the controller's witness round, which takes them to the witnesses and publishes them at the manifest's quorum. The witness (package witness) cosigns only what is consistent with what it cosigned before and journals what is not. jumpcheck-node -upload runs the upload.
+
+O3 (last 5 audit leaves deleted and node restarted: a witness that is not the controller detects it, checkpoint inconsistency, and the incident is raised). node/upload TestTruncatedNodeLogIsCaught: node-2 of the demo fleet logs 21 leaves, uploads them, and the demo witness (a witness process over HTTP, its own state directory) cosigns size 21. The last 5 leaves and the node's checkpoints are deleted and the node restarted (a new epoch: 17 leaves). The upload learns the controller holds 21 and stops with ErrBehind. The node logs 10 more (27): the controller refuses the batch with checkpoint_inconsistent and keeps it as an incident; its copy stays at 21. A second controller that holds nothing of node-2 (lost state, or siding with the node) takes the rewritten log whole; its witness round sends it to the same witness, which refuses to cosign (no consistency proof from 21 verifies) and records an incident of kind inconsistent with cosigned size 21; the checkpoint is not published. witness TestTruncatedLogIsRefusedAndRecorded covers the witness alone.
+Also shown: node/upload TestUploadResumesAndIsWitnessed (2501 leaves in batches; an outage while 300 more are logged, the spool reporting what is unacknowledged; a node restart that sends from 0, learns 2501 from the 409 and sends only the 301 above it; controller and node roots equal; node-2 published after the witness round) and TestUploadRefusals (each refusal of J9 in its order; a refused batch leaves nothing).
+
+Scope and limits, stated:
+- In-process: controller, witness and node log run in one test binary on loopback; the node is its log writer and uploader, not a full node process with SSH.
+- "The incident is raised" is a record kept by the controller (incidents/) and by the witness (incidents.jsonl), and a stopped upload with a logged reason; no alert is delivered anywhere (no paging or SIEM path yet, L6).
+- The controller holds the leaf hashes of each log in memory and recomputes the root under its lock per batch.
+- L1 (72 h WAN outage at peak rate) and L2 (debug and metrics dropped first at the spool cap) stay open: the resume is shown here in miniature, not at rate or duration, and the node has no debug or metrics spool.
+- J9 is a new wire format: it had a self-review, not yet an independent red team.
+- Windows dev machine.
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestUploadResumesAndIsWitnessed (1.58s)
+--- PASS: TestTruncatedNodeLogIsCaught (0.19s)
+--- PASS: TestUploadRefusals (0.10s)
+ok  	github.com/jumpcheck/jumpcheck/node/upload	2.033s
+--- PASS: TestTruncatedLogIsRefusedAndRecorded (0.03s)
+--- PASS: TestForkAtSameSize (0.01s)
+ok  	github.com/jumpcheck/jumpcheck/witness	0.172s

@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"b64 member QQ== decodes to one byte","id":"encoding-valid-b64-qq","input":"eyJiNjQiOiJRUT09In0=","object":"encoding","op":"verify"}

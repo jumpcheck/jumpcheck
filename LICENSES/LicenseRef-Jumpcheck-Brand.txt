@@ -1,0 +1,7 @@
+Jumpcheck brand files (brand/): the name, the arch mark, the wordmark, the lockups and the icons.
+
+Copyright 2026 VDHome. All rights reserved, except as TRADEMARK.md allows: the mark may be used, unmodified,
+to point to this project. The brand files are not covered by the EUPL-1.2 that licenses the software.
+
+The wordmark and motto are set in B612 (SIL Open Font License 1.1) and outlined to paths; the font files themselves
+are not distributed in the public repository.

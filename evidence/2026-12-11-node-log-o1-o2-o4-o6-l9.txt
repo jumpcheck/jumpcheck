@@ -1,0 +1,37 @@
+Node audit log for v0.1.0, 2026-12-11: O1, O2, O4, O6, L9. Criteria: docs/acceptance-criteria.md.
+
+What was built: node/nodelog writes the node's log as SPEC-formats 10 and 11 describe it: one sealed leaf per line (leaves.jsonl), each committed with a sync before the node goes on; an epoch per start with its key file sealed to the fleet's audit key; checkpoints signed with the node's log key (the topology member's log_vkey). A byte cap with a reserve for open_ok and close; an open_ok holds the room of its close. nodelog.Verify and 'jumpcheck-verify log -vkey <log_vkey> DIR' check a log directory with the public key alone. The node binary takes -log, -logkey, -log-cap, -log-reserve and -checkpoint-every; the lab kit now carries each node's log key. In the node, Config.Record returns an error and a failed record makes the audit unavailable.
+Conformance: in every test below the stored leaves are read back by the format's own verifier (objects.LeafState.Append), which checks each leaf, opens each record with the audit key through the epoch key files, and checks each auth_ok against its certificate, signature and ticket again.
+
+O1 (audit volume full: new opens refused with audit_unavailable; existing streams follow the signed bundle setting). node TestVolumeFullRefusesAccess: the node's log is reopened with room for its reserve and little else; the first record that does not fit makes the audit unavailable; the live stream is closed (the lab policy says on_audit_full close) and its close record, reason audit_full, is still written from the reserve; a new open is refused with audit_unavailable and nothing is dialled; a new login is refused; the log verifies. node TestNoAccessWithoutEvidence shows the same with a writer that returns an error, and the recovery when it works again.
+O2 (10k denied opens from one certificate: memory flat, file growth bounded, a counted suppressed line, chain verifies). node TestSealedLogHoldsAnAccessAndAFlood: 10000 refused opens on one login give 16 open_refused leaves and the suppressed leaves that count the rest (all 10000 accounted for), 21 leaves and 15552 bytes on disk, and the log verifies against its checkpoint. node TestRefusedOpenFloodIsSuppressed: the same flood with heap growth under 8 MiB.
+O4 (one byte flipped mid-file: the verifier names the first bad line). nodelog TestVerifyNamesTheFirstBadLine and cmd/jumpcheck-verify TestLogCommand: a bit flipped inside the ciphertext of line 6 (the leaf still parses and keeps its index) and another in line 9: the verifier reports line 6 first, then line 9; the command prints 'refuse leaf_changed' and 'line 6'. The writer refuses to open that log.
+O6 (an unauthenticated flood cannot cause audit_unavailable; space is reserved for open_ok and close). node TestUnauthenticatedFloodWritesNothing: with the volume at its cap for ordinary records, 500 refused logins write no leaf and audit_unavailable is never counted. nodelog TestCapAndReserve and TestOpenHoldsRoomForItsClose: ordinary records stop at the cap minus the reserve, open_ok and close still fit, and a second open is refused when it would use the room of the first open's close.
+L9 (a leaf that cannot be appended: opens refused as in O1; the verifier reports missing indices and deleted segments, not only bad signatures). Refusal: the O1 tests above. Verifier: nodelog TestVerifyReportsMissingLeaves and TestLogCommand: leaves deleted from the middle are named by their indices (leaf_missing, 'leaves 3 to 4 are missing'), leaves cut off below a checkpoint as log_truncated with their range, a checkpoint signed by another key as checkpoint_invalid; a line torn by a crash is named and dropped at the next start (TestTornLineIsDropped).
+
+Scope and limits, stated:
+- The full volume is a configured byte cap, and a failing writer; a real volume that runs out of space on a box (ENOSPC) was not run. It takes the same path (a failed write is cut back and returned as an error), which no test here exercises.
+- on_audit_full keep is implemented (live channels run on) and not tested.
+- The verifier checks a log against its own signed checkpoints. Leaves appended after the last checkpoint and then removed, and a log replaced whole by an older state with its checkpoints, need the witnesses' cosigned heads (O3, V3: open).
+- No upload, spool accounting across files or retention boundary yet (L1, L2); leaf hashes are held in memory (32 bytes per leaf).
+- Windows dev machine; sync is FlushFileBuffers there, fsync on Linux.
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestWrittenLeavesVerifyAndOpen (0.08s)
+--- PASS: TestVerifyNamesTheFirstBadLine (0.04s)
+--- PASS: TestVerifyReportsMissingLeaves (0.04s)
+--- PASS: TestCapAndReserve (0.04s)
+--- PASS: TestTornLineIsDropped (0.05s)
+--- PASS: TestOpenHoldsRoomForItsClose (0.04s)
+ok  	github.com/jumpcheck/jumpcheck/node/nodelog	0.415s
+--- PASS: TestLogCommand (0.04s)
+ok  	github.com/jumpcheck/jumpcheck/cmd/jumpcheck-verify	0.168s
+--- PASS: TestNoAccessWithoutEvidence (0.07s)
+    audit_test.go:221: 10000 refusals in 1.1606522s: 16 records, 1 suppressed lines counting 9984
+--- PASS: TestRefusedOpenFloodIsSuppressed (1.53s)
+    sealed_test.go:186: 10000 refusals: 21 leaves, 15552 bytes on disk
+--- PASS: TestSealedLogHoldsAnAccessAndAFlood (1.69s)
+--- PASS: TestVolumeFullRefusesAccess (0.35s)
+    sealed_test.go:285: 500 refused logins, 0 leaves
+--- PASS: TestUnauthenticatedFloodWritesNothing (1.08s)
+ok  	github.com/jumpcheck/jumpcheck/node	4.867s

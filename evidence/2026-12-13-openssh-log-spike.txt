@@ -1,0 +1,259 @@
+OpenSSH log spike, 2026-12-13 (for cases V5 to V7, the bastion adapters): what a stock sshd logs for a jump session.
+sshd: OpenSSH 9.2p1 Debian-2+deb12u10 (the image docker.io/ovhcom/the-bastion:sandbox, used only for its sshd; its
+bastion wrappers are not involved). Script: a spike script, run with no network. Per LogLevel: a
+certificate login with a -W forward to an allowed target, a -W forward PermitOpen refuses, and a certificate for
+another principal (refused login).
+
+Findings:
+- INFO: logins (user, source, key fingerprint, certificate ID, serial, CA fingerprint), refused forwards with their
+  target, refused logins with their reason. An ALLOWED forward is not logged at all, nor its target.
+- VERBOSE: adds connection open and close, "Transferred: sent N, received M bytes" per connection, and the CA file.
+  Still no line for an allowed forward or its target.
+- DEBUG1: "server_request_direct_tcpip: originator ..., target 127.0.0.1 port 2300" names every forward, allowed or
+  refused, among about 7 times more lines than VERBOSE (sshd_config(5) warns DEBUG violates user privacy).
+- No level logs the session id, the user's signature or anything that would let a third party check the login
+  itself: an adapter's evidence starts at the bastion's word, unlike a Jumpcheck node's auth_ok (V2).
+
+===== LogLevel INFO: 10 lines
+Server listening on 127.0.0.1 port 2300.
+Server listening on 127.0.0.1 port 2222.
+Accepted publickey for alice from 127.0.0.1 port 54014 ssh2: ED25519-CERT SHA256:h65AlGarnHHxNly2Z42jkSCfzu09Av3yF6dlxgKij6g ID cert-id-alice@vendor (serial 7) CA ED25519 SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA
+kex_exchange_identification: Connection closed by remote host
+Connection closed by 127.0.0.1 port 53694
+Accepted publickey for alice from 127.0.0.1 port 54024 ssh2: ED25519-CERT SHA256:h65AlGarnHHxNly2Z42jkSCfzu09Av3yF6dlxgKij6g ID cert-id-alice@vendor (serial 7) CA ED25519 SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA
+Received request from 127.0.0.1 port 54024 to connect to host 127.0.0.1 port 2222, but the request was denied.
+Certificate invalid: name is not a listed principal
+Connection closed by authenticating user alice 127.0.0.1 port 54030 [preauth]
+Received signal 15; terminating.
+===== LogLevel VERBOSE: 30 lines
+Server listening on 127.0.0.1 port 2300.
+Server listening on 127.0.0.1 port 2222.
+Connection from 127.0.0.1 port 54038 on 127.0.0.1 port 2222 rdomain ""
+Accepted certificate ID "cert-id-alice@vendor" (serial 7) signed by ED25519 CA SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA via /tmp/w/ca.pub
+Postponed publickey for alice from 127.0.0.1 port 54038 ssh2 [preauth]
+Accepted certificate ID "cert-id-alice@vendor" (serial 7) signed by ED25519 CA SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA via /tmp/w/ca.pub
+Accepted publickey for alice from 127.0.0.1 port 54038 ssh2: ED25519-CERT SHA256:h65AlGarnHHxNly2Z42jkSCfzu09Av3yF6dlxgKij6g ID cert-id-alice@vendor (serial 7) CA ED25519 SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA
+User child is on pid 57
+Connection from 127.0.0.1 port 53710 on 127.0.0.1 port 2300 rdomain ""
+kex_exchange_identification: Connection closed by remote host
+Connection closed by 127.0.0.1 port 53710
+Connection closed by 127.0.0.1 port 54038
+Transferred: sent 3640, received 4116 bytes
+Closing connection to 127.0.0.1 port 54038
+Connection from 127.0.0.1 port 54050 on 127.0.0.1 port 2222 rdomain ""
+Accepted certificate ID "cert-id-alice@vendor" (serial 7) signed by ED25519 CA SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA via /tmp/w/ca.pub
+Postponed publickey for alice from 127.0.0.1 port 54050 ssh2 [preauth]
+Accepted certificate ID "cert-id-alice@vendor" (serial 7) signed by ED25519 CA SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA via /tmp/w/ca.pub
+Accepted publickey for alice from 127.0.0.1 port 54050 ssh2: ED25519-CERT SHA256:h65AlGarnHHxNly2Z42jkSCfzu09Av3yF6dlxgKij6g ID cert-id-alice@vendor (serial 7) CA ED25519 SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA
+User child is on pid 63
+Received request from 127.0.0.1 port 54050 to connect to host 127.0.0.1 port 2222, but the request was denied.
+Connection closed by 127.0.0.1 port 54050
+Transferred: sent 3556, received 4096 bytes
+Closing connection to 127.0.0.1 port 54050
+Connection from 127.0.0.1 port 54058 on 127.0.0.1 port 2222 rdomain ""
+Certificate invalid: name is not a listed principal
+Failed publickey for alice from 127.0.0.1 port 54058 ssh2: ED25519-CERT SHA256:upRUh2arujWzwDNe7k4H+K2IFZHvuCDEKfgXWPNjfbw ID cert-id-mallory (serial 8) CA ED25519 SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA
+Failed publickey for alice from 127.0.0.1 port 54058 ssh2: ED25519 SHA256:upRUh2arujWzwDNe7k4H+K2IFZHvuCDEKfgXWPNjfbw
+Connection closed by authenticating user alice 127.0.0.1 port 54058 [preauth]
+Received signal 15; terminating.
+===== LogLevel DEBUG1: 200 lines
+debug1: Set /proc/self/oom_score_adj from 200 to -1000
+debug1: Bind to port 2300 on 127.0.0.1.
+Server listening on 127.0.0.1 port 2300.
+debug1: Bind to port 2222 on 127.0.0.1.
+Server listening on 127.0.0.1 port 2222.
+debug1: Forked child 79.
+debug1: Set /proc/self/oom_score_adj to 200
+debug1: rexec start in 5 out 5 newsock 5 pipe 7 sock 8
+debug1: inetd sockets after dupping: 4, 4
+debug1: allow admin local forwarding to host 127.0.0.1 port 2300
+Connection from 127.0.0.1 port 54062 on 127.0.0.1 port 2222 rdomain ""
+debug1: Local version string SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10
+debug1: Remote protocol version 2.0, remote software version OpenSSH_9.2p1 Debian-2+deb12u10
+debug1: compat_banner: match: OpenSSH_9.2p1 Debian-2+deb12u10 pat OpenSSH* compat 0x04000000
+debug1: permanently_set_uid: 100/65534 [preauth]
+debug1: list_hostkey_types: ssh-ed25519 [preauth]
+debug1: SSH2_MSG_KEXINIT sent [preauth]
+debug1: SSH2_MSG_KEXINIT received [preauth]
+debug1: kex: algorithm: sntrup761x25519-sha512@openssh.com [preauth]
+debug1: kex: host key algorithm: ssh-ed25519 [preauth]
+debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none [preauth]
+debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none [preauth]
+debug1: expecting SSH2_MSG_KEX_ECDH_INIT [preauth]
+debug1: SSH2_MSG_KEX_ECDH_INIT received [preauth]
+debug1: ssh_packet_send2_wrapped: resetting send seqnr 3 [preauth]
+debug1: rekey out after 134217728 blocks [preauth]
+debug1: SSH2_MSG_NEWKEYS sent [preauth]
+debug1: Sending SSH2_MSG_EXT_INFO [preauth]
+debug1: expecting SSH2_MSG_NEWKEYS [preauth]
+debug1: ssh_packet_read_poll2: resetting read seqnr 3 [preauth]
+debug1: SSH2_MSG_NEWKEYS received [preauth]
+debug1: rekey in after 134217728 blocks [preauth]
+debug1: KEX done [preauth]
+debug1: userauth-request for user alice service ssh-connection method none [preauth]
+debug1: attempt 0 failures 0 [preauth]
+debug1: allow admin local forwarding to host 127.0.0.1 port 2300
+debug1: allow admin local forwarding to host 127.0.0.1 port 2300 [preauth]
+debug1: userauth-request for user alice service ssh-connection method publickey [preauth]
+debug1: attempt 1 failures 0 [preauth]
+debug1: userauth_pubkey: publickey test pkalg ssh-ed25519-cert-v01@openssh.com pkblob ED25519-CERT SHA256:h65AlGarnHHxNly2Z42jkSCfzu09Av3yF6dlxgKij6g CA ED25519 SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA [preauth]
+debug1: cert: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+Accepted certificate ID "cert-id-alice@vendor" (serial 7) signed by ED25519 CA SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA via /tmp/w/ca.pub
+Postponed publickey for alice from 127.0.0.1 port 54062 ssh2 [preauth]
+debug1: userauth-request for user alice service ssh-connection method publickey-hostbound-v00@openssh.com [preauth]
+debug1: attempt 2 failures 0 [preauth]
+debug1: cert: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+Accepted certificate ID "cert-id-alice@vendor" (serial 7) signed by ED25519 CA SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA via /tmp/w/ca.pub
+debug1: auth_activate_options: setting new authentication options
+Accepted publickey for alice from 127.0.0.1 port 54062 ssh2: ED25519-CERT SHA256:h65AlGarnHHxNly2Z42jkSCfzu09Av3yF6dlxgKij6g ID cert-id-alice@vendor (serial 7) CA ED25519 SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA
+debug1: monitor_child_preauth: user alice authenticated by privileged process
+debug1: auth_activate_options: setting new authentication options [preauth]
+debug1: monitor_read_log: child log fd closed
+User child is on pid 81
+debug1: SELinux support disabled
+debug1: permanently_set_uid: 10001/10001
+debug1: rekey in after 134217728 blocks
+debug1: rekey out after 134217728 blocks
+debug1: ssh_packet_set_postauth: called
+debug1: active: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+debug1: Entering interactive session for SSH2.
+debug1: server_init_dispatch
+debug1: server_input_channel_open: ctype direct-tcpip rchan 0 win 2097152 max 32768
+debug1: server_request_direct_tcpip: originator 127.0.0.1 port 65535, target 127.0.0.1 port 2300
+debug1: connect_next: start for host 127.0.0.1 ([127.0.0.1]:2300)
+debug1: connect_next: connect host 127.0.0.1 ([127.0.0.1]:2300) in progress, fd=5
+debug1: channel 0: new direct-tcpip [direct-tcpip] (inactive timeout: 0)
+debug1: server_input_channel_open: confirm direct-tcpip
+debug1: server_input_global_request: rtype no-more-sessions@openssh.com want_reply 0
+debug1: channel 0: connected to 127.0.0.1 port 2300
+debug1: Forked child 82.
+debug1: Set /proc/self/oom_score_adj to 200
+debug1: rexec start in 5 out 5 newsock 5 pipe 7 sock 8
+debug1: inetd sockets after dupping: 4, 4
+debug1: allow admin local forwarding to host 127.0.0.1 port 2300
+Connection from 127.0.0.1 port 58232 on 127.0.0.1 port 2300 rdomain ""
+debug1: Local version string SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10
+kex_exchange_identification: Connection closed by remote host
+Connection closed by 127.0.0.1 port 58232
+Connection closed by 127.0.0.1 port 54062
+debug1: channel 0: free: direct-tcpip, nchannels 1
+debug1: do_cleanup
+debug1: temporarily_use_uid: 10001/10001 (e=10001/10001)
+debug1: restore_uid: (unprivileged)
+Transferred: sent 3640, received 4116 bytes
+Closing connection to 127.0.0.1 port 54062
+debug1: Set /proc/self/oom_score_adj to 200
+debug1: rexec start in 5 out 5 newsock 5 pipe 7 sock 8
+debug1: Forked child 85.
+debug1: inetd sockets after dupping: 4, 4
+debug1: allow admin local forwarding to host 127.0.0.1 port 2300
+Connection from 127.0.0.1 port 47718 on 127.0.0.1 port 2222 rdomain ""
+debug1: Local version string SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10
+debug1: Remote protocol version 2.0, remote software version OpenSSH_9.2p1 Debian-2+deb12u10
+debug1: compat_banner: match: OpenSSH_9.2p1 Debian-2+deb12u10 pat OpenSSH* compat 0x04000000
+debug1: permanently_set_uid: 100/65534 [preauth]
+debug1: list_hostkey_types: ssh-ed25519 [preauth]
+debug1: SSH2_MSG_KEXINIT sent [preauth]
+debug1: SSH2_MSG_KEXINIT received [preauth]
+debug1: kex: algorithm: sntrup761x25519-sha512@openssh.com [preauth]
+debug1: kex: host key algorithm: ssh-ed25519 [preauth]
+debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none [preauth]
+debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none [preauth]
+debug1: expecting SSH2_MSG_KEX_ECDH_INIT [preauth]
+debug1: SSH2_MSG_KEX_ECDH_INIT received [preauth]
+debug1: ssh_packet_send2_wrapped: resetting send seqnr 3 [preauth]
+debug1: rekey out after 134217728 blocks [preauth]
+debug1: SSH2_MSG_NEWKEYS sent [preauth]
+debug1: Sending SSH2_MSG_EXT_INFO [preauth]
+debug1: expecting SSH2_MSG_NEWKEYS [preauth]
+debug1: ssh_packet_read_poll2: resetting read seqnr 3 [preauth]
+debug1: SSH2_MSG_NEWKEYS received [preauth]
+debug1: rekey in after 134217728 blocks [preauth]
+debug1: KEX done [preauth]
+debug1: userauth-request for user alice service ssh-connection method none [preauth]
+debug1: attempt 0 failures 0 [preauth]
+debug1: allow admin local forwarding to host 127.0.0.1 port 2300
+debug1: allow admin local forwarding to host 127.0.0.1 port 2300 [preauth]
+debug1: userauth-request for user alice service ssh-connection method publickey [preauth]
+debug1: attempt 1 failures 0 [preauth]
+debug1: userauth_pubkey: publickey test pkalg ssh-ed25519-cert-v01@openssh.com pkblob ED25519-CERT SHA256:h65AlGarnHHxNly2Z42jkSCfzu09Av3yF6dlxgKij6g CA ED25519 SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA [preauth]
+debug1: cert: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+Accepted certificate ID "cert-id-alice@vendor" (serial 7) signed by ED25519 CA SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA via /tmp/w/ca.pub
+Postponed publickey for alice from 127.0.0.1 port 47718 ssh2 [preauth]
+debug1: userauth-request for user alice service ssh-connection method publickey-hostbound-v00@openssh.com [preauth]
+debug1: attempt 2 failures 0 [preauth]
+debug1: cert: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+Accepted certificate ID "cert-id-alice@vendor" (serial 7) signed by ED25519 CA SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA via /tmp/w/ca.pub
+debug1: auth_activate_options: setting new authentication options
+Accepted publickey for alice from 127.0.0.1 port 47718 ssh2: ED25519-CERT SHA256:h65AlGarnHHxNly2Z42jkSCfzu09Av3yF6dlxgKij6g ID cert-id-alice@vendor (serial 7) CA ED25519 SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA
+debug1: monitor_child_preauth: user alice authenticated by privileged process
+debug1: auth_activate_options: setting new authentication options [preauth]
+debug1: monitor_read_log: child log fd closed
+User child is on pid 87
+debug1: SELinux support disabled
+debug1: permanently_set_uid: 10001/10001
+debug1: rekey in after 134217728 blocks
+debug1: rekey out after 134217728 blocks
+debug1: ssh_packet_set_postauth: called
+debug1: active: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+debug1: Entering interactive session for SSH2.
+debug1: server_init_dispatch
+debug1: server_input_channel_open: ctype direct-tcpip rchan 0 win 2097152 max 32768
+debug1: server_request_direct_tcpip: originator 127.0.0.1 port 65535, target 127.0.0.1 port 2222
+Received request from 127.0.0.1 port 47718 to connect to host 127.0.0.1 port 2222, but the request was denied.
+debug1: server_input_channel_open: failure direct-tcpip
+debug1: server_input_global_request: rtype no-more-sessions@openssh.com want_reply 0
+Connection closed by 127.0.0.1 port 47718
+debug1: do_cleanup
+debug1: temporarily_use_uid: 10001/10001 (e=10001/10001)
+debug1: restore_uid: (unprivileged)
+Transferred: sent 3556, received 4096 bytes
+Closing connection to 127.0.0.1 port 47718
+debug1: Set /proc/self/oom_score_adj to 200
+debug1: Forked child 90.
+debug1: rexec start in 5 out 5 newsock 5 pipe 7 sock 8
+debug1: inetd sockets after dupping: 4, 4
+debug1: allow admin local forwarding to host 127.0.0.1 port 2300
+Connection from 127.0.0.1 port 47728 on 127.0.0.1 port 2222 rdomain ""
+debug1: Local version string SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10
+debug1: Remote protocol version 2.0, remote software version OpenSSH_9.2p1 Debian-2+deb12u10
+debug1: compat_banner: match: OpenSSH_9.2p1 Debian-2+deb12u10 pat OpenSSH* compat 0x04000000
+debug1: permanently_set_uid: 100/65534 [preauth]
+debug1: list_hostkey_types: ssh-ed25519 [preauth]
+debug1: SSH2_MSG_KEXINIT sent [preauth]
+debug1: SSH2_MSG_KEXINIT received [preauth]
+debug1: kex: algorithm: sntrup761x25519-sha512@openssh.com [preauth]
+debug1: kex: host key algorithm: ssh-ed25519 [preauth]
+debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none [preauth]
+debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none [preauth]
+debug1: expecting SSH2_MSG_KEX_ECDH_INIT [preauth]
+debug1: SSH2_MSG_KEX_ECDH_INIT received [preauth]
+debug1: ssh_packet_send2_wrapped: resetting send seqnr 3 [preauth]
+debug1: rekey out after 134217728 blocks [preauth]
+debug1: SSH2_MSG_NEWKEYS sent [preauth]
+debug1: Sending SSH2_MSG_EXT_INFO [preauth]
+debug1: expecting SSH2_MSG_NEWKEYS [preauth]
+debug1: ssh_packet_read_poll2: resetting read seqnr 3 [preauth]
+debug1: SSH2_MSG_NEWKEYS received [preauth]
+debug1: rekey in after 134217728 blocks [preauth]
+debug1: KEX done [preauth]
+debug1: userauth-request for user alice service ssh-connection method none [preauth]
+debug1: attempt 0 failures 0 [preauth]
+debug1: allow admin local forwarding to host 127.0.0.1 port 2300
+debug1: allow admin local forwarding to host 127.0.0.1 port 2300 [preauth]
+debug1: userauth-request for user alice service ssh-connection method publickey [preauth]
+debug1: attempt 1 failures 0 [preauth]
+debug1: userauth_pubkey: publickey test pkalg ssh-ed25519-cert-v01@openssh.com pkblob ED25519-CERT SHA256:upRUh2arujWzwDNe7k4H+K2IFZHvuCDEKfgXWPNjfbw CA ED25519 SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA [preauth]
+Certificate invalid: name is not a listed principal
+Failed publickey for alice from 127.0.0.1 port 47728 ssh2: ED25519-CERT SHA256:upRUh2arujWzwDNe7k4H+K2IFZHvuCDEKfgXWPNjfbw ID cert-id-mallory (serial 8) CA ED25519 SHA256:6+iJiUNl1cx01W5GrgN7W+v3pmkRI9Doh4pP9rslpHA
+debug1: userauth-request for user alice service ssh-connection method publickey [preauth]
+debug1: attempt 2 failures 1 [preauth]
+debug1: userauth_pubkey: publickey test pkalg ssh-ed25519 pkblob ED25519 SHA256:upRUh2arujWzwDNe7k4H+K2IFZHvuCDEKfgXWPNjfbw [preauth]
+Failed publickey for alice from 127.0.0.1 port 47728 ssh2: ED25519 SHA256:upRUh2arujWzwDNe7k4H+K2IFZHvuCDEKfgXWPNjfbw
+Connection closed by authenticating user alice 127.0.0.1 port 47728 [preauth]
+debug1: do_cleanup [preauth]
+debug1: monitor_read_log: child log fd closed
+debug1: do_cleanup
+debug1: Killing privsep child 91
+debug1: audit_event: unhandled event 12
+Received signal 15; terminating.

@@ -1,0 +1,33 @@
+X3 finding follow-up: the cause of the CI fuzz stalls, and the fix (2026-12-14)
+
+Cause: go test -fuzz minimizes each new interesting input for up to 60 s by default (-fuzzminimizetime);
+those executions are not counted, so the progress line shows 0 executions per second while it minimizes. On the
+CI runner (job pods capped at 1.5 CPU) with a 20 s fuzz time a target could spend most of its run minimizing.
+
+Fix (merge request !16, merged as 55981d3): tools/lint.py passes -fuzzminimizetime 2s (flag --fuzzminimizetime);
+FuzzTicket loads the fleet state once per run instead of once per input, and its oracle compares the signed
+content, so an extra invalid signature entry ignored under SF-7 (SPEC-formats 1.5) is not reported as an
+unsigned ticket admitted (regression seed node/testdata/fuzz/FuzzTicket/fb684443ef536c8b).
+
+CI fuzz job of merge request !16 (pipeline 3194167065, job 18936784021), 20 s per target, executions:
+
+target               before (nightly)   after
+FuzzPackets          40450 (stalled)    74515
+FuzzDecode           22168 (stalled)   139608
+FuzzTicket             147                299
+FuzzAuditorBundle       53                590
+FuzzParseCert       243344             190181
+FuzzParseOracle     203284             169353
+FuzzDecodeB64        92947             407356
+FuzzParse           405357             403596
+FuzzVerifyVectors   316452             270770
+FuzzArmor           515160             473926
+FuzzVerify          460166             378459
+FuzzGuard           569550             612645
+FuzzModbusReadOnly  130055             131929
+
+No target shows 0 executions per second before its last progress line (at 21 s, when the run stops).
+
+Scope: one run on the shared runner; per-target differences elsewhere in the table are not explained by one run.
+Still open: FuzzTicket and FuzzAuditorBundle do too few executions in 20 s to search; their smoke run catches a
+regression in the seeds, not a new crash.

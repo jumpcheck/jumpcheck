@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a member name in upper case","id":"encoding-invalid-name-upper","input":"eyJBIjoxfQ==","object":"encoding","op":"verify"}

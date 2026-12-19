@@ -1,0 +1,15 @@
+S7 and Z3 for v0.1.0, 2026-12-11. Criteria: docs/acceptance-criteria.md S7, Z3.
+
+S7 (clock set back cannot extend a live session). Change: node/node.go login.at places each session end on the monotonic clock as the earlier of (decision instant + seconds the end lay ahead then) and (the end as the wall clock shows it now); node.go and sync.go use it for the first deadline and for every recheck at a bundle load. All later users (expiry timer, dial deadline, close reason) compare monotonic readings.
+Proof: node TestDeadlineIgnoresWallClockSetBack: a login decided 5 s ago with 10 s to run has about 5 s left although the wall clock now reads one hour earlier; a clock set forward ends the session at once (fails closed). TestSessionEndsWithTheTicket and the Z1 tests still close on time.
+Mutation check on the same tree: with login.at returning time.Unix(end, 0) the test failed with '1h0m9.6s left, want about 5 s'.
+Scope: unit level, the wall clock of the test host was not changed. A run that sets a box's clock back under a live session is listed with S2 under 'Needs a box'.
+
+Z3 (key A then certificate B binds to B only; reverse order too). No code change.
+Proof: node TestKeyThenCertificateBindsToTheCertificate: a client offering a stray Ed25519 key and the 'ok' certificate, in both orders, gets one auth_ok record whose key_fp is the certificate's key, and the hop to the successor opens; the stray key alone is refused.
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestSessionEndsWithTheTicket (2.73s)
+--- PASS: TestKeyThenCertificateBindsToTheCertificate (0.06s)
+--- PASS: TestDeadlineIgnoresWallClockSetBack (0.00s)
+ok  	github.com/jumpcheck/jumpcheck/node	2.930s

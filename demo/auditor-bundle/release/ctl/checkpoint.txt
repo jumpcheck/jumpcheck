@@ -1,0 +1,6 @@
+logs.a.example/jumpcheck/cea2865eea286e6d9e303a7064fcfde0/ctl
+5
+P0NftMZywPqYgcMM/ju/15581TcdXcS6yMOn3Bk9oKI=
+
+— logs.a.example/jumpcheck/cea2865eea286e6d9e303a7064fcfde0/ctl +AivUGty8J7Vze9eOFJmZegjTm0kl4WhGWilCKeQ+dja1jJ2+pQYSaPvhMIGXeErEzJ+vxCsUp2Bwg8Y/YpO2S3QkAE=
+— witness-a1.example cMDJOwAAAABqGLVoJW2mvb47AJDMDyBNcJwf5V/mTHkGKfKtg6IFsj8KA+SE0u3O15qtl3sYQXC4IpUgVcS+T6CVjGcit6u4DKYFDA==

@@ -1,0 +1,58 @@
+# The Jumpcheck node (SPEC-node-split 7, case P4). Install as /etc/systemd/system/jumpcheck-node.service with the
+# node's files under /etc/jumpcheck and its state under /var/lib/jumpcheck-node. Each hardening line below is
+# checked on a test host before a release; a line that blocks the node's own sandbox is
+# removed there, with the reason, not here by guess.
+[Unit]
+Description=Jumpcheck node (SSH jump node with an audit log)
+Documentation=file:///usr/share/doc/jumpcheck/SPEC-node-split.md
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=jumpcheck
+Group=jumpcheck
+StateDirectory=jumpcheck-node
+StateDirectoryMode=0700
+ExecStart=/usr/local/bin/jumpcheck-node \
+    -config /etc/jumpcheck/node.json \
+    -hostkey /etc/jumpcheck/hostkey \
+    -logkey /etc/jumpcheck/logkey \
+    -log /var/lib/jumpcheck-node/log \
+    -state /var/lib/jumpcheck-node/state.json
+
+# Death and restart (SPEC-node-split 7, SR-7): Pdeathsig ends the workers when the monitor dies; the control group
+# is the second stop. The monitor writes node_event unclosed before start after any restart.
+KillMode=control-group
+TimeoutStopSec=5s
+Restart=always
+RestartSec=1s
+StartLimitIntervalSec=60s
+StartLimitBurst=10
+OOMScoreAdjust=-500
+
+# Hardening that leaves the node's own sandbox working: workers need new user, net, pid and ipc namespaces
+# (SPEC-node-split 6.3) and seccomp needs no_new_privs.
+NoNewPrivileges=yes
+RestrictNamespaces=user net pid ipc
+# Port 22 is below 1024: the unprivileged node user binds it with this one capability (measured on a test host, P4: without it
+# the bind was refused). Workers drop every capability before they serve (SPEC-node-split 6.1, sandbox.Prepare).
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+# No ProtectClock: its filter refuses adjtimex, which the node uses to read the synchronised flag (M5).
+ProtectHostname=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

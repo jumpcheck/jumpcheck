@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"an empty member name","id":"encoding-invalid-name-empty","input":"eyIiOjF9","object":"encoding","op":"verify"}

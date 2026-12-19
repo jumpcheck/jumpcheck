@@ -1,0 +1,9 @@
+Q2 for v0.1.0, 2026-12-11. Criterion: docs/acceptance-criteria.md Q2.
+Proof: cmd/jumpcheck-verify TestDemoBundle verifies the demo auditor bundle from its files alone (no controller, no network use in the verifier). TestDemoBundleWithStockTools writes the same bundle to a directory and checks it with the installed tools only: 'sha256sum -c SHA256SUMS' and 'sha256sum -c release/SHA256SUMS' pass; 'ssh-keygen -Y verify -n jumpcheck-manifest-v1' accepts both signatures of both manifests against the root keys of the first manifest and refuses each over a changed manifest; sha256sum names a leaf changed after the sums were written.
+Tools on this host: ssh-keygen: option requires an argument -- V OpenSSH_10.6p1, OpenSSL 3.5.9 29 Sep 2026; sha256sum (GNU coreutils) 8.32.
+Scope: one host, not an air-gapped machine; the allowed-signers file is listed from manifests/0001.json (one line of Python in demo/README.md, Go in the test). Topology signatures are not checked with ssh-keygen here.
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestDemoBundle (0.77s)
+--- PASS: TestDemoBundleWithStockTools (0.65s)
+ok  	github.com/jumpcheck/jumpcheck/cmd/jumpcheck-verify	1.542s

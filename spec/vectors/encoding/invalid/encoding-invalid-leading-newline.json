@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a newline before the opening brace","id":"encoding-invalid-leading-newline","input":"Cnt9","object":"encoding","op":"verify"}

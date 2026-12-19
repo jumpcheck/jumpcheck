@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a literal that stops early","id":"encoding-invalid-literal-tru","input":"eyJhIjp0cnV9","object":"encoding","op":"verify"}

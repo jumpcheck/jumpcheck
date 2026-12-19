@@ -1,0 +1,17 @@
+L2 for v0.1.0, 2026-12-12. Criterion: docs/acceptance-criteria.md L2.
+
+L2 (at the spool cap, debug dropped first, then metrics, each with a counted gap; evidence never dropped).
+Reading, confirmed by the operator on 2026-12-12: the node keeps no debug or metrics spool, so there is nothing to
+drop before evidence. Metrics are counters held in memory that travel only in the signed heartbeat (SPEC-formats 8,
+O5). Debug output is the process's stderr, kept and rotated by the service manager outside the node's data volume.
+Evidence is the node log with its cap and reserve: at the cap the node refuses access rather than drop a record (O1,
+passed 2026-12-11). The heartbeat's spool.gaps is therefore always 0.
+Proof: node TestFullEvidenceKeepsMetricsWithoutGaps: with the evidence writer refusing every record, a login is
+refused, and the heartbeat is still built with its counters and a spool of evidence_from 7, bytes 4096, gaps 0.
+Scope: unit level. Reopen L2 if a later version stores debug output or metrics on the node's data volume.
+
+== test run
+go version go1.27.4 windows/amd64
+--- PASS: TestNoAccessWithoutEvidence (0.09s)
+--- PASS: TestFullEvidenceKeepsMetricsWithoutGaps (0.10s)
+ok  	github.com/jumpcheck/jumpcheck/node	0.373s

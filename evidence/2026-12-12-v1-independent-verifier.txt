@@ -1,0 +1,40 @@
+V1 for v0.1.0, 2026-12-12. Criterion: docs/acceptance-criteria.md V1 ("an independent implementation verifies an exported
+log and its checkpoints").
+Proof: verifiers/python/jcverify_logs.py, written from SPEC-formats 3.1, 10.7 and 11, RFC 8032, RFC 6962, RFC 9162 and the
+C2SP signed-note, tlog-checkpoint and tlog-cosignature texts, in Python with the standard library only: its own Ed25519
+(with the section 3.1 rules), Merkle hashing, consistency proofs, signed-note and cosignature parsing. It shares no
+code with the Go implementation. It verifies the exported logs of the demo auditor bundle (every checkpoint, the log
+key signature, the witness quorum, consistency between checkpoints, leaves to the last root) and, on six tampered
+copies, refuses with the same reason code as jumpcheck-verify. tools/lint.py runs the tests before every push.
+Scope and limits: the same author wrote both implementations (a separate code base and language, not a separate
+team); the tool does not verify the manifest and topology chain signatures (it compares the first manifest with the
+pinned genesis, then takes keys from the newest manifest and topology as they are), nor records, leaf keys or the
+release; it judges no cosignature time against a clock (not_yet_valid). One exported log, the demo bundle, not a
+log from a running node.
+
+== independent verifier on the committed demo bundle, Python 3.14.10
+accept: logs and checkpoints (the manifest chain's signatures are not checked by this tool)
+  ctl      size 3    cosigned 1 of 1, quorum 1
+  node-1   size 3    cosigned 1 of 1, quorum 1
+  node-1   size 5    cosigned 1 of 1, quorum 1
+  node-3   size 5    cosigned 1 of 1, quorum 1
+
+== tests (RFC 8032 vector, section 3.1 key rules, consistency proofs for every pair up to 9 leaves, six tampered
+bundles with agreement against jumpcheck-verify), go version go1.27.4 windows/amd64
+test_altered_leaf (__main__.Bundle.test_altered_leaf) ... ok
+test_checkpoint_of_another_log (__main__.Bundle.test_checkpoint_of_another_log) ... ok
+test_consistency_proof_altered (__main__.Bundle.test_consistency_proof_altered) ... ok
+test_crlf_checkpoint (__main__.Bundle.test_crlf_checkpoint) ... ok
+test_demo_accepted_by_both (__main__.Bundle.test_demo_accepted_by_both) ... ok
+test_log_signature_broken (__main__.Bundle.test_log_signature_broken) ... ok
+test_witness_line_removed (__main__.Bundle.test_witness_line_removed) ... ok
+test_wrong_genesis (__main__.Bundle.test_wrong_genesis) ... ok
+test_rfc8032_test1 (__main__.Ed25519.test_rfc8032_test1) ... ok
+test_s_not_below_l (__main__.Ed25519.test_s_not_below_l) ... ok
+test_small_order_and_noncanonical_keys (__main__.Ed25519.test_small_order_and_noncanonical_keys) ... ok
+test_consistency_every_pair (__main__.Merkle.test_consistency_every_pair) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests
+
+OK

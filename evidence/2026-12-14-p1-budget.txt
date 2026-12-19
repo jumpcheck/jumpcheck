@@ -1,0 +1,33 @@
+P1, 2026-12-14: CI fails when module count, binary size or idle RSS exceed the committed budget.
+
+How it is wired: data/budgets.toml [node] holds the ceilings; tools/budget.py builds cmd/jumpcheck-node as a release
+would (linux/amd64, static, trimmed, stripped), counts the modules it links, starts it on Linux as deployed (sealed
+log, egress bound to 127.0.0.1) and reads its idle RSS, and exits 1 when any row is above its ceiling.
+tools/lint.py runs it (`fail |= run([... "tools/budget.py"]) != 0`), and the CI job `checks` runs tools/lint.py on
+every push (.gitlab-ci.yml), so a row above its ceiling fails the job. The local pre-push hook runs the same.
+
+1. CI, measured on Linux (the push pipeline of main at 6e614d6, 2026-12-13, job `checks`, status success):
+
+lint: /usr/bin/python3 tools/budget.py
+ok    binary bytes (linux/amd64, stripped): 8966304 (ceiling 9000000)
+ok    direct modules linked: 2 (ceiling 3)
+ok    total modules linked: 2 (ceiling 8)
+ok    idle RSS bytes: 13983744 (ceiling 16000000)
+budget: ok
+lint: ok
+Job succeeded
+
+2. The failing path (workstation, go1.27.4, 2026-12-14): the same build against a copy of the ceilings with the
+binary at 8,000,000 bytes and direct modules at 1 (`--budgets`, added for this run, reads another file):
+
+OVER  binary bytes (linux/amd64, stripped): 8966304 (ceiling 8000000)
+OVER  direct modules linked: 2 (ceiling 1)
+ok    total modules linked: 2 (ceiling 8)
+skip  idle RSS: measured on Linux only; this is not a full P1 run
+budget: FAILED: cut the node down or have the owner raise the ceiling in data/budgets.toml
+exit 1
+
+Scope: idle RSS above its ceiling was not run on its own; it is the same comparison as the other rows and is
+measured only on Linux (CI). The binary is 33,696 bytes under its ceiling (0.4 percent headroom), so the next
+feature that links more code into the node is likely to fail this check until the node shrinks or the owner
+raises the ceiling.

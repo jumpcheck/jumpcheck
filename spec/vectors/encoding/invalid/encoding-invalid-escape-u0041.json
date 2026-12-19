@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"A written as a unicode escape","id":"encoding-invalid-escape-u0041","input":"eyJhIjoiXHUwMDQxIn0=","object":"encoding","op":"verify"}

@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a value starting with an unknown byte","id":"encoding-invalid-bad-value-start","input":"eyJhIjp4fQ==","object":"encoding","op":"verify"}

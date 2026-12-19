@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 236" role="img" aria-label="Jumpcheck: every jump, checked.">
+  <rect width="780" height="236" fill="#EDEFEA"/>
+  <g transform="translate(36 20) scale(2.95)">
+  <path fill="#1F5C46" d="M6.00 34.00 A26 26 0 0 1 10.57 19.27 L20.87 26.35 A13.5 13.5 0 0 0 18.50 34.00 Z M11.37 18.17 A26 26 0 0 1 23.54 9.42 L27.60 21.24 A13.5 13.5 0 0 0 21.29 25.78 Z M6 37.0 H18.5 V60 H6 Z"/>
+  <path fill="#246B6E" d="M40.46 9.42 A26 26 0 0 1 52.63 18.17 L42.71 25.78 A13.5 13.5 0 0 0 36.40 21.24 Z M53.43 19.27 A26 26 0 0 1 58.00 34.00 L45.50 34.00 A13.5 13.5 0 0 0 43.13 26.35 Z M45.5 37.0 H58 V60 H45.5 Z"/>
+  <path fill="#E2B33C" stroke="#1F5C46" stroke-width="2.5" stroke-linejoin="round" d="M21.91 4.69 L42.09 4.69 L35.91 22.65 L28.09 22.65 Z"/>
+  </g>
+  <text x="250" y="124" font-family="b612b" font-size="84" fill="#1F5C46">jumpcheck</text>
+  <text x="254" y="190" font-family="b612r" font-size="31" fill="#16211D">Every jump, checked.</text>
+</svg>

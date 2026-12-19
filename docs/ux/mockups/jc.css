@@ -1,0 +1,116 @@
+@font-face { font-family: "B612"; src: url("fonts/b612-latin-400.ttf"); font-weight: 400; }
+@font-face { font-family: "B612"; src: url("fonts/b612-latin-700.ttf"); font-weight: 700; }
+
+:root {
+  --ink: #16211D; --paper: #EDEFEA; --card: #F7F8F5; --line: #C9CFC8; --muted: #4E5B55;
+  --green: #1F5C46; --teal: #246B6E; --tag: #E2B33C; --fail: #A3332B; --fail-bg: #F6E3E0;
+  --warn-bg: #F5ECD3;
+}
+.dark {
+  --ink: #E6EBE7; --paper: #16211D; --card: #1D2A25; --line: #33443D; --muted: #A9B5AF;
+  --green: #6FBF9A; --teal: #6DBBB5; --tag: #E2B33C; --fail: #F08A80; --fail-bg: #3A2522;
+  --warn-bg: #352F1D;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font: 15px/1.5 "B612", sans-serif; }
+a { color: var(--green); }
+
+/* Masthead: the arch mark, the role, the pin. The pin is the anchor of trust, so it sits in the header. */
+.mast { display: flex; align-items: center; gap: 28px; padding: 14px 32px; border-bottom: 2px solid var(--ink); }
+.mast .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: .01em; }
+.mast .brand img { height: 26px; }
+.mast nav { display: flex; gap: 22px; }
+.mast nav a { color: var(--ink); text-decoration: none; padding-bottom: 3px; }
+.mast nav a.on { border-bottom: 3px solid var(--green); font-weight: 700; }
+.mast .right { margin-left: auto; display: flex; gap: 18px; align-items: center; color: var(--muted); font-size: 13px; }
+.pinbar { padding: 7px 32px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.pinbar b { color: var(--ink); font-weight: 400; letter-spacing: .04em; }
+
+main { padding: 28px 32px 40px; max-width: 1180px; }
+h1 { font-size: 26px; margin: 0 0 4px; font-weight: 700; }
+h2 { font-size: 17px; margin: 0 0 12px; font-weight: 700; }
+.sub { color: var(--muted); margin: 0 0 22px; }
+
+/* Provenance: the one rule of the design. A glyph plus words, never colour alone. */
+.prov { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.prov i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.prov.v i { background: var(--tag); box-shadow: 0 0 0 2px var(--green); }
+.prov.v { color: var(--green); }
+.prov.w i { background: linear-gradient(90deg, var(--tag) 50%, transparent 50%); box-shadow: 0 0 0 2px var(--green); }
+.prov.s i { border: 2px solid var(--teal); }
+.prov.s { color: var(--teal); }
+.prov.o i { border: 2px dashed var(--muted); }
+.prov.f i { background: var(--fail); border-radius: 2px; transform: rotate(45deg); width: 10px; height: 10px; }
+.prov.f { color: var(--fail); }
+
+.grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+.attn { border-left: 5px solid var(--tag); }
+.item { display: grid; grid-template-columns: 22px 1fr auto; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.item:first-of-type { border-top: 0; }
+.item .ic { font-weight: 700; color: var(--ink); background: var(--tag); width: 20px; height: 20px; border-radius: 3px;
+  display: grid; place-items: center; font-size: 13px; margin-top: 2px; }
+.item .prov { grid-column: 2; }
+.btn { display: inline-block; border: 2px solid var(--ink); color: var(--ink); background: transparent; border-radius: 4px;
+  padding: 5px 14px; font: inherit; font-size: 13.5px; text-decoration: none; white-space: nowrap; }
+.btn.primary { background: var(--green); border-color: var(--green); color: var(--paper); font-weight: 700; }
+
+/* Health as a three-row measure, not as cards: count of current over expected. */
+.meter { display: grid; grid-template-columns: 110px 1fr 150px; align-items: center; gap: 12px; padding: 9px 0; }
+.bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; display: flex; gap: 2px; }
+.bar span { flex: 1; background: var(--green); }
+.bar span.late { background: var(--tag); }
+.num { font-weight: 700; }
+
+.kv { display: grid; grid-template-columns: 140px 1fr; gap: 6px 16px; margin: 0; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+.mono { letter-spacing: .05em; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 700; color: var(--muted); font-size: 12.5px; padding: 6px 10px 6px 0; border-bottom: 2px solid var(--ink); }
+td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+/* Auditor */
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 34px 1fr 240px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.steps li::before { counter-increment: s; content: counter(s); font-weight: 700; width: 24px; height: 24px; border-radius: 50%;
+  border: 2px solid var(--line); display: grid; place-items: center; font-size: 12.5px; color: var(--muted); }
+.steps li.ok::before { background: var(--tag); border-color: var(--green); color: var(--ink); }
+.steps li.run::before { border-color: var(--green); color: var(--green); }
+.steps li.bad::before { background: var(--fail); border-color: var(--fail); color: var(--paper); }
+.steps .st { color: var(--muted); font-size: 13.5px; }
+.steps li.ok .st { color: var(--green); }
+.steps li.bad .st { color: var(--fail); font-weight: 700; }
+.prog { height: 4px; background: var(--line); border-radius: 2px; margin-top: 6px; }
+.prog b { display: block; height: 100%; width: 60%; background: var(--green); border-radius: 2px; }
+
+.drop { border: 2px dashed var(--muted); border-radius: 6px; padding: 30px; text-align: center; color: var(--muted); }
+.pin { font: inherit; font-size: 15px; width: 100%; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 4px;
+  background: var(--paper); color: var(--ink); letter-spacing: .03em; }
+.readback { margin-top: 8px; font-size: 17px; letter-spacing: .12em; word-spacing: .35em; }
+
+/* The verdict band: the arch keystone metaphor, a full-width band with the stone's yellow ringed in green. */
+.verdict { display: flex; gap: 20px; align-items: flex-start; padding: 22px 24px; border-radius: 6px; border: 2px solid var(--green);
+  background: var(--card); }
+.verdict .stone { width: 46px; height: 46px; flex: none; border-radius: 6px; background: var(--tag); box-shadow: 0 0 0 3px var(--green);
+  display: grid; place-items: center; font-weight: 700; font-size: 24px; color: #16211D; }
+.verdict.bad { border-color: var(--fail); background: var(--fail-bg); }
+.verdict.bad .stone { background: var(--fail); box-shadow: none; color: #fff; }
+.verdict h1 { font-size: 24px; }
+.code { display: inline-block; margin-top: 6px; padding: 1px 8px; border: 1px solid currentColor; border-radius: 3px; font-size: 13px; }
+
+.tabs { display: flex; gap: 0; margin: 22px 0 18px; border-bottom: 2px solid var(--ink); }
+.tabs a { padding: 8px 16px; text-decoration: none; color: var(--ink); font-size: 14px; }
+.tabs a.on { background: var(--ink); color: var(--paper); border-radius: 4px 4px 0 0; font-weight: 700; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.proves li { margin: 4px 0; }
+.not { color: var(--muted); }
+
+/* Phone */
+.phone main { padding: 18px 16px; }
+.phone .mast { padding: 12px 16px; gap: 12px; }
+.phone .pinbar { padding: 6px 16px; }
+.phone .grid { grid-template-columns: 1fr; gap: 16px; }
+.phone .meter { grid-template-columns: 82px 1fr 92px; }
+.phone { width: 390px; overflow: hidden; } .phone .meter span:last-child { white-space: nowrap; }

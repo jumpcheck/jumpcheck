@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a tab between tokens","id":"encoding-invalid-ws-tab-between-tokens","input":"eyJhIjoxLAkiYiI6MX0=","object":"encoding","op":"verify"}

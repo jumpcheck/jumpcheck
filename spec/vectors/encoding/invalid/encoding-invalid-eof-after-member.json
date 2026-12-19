@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"end of input after a member","id":"encoding-invalid-eof-after-member","input":"eyJhIjox","object":"encoding","op":"verify"}

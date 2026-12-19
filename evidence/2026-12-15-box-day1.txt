@@ -1,0 +1,68 @@
+Box day 1 of the M2 test runs, 2026-12-14 and 2026-12-15 (cases X1, X2, X4, V3, S5, P4, M5, M1, L1).
+Boxes: four cx23 in one private test network (controller, witness, node, scanner), Ubuntu 24.04, torn down after each day. The
+node ran under the test systemd unit (restart policy; on day 1b the X4 caps of 1 CPU and 512 MB).
+Run logs are kept with the maintainer; this file is the summary with the lines each verdict rests on. Box names and
+addresses are left out.
+
+Scope: one node, one controller, one witness, traffic made by a test script. Not covered here: a board (L8,
+cut on 2026-12-16), the 72 h soak on the release build (the first supported release's gate, ADR-0020), more than one
+node under load.
+
+Verdicts (the operator's): X1, X2 and X4 accepted on 2026-12-15; V3, S5, P4, M5, M1 and L1 accepted on 2026-12-16.
+
+X1, algorithms offered (labprobe and ssh-audit, from the scanner box, twice)
+  banner SSH-2.0-jumpcheck
+  kex mlkem768x25519-sha256,curve25519-sha256,curve25519-sha256@libssh.org,kex-strict-s-v00@openssh.com
+  hostkey ssh-ed25519
+  cipher aes256-gcm@openssh.com,aes128-gcm@openssh.com
+  mac hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
+  X1 PASS: the offer is exactly the expected set, strict key exchange on
+  ssh-audit: no failures; one warning, "unknown algorithm" for mlkem768x25519-sha256 (the tool does not know it yet).
+
+X2, auth state and forwarding (the pinned sshamble v0.5.2 release, checked against its sha256 before use)
+  scan exit 0, twice; no findings. Publickey only, none-auth refused, the half-authenticated attempt limit is 5.
+
+V3, a witness that is not the controller detects a fork (twice)
+  labfork: offered a fork at size 6 with another root
+  labfork: witness answered 422: same size, other root
+  v3-check: PASS V3: the witness recorded the fork (cosigned size 6, offered size 6)
+
+S5, a restored disk snapshot is detected
+  First run FAIL: no rollback alert for the node; fixed the same day (the isolation-set ordering).
+  Second run: PASS S5: rollback alert for node-2 (the alert names the boot count held).
+
+P4, worker and monitor kill under the shipped unit
+  Two earlier runs found the monitor without workers (FAIL P4: want 2 workers, have: none; in the first the unit
+  had restarted 202 times); the cause is in the branch history, not in this file. The third run:
+  PASS P4: worker killed, one session ended, the other runs
+  PASS P4: close with worker_exit recorded
+  PASS P4: monitor killed, every worker gone in 17 ms (limit 5000)
+  PASS P4: restarted by systemd (restarts 1)
+  PASS P4: first record after the restart is node_event unclosed, count 1
+
+M5, the host syncs with NTS; the node reports its clock (three runs, all four checks each)
+  PASS M5: chrony synchronised
+  PASS M5: the selected source is authenticated with NTS
+  PASS M5: synchronised: no time flag when declared, time_unauthenticated when not
+  PASS M5: not synchronised: time_unsynced and time_unauthenticated
+
+M1, IPv6-only, IPv4-only and dual stack from one bundle
+  PASS M1 dual: ok to the IPv4 PLC; ok6 to the IPv6 PLC
+  PASS M1 v4: ok to the IPv4 PLC; the IPv6 target refused at the node (connect_failed)
+  PASS M1 v6: ok6 to the IPv6 PLC; the IPv4 target refused at the node (connect_failed)
+
+X4, one hour under attack (day 1b)
+  slowkex opened 169209, halfopen 336802, banner-only 336377, reject 176141, window 708; every connection closed.
+  PASS X4: no crash (one monitor throughout, 0 restarts)
+  PASS X4: memory flat (median minutes 5-15 75.5 MiB, last 10 minutes 78.7 MiB, peak 82.8 MiB of 512)
+  Legitimate logins: 120, p50 113 ms, p99 861 ms, max 1075 ms; 3 failed in the last two minutes, when the test kit
+  expired (its keys were valid one hour). The operator accepted X4 with this noted; the kit should stop the logins
+  before it expires.
+
+L1, an outage with the controller cut off (day 1b)
+  outage on: nothing reaches the controller's port 8443
+  load: 168728 records in 60 min (about 46.9 records/s, below the 54/s set); the node log at 168729 leaves,
+  all under 64 checkpoints
+  outage off; the first check came too early (128980 of 168729 at the controller, still catching up); the second:
+  controller holds 168729 leaves of node-2; the node logged 168729; missing []; beyond []
+  Open: why the load ran below its set rate; the check should wait for the catch-up.

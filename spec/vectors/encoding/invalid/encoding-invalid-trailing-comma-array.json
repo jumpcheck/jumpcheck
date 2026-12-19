@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a trailing comma in an array","id":"encoding-invalid-trailing-comma-array","input":"eyJhIjpbMSxdfQ==","object":"encoding","op":"verify"}

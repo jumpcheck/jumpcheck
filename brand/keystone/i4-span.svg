@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Jumpcheck">
+  <path fill="#1F5C46" d="M1.93 49.06 A32 32 0 0 1 27.55 28.31 L28.94 38.21 A22 22 0 0 0 11.33 52.48 Z M36.45 28.31 A32 32 0 0 1 62.07 49.06 L52.67 52.48 A22 22 0 0 0 35.06 38.21 Z"/>
+  <rect x="2" y="50" width="10" height="10" fill="#1F5C46"/>
+  <rect x="52" y="50" width="10" height="10" fill="#1F5C46"/>
+  <path fill="#E2B33C" stroke="#1F5C46" stroke-width="2.5" stroke-linejoin="round" d="M26.37 24.44 L37.63 24.44 L35.29 39.26 L28.71 39.26 Z"/>
+</svg>

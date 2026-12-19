@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a second object after the final brace","id":"encoding-invalid-object-after-end","input":"e317fQ==","object":"encoding","op":"verify"}

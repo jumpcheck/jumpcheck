@@ -1,0 +1,120 @@
+# Crypto inventory: every place Jumpcheck signs, verifies, exchanges keys, encrypts to a public key or speaks TLS,
+# with its post-quantum position. tools/crypto_check.py keeps it complete; the CBOM of each release is made from it.
+# Hashes and symmetric ciphers (SHA-256, HMAC-SHA-256, AES-256-GCM) need no change and are not listed.
+
+# Tests, the vector generator and harness, developer tools and spikes: they exercise the product, they are not it.
+exclude = ["**/*_test.go", "internal/vecgen/**", "cmd/vecharness/**", "cmd/jcverify-dev/**", "cmd/labkit/**", "cmd/labfork/**", "cmd/labsoak/**", "cmd/labprobe/**", "spikes/**",
+           "tools/uxdemo/**", "verifiers/python/test_*.py"]
+
+[[use]]
+id = "C-01"
+use = "certificate"
+where = ["formats/objects/manifest.go", "formats/objects/steps.go", "formats/objects/bundle.go",
+         "formats/envelope/*.go", "formats/sshsig/*.go", "ceremony/*.go", "cmd/jumpcheck-ceremony/*.go",
+         "formats/objects/calendar.go", "formats/objects/fields.go", "formats/objects/heartbeat.go", "formats/objects/holder.go",
+         "formats/objects/opener.go", "formats/objects/receipt.go", "formats/objects/ticket.go"]
+algorithms = ["Ed25519"]
+status = "classical-blocked"
+blocker = "the fleet's roots and roles sign with SSHSIG on FIDO2 security keys (sk-ssh-ed25519); neither FIDO2 authenticators nor OpenSSH offer a post-quantum signature yet"
+note = "manifests, topologies, bundles, tickets, calendars, holders, receipts, heartbeats: the fleet's signed objects and chain of trust; witnesses cosign every checkpoint with ML-DSA-44 (C-03)"
+agility = "every key is an SSH key line that names its type; the manifest schema lists the accepted types"
+reviewed = 2026-12-12
+
+[[use]]
+id = "C-02"
+use = "sign"
+where = ["formats/objects/checkpoint.go", "node/nodelog/*.go", "controller/ctllog/*.go", "opener/*.go",
+         "node/*.go", "cmd/jumpcheck-node/*.go", "cmd/jumpcheck-controller/*.go",
+         "cmd/jumpcheck-bastion/*.go"]
+algorithms = ["Ed25519"]
+status = "classical-blocked"
+blocker = "log checkpoints are C2SP signed notes, which define an Ed25519 log signature only; a post-quantum signature type for logs is not specified yet"
+note = "each checkpoint is also cosigned by the witnesses with ML-DSA-44 by default (C-03), so a forged log signature alone does not pass a quorum of post-quantum witnesses"
+agility = "the signed-note key type byte names the algorithm"
+reviewed = 2026-12-12
+
+[[use]]
+id = "C-03"
+use = "sign"
+where = ["witness/*.go", "cmd/jumpcheck-witness/*.go", "formats/objects/checkpoint.go", "verifiers/python/*.py"]
+algorithms = ["ML-DSA-44", "Ed25519"]
+status = "hybrid"
+note = "witness cosignatures: ML-DSA-44 (C2SP tlog-cosignature, type 0x06) the default for new witnesses, Ed25519 (0x04) accepted; the Python verifier checks both with its own ML-DSA-44"
+agility = "the vkey type byte names the algorithm; verifiers accept both"
+reviewed = 2026-12-12
+
+[[use]]
+id = "C-04"
+use = "public-key-encryption"
+where = ["formats/objects/audit.go", "formats/objects/leaf.go", "node/nodelog/*.go", "controller/ctllog/*.go",
+         "opener/*.go", "cmd/jumpcheck-opener/*.go", "ceremony/keys.go"]
+algorithms = ["HPKE-MLKEM768-X25519", "HPKE-X25519-HKDF-SHA256-AES256GCM"]
+status = "hybrid"
+note = "epoch keys wrapped to the audit key with HPKE; MLKEM768-X25519 for new fleets, X25519 read for manifests without audit_kem (J11)"
+agility = "the manifest names the KEM in audit_kem; the private key file names it with a prefix"
+reviewed = 2026-12-12
+
+[[use]]
+id = "C-05"
+use = "public-key-encryption"
+where = ["formats/objects/answer.go", "cmd/jumpcheck-verify/*.go"]
+algorithms = ["HPKE-X25519-HKDF-SHA256-AES256GCM"]
+status = "classical-blocked"
+blocker = "the answer key of a read is a non-extractable WebCrypto key in the browser, and WebCrypto has no ML-KEM"
+note = "one answer per read, carried inside hybrid TLS 1.3 (C-06), so a recorder has to break both; a command-line reader can move first"
+agility = "the read request carries the answer key; a new KEM would be a new member"
+reviewed = 2026-12-12
+
+[[use]]
+id = "C-06"
+use = "tls"
+where = ["cmd/jumpcheck-controller/*.go", "cmd/jumpcheck-witness/*.go", "opener/tls.go", "node/sync.go",
+         "controller/apiserver/*.go"]
+algorithms = ["X25519MLKEM768", "X25519"]
+status = "hybrid"
+note = "TLS 1.3 with Go's default key exchanges, X25519MLKEM768 first; the node's sync client also accepts TLS 1.2, which our servers never offer"
+agility = "TLS negotiates the group"
+reviewed = 2026-12-12
+
+[[use]]
+id = "C-07"
+use = "ssh"
+where = ["node/node.go"]
+algorithms = ["SSH-MLKEM768-X25519-SHA256", "X25519"]
+status = "hybrid"
+note = "the node's SSH key exchange offers mlkem768x25519-sha256 first; policy kex_min = pq_hybrid makes it the only one"
+agility = "SSH negotiates the key exchange; the fleet policy sets the floor"
+reviewed = 2026-12-12
+
+[[use]]
+id = "C-08"
+use = "ssh"
+where = ["node/node.go", "formats/objects/cert.go", "formats/objects/p256.go", "formats/objects/hop.go"]
+algorithms = ["Ed25519", "ECDSA-P256"]
+status = "classical-blocked"
+blocker = "OpenSSH user and host keys and certificates have no post-quantum signature type yet; P-256 only for browser rules, where WebAuthn decides"
+note = "a login signature is checked once, at the login, and never again"
+agility = "SSH key and certificate types are named on the wire"
+reviewed = 2026-12-12
+
+[[use]]
+id = "C-09"
+use = "verify"
+where = ["formats/objects/approval.go", "formats/objects/readapproval.go", "controller/apiserver/*.go"]
+algorithms = ["ECDSA-P256", "Ed25519"]
+status = "classical-blocked"
+blocker = "approvals come from FIDO2 and WebAuthn authenticators, which sign with classical algorithms only"
+note = "the approval is kept as evidence, so its signature must hold for as long as the logs: the witnesses' ML-DSA-44 cosignatures over the log that holds it (C-03) bind it later"
+agility = "the approval names the authenticator's key type"
+reviewed = 2026-12-12
+
+[[use]]
+id = "C-10"
+use = "certificate"
+where = ["opener/tls.go", "cmd/jumpcheck-opener/*.go", "cmd/jumpcheck-controller/*.go"]
+algorithms = ["ECDSA-P256", "Ed25519"]
+status = "classical-blocked"
+blocker = "mTLS certificates come from the operator's certificate authority; post-quantum X.509 certificates are not issued by it yet"
+note = "short-lived client and server certificates; the key exchange of the same connection is hybrid (C-06)"
+agility = "X.509 names the signature algorithm"
+reviewed = 2026-12-12

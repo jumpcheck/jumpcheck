@@ -1,0 +1,1 @@
+{"cases":["W1"],"context":"encoding","desc":"a set holding one element twice","id":"encoding-invalid-set-duplicate","input":"eyJzZXQiOlsiYSIsImEiXX0=","object":"encoding","op":"verify"}

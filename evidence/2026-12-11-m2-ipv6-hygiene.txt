@@ -1,0 +1,10 @@
+M2 (IPv6 hygiene) for v0.1.0, 2026-12-11. Criterion: docs/acceptance-criteria.md M2.
+Targets: objects.ParseAddress refuses IPv4-mapped and IPv4-compatible forms, link-local, loopback, unspecified and multicast addresses and any zone id; every target a client names goes through it. node TestIPv6TargetHygiene: eleven such forms do not parse, and on the lab route the mapped form of the allowed PLC and a zoned link-local target are refused with an open_refused record and nothing reaches the PLC. The topology and peer vectors refuse the mapped form in signed objects (v6-v4-mapped).
+Sources: node.mappedSource refuses, before the handshake, a connection that arrives on an IPv6 address of the node from ::ffff:a.b.c.d (counter conn_refused:v4_mapped). Without it Go prints that source as the plain IPv4 address, which could match a predecessor's egress entry. node TestIPv4MappedSourceRefused covers the four address combinations. On the front listener a mapped PROXY source already fails objects.ParseAddress.
+Stricter than the criterion: there is no way to list a mapped address as allowed.
+Scope: the source check is a unit test on addresses; a connection with a mapped source was not produced on a real IPv6 socket (Linux drops such packets on the wire). M1 (IPv6-only and dual-stack runs) is listed under 'Needs a box'.
+
+== test run, go version go1.27.4 windows/amd64
+--- PASS: TestIPv6TargetHygiene (0.09s)
+--- PASS: TestIPv4MappedSourceRefused (0.00s)
+ok  	github.com/jumpcheck/jumpcheck/node	0.229s

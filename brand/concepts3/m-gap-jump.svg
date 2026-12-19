@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Jumpcheck">
+  <rect x="2" y="48" width="20" height="10" rx="2" fill="#1F5C46"/>
+  <rect x="42" y="48" width="20" height="10" rx="2" fill="#1F5C46"/>
+  <path d="M14 44 C 18 12, 46 12, 50 40" fill="none" stroke="#1F5C46" stroke-width="7" stroke-linecap="round"/>
+  <rect x="45" y="38" width="10" height="10" fill="#E2B33C" stroke="#1F5C46" stroke-width="2.5"/>
+</svg>
