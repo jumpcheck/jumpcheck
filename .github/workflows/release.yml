@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: EUPL-1.2
 # A signed tag v* becomes a release: tools/release.py builds every binary reproducibly (CGO off, -trimpath, empty
 # build id) with an SBOM per binary, the CBOM, the AIBOM, SHA256SUMS and release.json; verify recomputes every digest;
-# GitHub signs a build provenance attestation over the sums (its Sigstore bundle is attached). A 0.x tag is a
+# GitHub signs a build provenance attestation over the sums (its Sigstore bundle is attached; no separate SLSA
+# generator: it refuses a SHA pin, and every action here must be pinned by SHA). A 0.x tag is a
 # pre-release, never "latest" (ADR-0020). Verify: sha256sum -c SHA256SUMS, then
 # gh attestation verify FILE --repo jumpcheck/jumpcheck.
 name: release
@@ -23,8 +24,6 @@ jobs:
       contents: read
       id-token: write
       attestations: write
-    outputs:
-      hashes: ${{ steps.hashes.outputs.hashes }}
     steps:
       - name: Python for the release tool (standard library only)
         run: apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 > /dev/null
@@ -76,9 +75,6 @@ jobs:
         env:
           BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: cp "$BUNDLE" "release/jumpcheck-${GITHUB_REF_NAME}.sigstore.json"
-      - name: Hand the sums to the SLSA generator
-        id: hashes
-        run: echo "hashes=$(base64 -w0 < release/SHA256SUMS)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: release
@@ -110,16 +106,3 @@ jobs:
           case "$GITHUB_REF_NAME" in v0.*|*-*) pre=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" \
             "${pre[@]}" --notes-file notes/notes.md release/*
-  provenance:
-    # SLSA level 3 provenance for every file in SHA256SUMS, attached to the release. The generator is a reusable
-    # workflow referenced by its release tag (it refuses a hash pin and verifies its own ref).
-    needs: [build, github-release]
-    permissions:
-      actions: read
-      id-token: write
-      contents: write
-    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
-    with:
-      base64-subjects: ${{ needs.build.outputs.hashes }}
-      provenance-name: jumpcheck-${{ github.ref_name }}.intoto.jsonl
-      upload-assets: true
