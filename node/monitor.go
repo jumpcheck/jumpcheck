@@ -632,7 +632,7 @@ type SplitOptions struct {
 	// Unsandboxed runs workers without confinement or separation (-unsandboxed-dev, D3): development only.
 	Unsandboxed bool
 	// WorkerUID and WorkerGID are the fallback separation (6.3) where namespaces are refused; 0 means none.
-	WorkerUID, WorkerGID int
+	WorkerUID, WorkerGID uint32
 	// Channels is the largest channel limit of a connection; RLIMIT_NOFILE is Channels + 8 (SR-1). Default 16.
 	Channels int
 	// ProbeFile is a file of the monitor's that the canary must not open in the fallback (6.4); default: a file the

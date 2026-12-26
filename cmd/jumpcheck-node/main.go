@@ -430,6 +430,23 @@ func selfDigest() (string, error) {
 	return objects.Digest(b), nil
 }
 
+// parseWorkerUID reads -worker-uid uid:gid. Both are 32-bit ids above 0 and below 4294967295 (-1, "no id", to
+// setuid): a wider number would wrap when the worker's credential is set, and 4294967296 would become 0, root, so the
+// fallback separation would silently be none (CodeQL alerts 3 and 4).
+func parseWorkerUID(s string) (uid, gid uint32, err error) {
+	u, g, ok := strings.Cut(s, ":")
+	id := func(v string) (uint32, bool) {
+		n, err := strconv.ParseUint(v, 10, 32)
+		return uint32(n), err == nil && n > 0 && n < 1<<32-1
+	}
+	uid, ok1 := id(u)
+	gid, ok2 := id(g)
+	if !ok || !ok1 || !ok2 {
+		return 0, 0, fmt.Errorf("-worker-uid %q: want uid:gid, both from 1 to 4294967294", s)
+	}
+	return uid, gid, nil
+}
+
 // startSplit runs the isolation probe and returns the split, or refuses start (SPEC-node-split 2 step 3).
 func startSplit() (*node.Split, *node.Isolation, error) {
 	if unsandboxedDev && runtime.GOOS != "linux" {
@@ -438,11 +455,9 @@ func startSplit() (*node.Split, *node.Isolation, error) {
 	}
 	o := node.SplitOptions{Unsandboxed: unsandboxedDev}
 	if workerUID != "" {
-		u, g, ok := strings.Cut(workerUID, ":")
-		uid, err1 := strconv.Atoi(u)
-		gid, err2 := strconv.Atoi(g)
-		if !ok || err1 != nil || err2 != nil || uid <= 0 || gid <= 0 {
-			return nil, nil, fmt.Errorf("-worker-uid %q: want uid:gid, both above 0", workerUID)
+		uid, gid, err := parseWorkerUID(workerUID)
+		if err != nil {
+			return nil, nil, err
 		}
 		o.WorkerUID, o.WorkerGID = uid, gid
 	}

@@ -41,8 +41,8 @@ const (
 type spawner struct {
 	exe    *os.File
 	sep    separation
-	uid    int
-	gid    int
+	uid    uint32
+	gid    uint32
 	nofile int
 	mode   string // the worker's confinement argument: sandbox, trap, none
 	role   string // the child's role: worker, or in tests another (TestMonitorDeathTakesEveryChild)
@@ -133,7 +133,7 @@ func (sp *spawner) attr(sep separation) *syscall.SysProcAttr {
 	case sepNS:
 		a.Cloneflags = syscall.CLONE_NEWUSER | syscall.CLONE_NEWNET | syscall.CLONE_NEWPID | syscall.CLONE_NEWIPC
 	case sepUID:
-		a.Credential = &syscall.Credential{Uid: uint32(sp.uid), Gid: uint32(sp.gid), Groups: []uint32{}}
+		a.Credential = &syscall.Credential{Uid: sp.uid, Gid: sp.gid, Groups: []uint32{}}
 	}
 	return a
 }
