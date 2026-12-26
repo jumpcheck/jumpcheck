@@ -158,8 +158,8 @@ func (sp *spawner) canary(sep separation, probeFile string) (Isolation, error) {
 		}
 	}
 	if sep == sepUID {
-		uid, _ := strconv.Atoi(lines["uid"])
-		iso.UIDSeparated = uid == sp.uid && uid != os.Getuid() && lines["open"] == "false"
+		uid, err := strconv.ParseUint(lines["uid"], 10, 32)
+		iso.UIDSeparated = err == nil && uint32(uid) == sp.uid && uint32(uid) != uint32(os.Getuid()) && lines["open"] == "false"
 	}
 	if f := strings.Fields(lines["landlock"]); len(f) == 2 && f[1] == "true" {
 		iso.LandlockABI, _ = strconv.Atoi(f[0])
@@ -195,7 +195,7 @@ func CanaryMain() int {
 		c.Close()
 	}
 	fmt.Fprintln(out, "connect", err == nil)
-	fmt.Fprintln(out, "uid", os.Getuid())
+	fmt.Fprintln(out, "uid", uint32(os.Getuid()))
 	f, err := os.Open(os.Args[3])
 	if err == nil {
 		f.Close()

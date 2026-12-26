@@ -4,7 +4,7 @@ import "testing"
 
 // A worker uid that wraps to 0 would run the worker as root: the fallback separation must refuse it (CodeQL 3, 4).
 func TestParseWorkerUID(t *testing.T) {
-	good := map[string][2]int{"1000:1000": {1000, 1000}, "65534:65534": {65534, 65534}, "4294967294:1": {4294967294, 1}}
+	good := map[string][2]uint32{"1000:1000": {1000, 1000}, "65534:65534": {65534, 65534}, "4294967294:1": {4294967294, 1}}
 	for in, want := range good {
 		uid, gid, err := parseWorkerUID(in)
 		if err != nil || uid != want[0] || gid != want[1] {

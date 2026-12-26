@@ -433,11 +433,11 @@ func selfDigest() (string, error) {
 // parseWorkerUID reads -worker-uid uid:gid. Both are 32-bit ids above 0 and below 4294967295 (-1, "no id", to
 // setuid): a wider number would wrap when the worker's credential is set, and 4294967296 would become 0, root, so the
 // fallback separation would silently be none (CodeQL alerts 3 and 4).
-func parseWorkerUID(s string) (uid, gid int, err error) {
+func parseWorkerUID(s string) (uid, gid uint32, err error) {
 	u, g, ok := strings.Cut(s, ":")
-	id := func(v string) (int, bool) {
+	id := func(v string) (uint32, bool) {
 		n, err := strconv.ParseUint(v, 10, 32)
-		return int(n), err == nil && n > 0 && n < 1<<32-1
+		return uint32(n), err == nil && n > 0 && n < 1<<32-1
 	}
 	uid, ok1 := id(u)
 	gid, ok2 := id(g)
